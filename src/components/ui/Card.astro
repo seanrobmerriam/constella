@@ -1,33 +1,83 @@
 ---
+import type { ImageMetadata } from "astro";
 import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
 
-type Variant = "outline" | "soft" | "unstyled";
+type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5";
+type HeadingSize = HeadingTag | "display" | "h6" | "p";
 
-interface Props extends HTMLAttributes<"article"> {
-    variant?: Variant;
-}
+type Props = HTMLAttributes<"article"> & {
+    image?: string | ImageMetadata;
+    imageAlt?: string;
+    heading?: string;
+    headingSize?: HeadingSize;
+    headingTag?: HeadingTag;
+    text?: string;
+    buttonLabel?: string;
+    buttonHref?: string;
+} & (
+    | { variant?: "default" | "cover"; imageSlot?: never }
+    | { variant: "stack"; imageSlot?: "top" | "bottom" }
+);
 
 const {
-    variant = "outline",
+    variant = "default",
+    image,
+    imageAlt = "",
+    imageSlot = "top",
+    heading,
+    headingSize,
+    headingTag: Heading = "h3",
+    text,
+    buttonLabel,
+    buttonHref,
     class: className,
     ...attributes
 } = Astro.props;
+
+const imageAttributes = typeof image === "string"
+    ? { src: image, alt: imageAlt }
+    : { src: image?.src, alt: imageAlt, width: image?.width, height: image?.height };
+const hasImage = Boolean(imageAttributes.src) && variant !== "default";
+const imageAtBottom = variant === "stack" && imageSlot === "bottom";
 ---
 
 <article
     {...attributes}
     data-component="card"
     data-variant={variant}
+    data-image-slot={variant === "stack" ? imageSlot : undefined}
     class:list={["ui-card", className]}
 >
-    {Astro.slots.has("header") && (
-        <header data-slot="header"><slot name="header" /></header>
+    {hasImage && !imageAtBottom && (
+        <img data-slot="image" {...imageAttributes} />
     )}
-    {Astro.slots.has("default") && (
-        <div data-slot="body"><slot /></div>
+    {(heading || Astro.slots.has("header")) && (
+        <header data-slot="header">
+            {heading && (
+                <Heading data-slot="heading" data-size={headingSize ?? Heading}>{heading}</Heading>
+            )}
+            <slot name="header" />
+        </header>
     )}
-    {Astro.slots.has("footer") && (
-        <footer data-slot="footer"><slot name="footer" /></footer>
+    {(text || Astro.slots.has("default")) && (
+        <div data-slot="body">
+            {text && <p data-slot="text">{text}</p>}
+            <slot />
+        </div>
+    )}
+    {(buttonLabel || Astro.slots.has("footer")) && (
+        <footer data-slot="footer">
+            {buttonLabel && (buttonHref ? (
+                <Button as="a" href={buttonHref}>{buttonLabel}</Button>
+            ) : (
+                <Button>{buttonLabel}</Button>
+            ))}
+            <slot name="footer" />
+        </footer>
+    )}
+    {hasImage && imageAtBottom && (
+        <img data-slot="image" {...imageAttributes} />
     )}
 </article>
 
@@ -41,20 +91,57 @@ const {
             gap: var(--spacing-card, 0.75rem);
             min-inline-size: 0;
             padding: var(--padding-card, 1rem);
+            border: 1px solid var(--color-card-border, color-mix(in srgb, currentColor 25%, transparent));
             border-radius: var(--radius-card, 0.25rem);
         }
 
-        .ui-card[data-variant="outline"] {
-            border: 1px solid var(--color-card-border, color-mix(in srgb, currentColor 25%, transparent));
+        .ui-card > [data-slot="header"] > [data-slot="heading"] {
+            margin: 0;
+            font-weight: 600;
+            line-height: 1.2;
         }
 
-        .ui-card[data-variant="soft"] {
-            background-color: var(--color-card-surface, color-mix(in srgb, currentColor 8%, transparent));
+        .ui-card [data-slot="heading"][data-size="display"] { font-size: 2.5rem; }
+        .ui-card [data-slot="heading"][data-size="h1"] { font-size: 2rem; }
+        .ui-card [data-slot="heading"][data-size="h2"] { font-size: 1.5rem; }
+        .ui-card [data-slot="heading"][data-size="h3"] { font-size: 1.25rem; }
+        .ui-card [data-slot="heading"][data-size="h4"] { font-size: 1.125rem; }
+        .ui-card [data-slot="heading"][data-size="h5"] { font-size: 1rem; }
+        .ui-card [data-slot="heading"][data-size="h6"] { font-size: 0.875rem; }
+        .ui-card [data-slot="heading"][data-size="p"] { font-size: 1em; }
+
+        .ui-card > [data-slot="body"] > [data-slot="text"] {
+            margin: 0;
         }
 
-        .ui-card[data-variant="unstyled"] {
-            padding: 0;
-            border-radius: 0;
+        .ui-card > [data-slot="image"] {
+            display: block;
+            inline-size: 100%;
+            min-inline-size: 0;
+            block-size: auto;
+        }
+
+        .ui-card[data-variant="stack"] > [data-slot="image"] {
+            border-radius: inherit;
+        }
+
+        .ui-card[data-variant="cover"]:has(> [data-slot="image"]) {
+            position: relative;
+            isolation: isolate;
+            min-block-size: var(--min-height-card-cover, 14rem);
+            justify-content: end;
+            background-color: var(--color-card-cover-background, #171717);
+            color: var(--color-card-cover-foreground, #fff);
+        }
+
+        .ui-card[data-variant="cover"] > [data-slot="image"] {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            block-size: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+            opacity: var(--opacity-card-cover-image, 0.4);
         }
     }
 </style>

@@ -1,29 +1,21 @@
 ---
 title: Card
 slug: docs/components/card
-description: Group related content in a customizable card with optional header and footer slots.
+description: Group content in a default, cover-image, or stacked-image card.
 ---
 
 import Card from "../../../components/ui/Card.astro";
 import Button from "../../../components/ui/Button.astro";
+import artwork from "../../../assets/background.svg";
 import "../../../styles/docs-examples.css";
 
 <div id="card-variants-preview" class="not-content mx-auto mb-4 grid max-w-3xl gap-4 px-6 py-12 sm:grid-cols-3 sm:px-12 sm:py-16">
-    <Card>
-        <h2 slot="header" class="font-semibold">Outline</h2>
-        <p>A subtle border defines the card.</p>
-    </Card>
-    <Card variant="soft">
-        <h2 slot="header" class="font-semibold">Soft</h2>
-        <p>A tinted surface groups the content.</p>
-    </Card>
-    <Card variant="unstyled">
-        <h2 slot="header" class="font-semibold">Unstyled</h2>
-        <p>Use your own surface and spacing.</p>
-    </Card>
+    <Card heading="Default" headingTag="h2" text="A simple bordered card." />
+    <Card variant="cover" image={artwork} heading="Cover" headingTag="h2" text="The image fills the card behind the text." />
+    <Card variant="stack" image={artwork} heading="Stack" headingTag="h2" text="The image sits in the content flow." />
 </div>
 
-Card groups related content in an article. Use the default slot for the body and add a header or footer when the content calls for one.
+Use Card to group related content. Supply text through props or compose the header, body, and footer with slots.
 
 ## Import
 
@@ -35,13 +27,92 @@ import Card from "../components/ui/Card.astro";
 
 Adjust the import path to match your file location.
 
-## Usage
+## Default
 
-<div id="card-actions-preview" class="not-content mb-4">
-    <Card id="project-card" aria-labelledby="project-card-title" class="max-w-sm p-6">
-        <h3 id="project-card-title" slot="header" class="font-semibold">Project settings</h3>
+```astro
+<Card
+    heading="Project settings"
+    headingTag="h2"
+    text="Review the options available for this project."
+    buttonLabel="Open settings"
+    buttonHref="/settings"
+/>
+```
+
+## Cover
+
+The image fills the card, with the header, body, and footer displayed over it. The default image opacity helps keep text readable.
+
+```astro
+<Card
+    variant="cover"
+    image="/images/workshop.jpg"
+    imageAlt="Sunlight falling across the workshop floor"
+    heading="The workshop"
+    text="Explore the space and equipment."
+/>
+```
+
+## Stack
+
+A stacked image appears above the content by default. Set `imageSlot="bottom"` to put it below all content, including the footer.
+
+<div id="card-stack-bottom-preview" class="not-content mb-4">
+    <Card
+        variant="stack"
+        image={artwork}
+        imageSlot="bottom"
+        heading="Image below the content"
+        headingTag="h3"
+        text="This card puts its image after the footer."
+        buttonLabel="View Card props"
+        buttonHref="#props"
+        class="max-w-sm p-6"
+    />
+</div>
+
+```astro
+<Card
+    variant="stack"
+    image="/images/workshop.jpg"
+    imageAlt="Sunlight falling across the workshop floor"
+    imageSlot="bottom"
+    heading="The workshop"
+    text="Explore the space and equipment."
+/>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "cover" \| "stack"` | `"default"` | Card layout. |
+| `image` | `string \| ImageMetadata` | Omitted | Image URL or imported Astro asset for cover and stack. Both layouts can render without an image. |
+| `imageAlt` | `string` | `""` | Text alternative for an informative image. |
+| `imageSlot` | `"top" \| "bottom"` | `"top"` | Image placement for stack only. |
+| `heading` | `string` | Omitted | Heading text. |
+| `headingSize` | `"display" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "p"` | Matches `headingTag` | Visual size of the heading. |
+| `headingTag` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5"` | `"h3"` | Semantic heading element. |
+| `text` | `string` | Omitted | Body text. |
+| `buttonLabel` | `string` | Omitted | Text of the optional footer button. |
+| `buttonHref` | `string` | Omitted | Destination for the footer button. A label without a URL renders a native button whose behavior you can attach. |
+| `class` | `string` | Omitted | Classes merged with `ui-card`. |
+
+Native article attributes such as `id`, `aria-*`, and `data-*` are forwarded to the root. The component sets `data-component="card"`, `data-variant`, and, for stack, `data-image-slot`.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| `header` | Content after the heading prop. |
+| Default | Body content after the text prop. |
+| `footer` | Content after the optional button. |
+
+<div id="card-slot-preview" class="not-content mb-4">
+    <Card aria-labelledby="card-custom-heading" class="max-w-sm">
+        <h3 slot="header" id="card-custom-heading">Project settings</h3>
         <p>Review the options available for this project.</p>
-        <Button slot="footer" as="a" href="#props" variant="outline">View Card options</Button>
+        <Button slot="footer" as="a" href="#props" variant="outline">View Card props</Button>
     </Card>
 </div>
 
@@ -51,58 +122,28 @@ import Card from "../components/ui/Card.astro";
 import Button from "../components/ui/Button.astro";
 ---
 
-<Card id="project-card" aria-labelledby="project-card-title" class="max-w-sm p-6">
-    <h3 id="project-card-title" slot="header" class="font-semibold">Project settings</h3>
+<Card aria-labelledby="card-custom-heading">
+    <h3 slot="header" id="card-custom-heading">Project settings</h3>
     <p>Review the options available for this project.</p>
     <Button slot="footer" as="a" href="/settings" variant="outline">Open settings</Button>
 </Card>
 ```
 
-## Variants
-
-```astro
-<Card>Outlined card</Card>
-<Card variant="soft">Tinted card</Card>
-<Card variant="unstyled" class="rounded-lg border p-6">Custom card</Card>
-```
-
-| Variant | Appearance |
-| --- | --- |
-| `outline` | Transparent surface with a subtle border. |
-| `soft` | Tinted surface. |
-| `unstyled` | Vertical slot spacing with no default surface or padding. |
-
-## Props
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `"outline" \| "soft" \| "unstyled"` | `"outline"` | Visual treatment. |
-| `class` | `string` | Omitted | Classes merged with `ui-card`. |
-
-Native article attributes, including `id`, `aria-*`, and `data-*`, are forwarded to the root. The component sets its own `data-component` and `data-variant` hooks.
-
-## Slots
-
-| Slot | Description |
-| --- | --- |
-| Default | Primary content, wrapped in `[data-slot="body"]`. |
-| `header` | Introductory content, wrapped in a `header` element. |
-| `footer` | Actions or related information, wrapped in a `footer` element. |
-
-Omitted slots have no wrapper.
-
 ## Styling
 
-Use Tailwind utilities on the card instance or target `.ui-card`, `[data-component="card"]`, and `[data-variant]` in CSS. Each slot wrapper exposes its name through `data-slot`.
+Use Tailwind utilities on the instance or target `.ui-card` and its data attributes. Internal elements expose `data-slot="image"`, `"header"`, `"heading"`, `"body"`, `"text"`, and `"footer"`. Generated headings also expose `data-size`.
 
 | Token | Default | Used for |
 | --- | --- | --- |
-| `--spacing-card` | `0.75rem` | Gap between slots. |
-| `--padding-card` | `1rem` | Inner padding for outline and soft cards. |
-| `--radius-card` | `0.25rem` | Corner radius for outline and soft cards. |
-| `--color-card-border` | `currentColor` mixed to 25% | Outline border. |
-| `--color-card-surface` | `currentColor` mixed to 8% | Soft surface. |
+| `--spacing-card` | `0.75rem` | Gap between regions. |
+| `--padding-card` | `1rem` | Inner padding. |
+| `--radius-card` | `0.25rem` | Corner radius. |
+| `--color-card-border` | `currentColor` mixed to 25% | Border color. |
+| `--min-height-card-cover` | `14rem` | Minimum height of a cover with an image. |
+| `--color-card-cover-background` | `#171717` | Surface under the cover image. |
+| `--color-card-cover-foreground` | `#fff` | Cover text color. |
+| `--opacity-card-cover-image` | `0.4` | Cover image opacity. |
 
 ## Accessibility
 
-Choose a heading level that fits the surrounding page. To give the article an accessible name, reference that heading with `aria-labelledby`. Put navigation links and action buttons inside the card so they retain their native keyboard behavior.
+Choose a `headingTag` that fits the page outline, then set `headingSize` for the appearance you want. Describe informative images with `imageAlt` and use an empty value for decorative images. Check text contrast if you change the cover colors or image opacity.
