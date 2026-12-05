@@ -4,4 +4,5 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
 @source "../content/docs/components/button.mdx";
+@source "../content/docs/components/card.mdx";
 @source "../components/ui/Button.astro";
