@@ -1,0 +1,60 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Variant = "outline" | "soft" | "unstyled";
+
+interface Props extends HTMLAttributes<"article"> {
+    variant?: Variant;
+}
+
+const {
+    variant = "outline",
+    class: className,
+    ...attributes
+} = Astro.props;
+---
+
+<article
+    {...attributes}
+    data-component="card"
+    data-variant={variant}
+    class:list={["ui-card", className]}
+>
+    {Astro.slots.has("header") && (
+        <header data-slot="header"><slot name="header" /></header>
+    )}
+    {Astro.slots.has("default") && (
+        <div data-slot="body"><slot /></div>
+    )}
+    {Astro.slots.has("footer") && (
+        <footer data-slot="footer"><slot name="footer" /></footer>
+    )}
+</article>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-card {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-card, 0.75rem);
+            min-inline-size: 0;
+            padding: var(--padding-card, 1rem);
+            border-radius: var(--radius-card, 0.25rem);
+        }
+
+        .ui-card[data-variant="outline"] {
+            border: 1px solid var(--color-card-border, color-mix(in srgb, currentColor 25%, transparent));
+        }
+
+        .ui-card[data-variant="soft"] {
+            background-color: var(--color-card-surface, color-mix(in srgb, currentColor 8%, transparent));
+        }
+
+        .ui-card[data-variant="unstyled"] {
+            padding: 0;
+            border-radius: 0;
+        }
+    }
+</style>
