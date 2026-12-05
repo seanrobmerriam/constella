@@ -4,6 +4,9 @@ slug: docs/components/button
 description: A versatile, accessible button component for actions, navigation, and form submission.
 ---
 
+import Button from "../../../components/ui/Button.astro";
+import "../../../styles/global.css";
+
 The Button component provides a customizable interface for performing
 actions, submitting forms, and navigating between pages.
 
@@ -25,6 +28,10 @@ import Button from "../components/ui/Button.astro";
 Adjust the import path according to the location of your file.
 
 ## Basic Usage
+
+<div id="button-basic-preview" class="not-content mb-4">
+  <Button>Continue</Button>
+</div>
 
 ```astro
 <Button>Continue</Button>
@@ -175,6 +182,12 @@ or increasing their minimum dimensions.
 
 Use the `disabled` prop to prevent interaction.
 
+<div id="button-disabled-preview" class="not-content mb-4">
+  <Button disabled>
+    Unavailable
+</Button>
+</div>
+
 ```astro
 <Button disabled>
     Unavailable
@@ -196,6 +209,12 @@ state.
 ### Loading
 
 Use the `loading` prop to represent an operation in progress.
+
+<div id="button-loading-preview" class="not-content mb-4">
+  <Button loading>
+    Saving changes
+</Button>
+</div>
 
 ```astro
 <Button loading>
@@ -862,6 +881,16 @@ consumer-provided themes.
 
 ### Primary and Secondary Actions
 
+<div id="button-actions-preview" class="not-content mb-4 flex flex-wrap items-center gap-2">
+    <Button variant="outline">
+        Cancel
+    </Button>
+
+    <Button>
+        Save changes
+    </Button>
+</div>
+
 ```astro
 <div class="flex flex-wrap items-center gap-2">
     <Button variant="outline">
@@ -925,6 +954,14 @@ consumer-provided themes.
 A destructive appearance can be created using consumer-provided
 Tailwind utilities.
 
+<div id="button-destructive-preview" class="not-content mb-4">
+  <Button
+    class="bg-red-600 text-white hover:bg-red-700"
+>
+    Delete project
+</Button>
+</div>
+
 ```astro
 <Button
     class="bg-red-600 text-white hover:bg-red-700"
@@ -941,6 +978,14 @@ action and any necessary confirmation behavior.
 
 ### All Variants
 
+<div id="button-variants-preview" class="not-content mb-4 flex flex-wrap items-center gap-3">
+    <Button>Solid</Button>
+    <Button variant="outline">Outline</Button>
+    <Button variant="ghost">Ghost</Button>
+    <Button variant="link">Link</Button>
+    <Button variant="unstyled">Unstyled</Button>
+</div>
+
 ```astro
 <div class="flex flex-wrap items-center gap-3">
     <Button>Solid</Button>
@@ -952,6 +997,14 @@ action and any necessary confirmation behavior.
 ```
 
 ### All Sizes
+
+<div id="button-sizes-preview" class="not-content mb-4 flex flex-wrap items-center gap-3">
+    <Button size="xs">XS</Button>
+    <Button size="sm">SM</Button>
+    <Button size="md">MD</Button>
+    <Button size="lg">LG</Button>
+    <Button size="xl">XL</Button>
+</div>
 
 ```astro
 <div class="flex flex-wrap items-center gap-3">
