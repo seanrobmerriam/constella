@@ -7,6 +7,14 @@ description: A versatile, accessible button component for actions, navigation, a
 import Button from "../../../components/ui/Button.astro";
 import "../../../styles/docs-examples.css";
 
+<div id="button-variants-preview" class="not-content mb-4 flex flex-wrap items-center gap-3">
+    <Button>Solid</Button>
+    <Button variant="outline">Outline</Button>
+    <Button variant="ghost">Ghost</Button>
+    <Button variant="link">Link</Button>
+    <Button variant="unstyled">Unstyled</Button>
+</div>
+
 The Button component provides a customizable interface for performing
 actions, submitting forms, and navigating between pages.
 
@@ -977,14 +985,6 @@ The application is responsible for implementing the underlying
 action and any necessary confirmation behavior.
 
 ### All Variants
-
-<div id="button-variants-preview" class="not-content mb-4 flex flex-wrap items-center gap-3">
-    <Button>Solid</Button>
-    <Button variant="outline">Outline</Button>
-    <Button variant="ghost">Ghost</Button>
-    <Button variant="link">Link</Button>
-    <Button variant="unstyled">Unstyled</Button>
-</div>
 
 ```astro
 <div class="flex flex-wrap items-center gap-3">

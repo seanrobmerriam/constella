@@ -12,6 +12,6 @@ export default defineConfig({
   },
 
   integrations: [starlight({
-        title: 'My Site Docs',
+        title: 'Constella',
       }),]
 });
