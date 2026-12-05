@@ -1,0 +1,9 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss";
+
+@theme {
+    --color-primary: oklch(0.22 0 0);
+    --color-primary-foreground: oklch(0.98 0 0);
+    --radius-button: 0.25rem;
+}

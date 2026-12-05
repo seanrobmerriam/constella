@@ -1,0 +1,23 @@
+---
+import Button from "../components/ui/Button.astro";
+
+import Layout from "../layouts/Layout.astro";
+
+// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
+// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+---
+
+<Layout>
+    <Button>Default</Button>
+
+    <Button variant="outline">Outline</Button>
+
+    <Button variant="ghost">Ghost</Button>
+
+    <Button variant="link">Link</Button>
+
+    <Button variant="unstyled">Unstyled</Button>
+    <Button class="rounded-full bg-blue-600 px-8 text-white">
+        Custom Button
+    </Button>
+</Layout>

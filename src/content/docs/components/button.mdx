@@ -1,0 +1,1039 @@
+---
+title: Button
+description: A versatile, accessible button component for actions, navigation, and form submission.
+---
+
+The Button component provides a customizable interface for performing
+actions, submitting forms, and navigating between pages.
+
+It supports multiple visual variants, sizes, interaction states, and
+layout options through a single component API. Buttons can render as
+native HTML button or anchor elements.
+
+The component provides minimal default styling and can be customized
+using design tokens, Tailwind CSS utilities, or standard CSS.
+
+## Import
+
+```astro
+---
+import Button from "../components/ui/Button.astro";
+---
+```
+
+Adjust the import path according to the location of your file.
+
+## Basic Usage
+
+```astro
+<Button>Continue</Button>
+```
+
+By default, the component renders a native HTML button with the
+`solid` variant and `md` size.
+
+The default button type is `button`, preventing unintended form
+submission when used inside a form.
+
+## Variants
+
+Use the `variant` prop to change the visual presentation of a button.
+
+Variants do not change the underlying behavior of the component.
+
+### Solid
+
+The default variant. Uses the primary background and foreground
+design tokens.
+
+```astro
+<Button variant="solid">
+    Save changes
+</Button>
+```
+
+Use solid buttons for primary actions that require visual emphasis.
+
+### Outline
+
+A transparent button with a visible border.
+
+```astro
+<Button variant="outline">
+    Cancel
+</Button>
+```
+
+Use outline buttons for secondary actions or when a solid background
+would provide too much visual emphasis.
+
+### Ghost
+
+A transparent button without a visible border.
+
+```astro
+<Button variant="ghost">
+    Dismiss
+</Button>
+```
+
+Ghost buttons provide subtle interaction feedback without introducing
+a prominent visual boundary.
+
+### Link
+
+A button styled similarly to a text link.
+
+```astro
+<Button variant="link">
+    Learn more
+</Button>
+```
+
+The link variant changes the visual appearance only. Use `as="a"`
+when the component is intended to navigate to another URL.
+
+```astro
+<Button
+    as="a"
+    href="/documentation"
+    variant="link"
+>
+    Documentation
+</Button>
+```
+
+### Unstyled
+
+Removes most default visual treatments while preserving the
+component's structural styles, minimal spacing, and interaction
+behavior.
+
+```astro
+<Button variant="unstyled">
+    Custom button
+</Button>
+```
+
+Use the unstyled variant when creating a substantially different
+visual treatment.
+
+```astro
+<Button
+    variant="unstyled"
+    class="rounded-full bg-indigo-600 px-6 py-3 text-white"
+>
+    Custom button
+</Button>
+```
+
+### Variant Reference
+
+| Variant | Description |
+| --- | --- |
+| `solid` | Filled background using primary design tokens. |
+| `outline` | Transparent background with a visible border. |
+| `ghost` | Transparent background without a visible border. |
+| `link` | Text-oriented appearance with underline on hover. |
+| `unstyled` | Minimal presentation for custom styling. |
+
+## Sizes
+
+Use the `size` prop to control the button's dimensions, padding,
+and font size.
+
+```astro
+<Button size="xs">Extra small</Button>
+<Button size="sm">Small</Button>
+<Button size="md">Medium</Button>
+<Button size="lg">Large</Button>
+<Button size="xl">Extra large</Button>
+```
+
+The default size is `md`.
+
+| Size | Minimum height | Padding (vertical / horizontal) | Font size |
+| --- | --- | --- | --- |
+| `xs` | `1.5rem` | `0.25rem / 0.5rem` | `0.75rem` |
+| `sm` | `2rem` | `0.25rem / 0.625rem` | `0.875rem` |
+| `md` | `2.25rem` | `0.375rem / 0.75rem` | `0.875rem` |
+| `lg` | `2.75rem` | `0.5rem / 1rem` | `1rem` |
+| `xl` | `3rem` | `0.625rem / 1.25rem` | `1.125rem` |
+
+These values represent the default component styles and can be
+overridden using Tailwind utilities or custom CSS.
+
+The `unstyled` variant overrides some size-related styles.
+
+For touch-oriented interfaces, consider using larger button sizes
+or increasing their minimum dimensions.
+
+## States
+
+### Disabled
+
+Use the `disabled` prop to prevent interaction.
+
+```astro
+<Button disabled>
+    Unavailable
+</Button>
+```
+
+Disabled buttons receive reduced opacity and a disabled cursor.
+
+When rendered as a native button, the component uses the HTML
+`disabled` attribute.
+
+When rendered as an anchor, the component removes its `href`,
+sets `aria-disabled="true"`, and removes it from the sequential
+keyboard tab order.
+
+Custom JavaScript event handlers must also respect the disabled
+state.
+
+### Loading
+
+Use the `loading` prop to represent an operation in progress.
+
+```astro
+<Button loading>
+    Saving changes
+</Button>
+```
+
+The loading state:
+
+- Prevents native button interaction.
+- Displays a loading spinner.
+- Replaces the leading slot with the spinner.
+- Preserves the default content slot.
+- Preserves the trailing slot.
+- Sets `aria-busy="true"`.
+- Uses a waiting cursor.
+- Applies the disabled-state opacity.
+
+:::note
+Astro component props are evaluated when the component renders.
+
+The `loading` prop does not automatically change in the browser.
+Dynamic loading states require additional client-side behavior
+or a subsequent server render.
+:::
+
+### Combining States and Variants
+
+States can be combined with any visual variant or size.
+
+```astro
+<Button variant="outline" disabled>
+    Unavailable
+</Button>
+
+<Button variant="ghost" loading>
+    Processing
+</Button>
+
+<Button size="lg" loading fullWidth>
+    Submitting
+</Button>
+```
+
+## Layout
+
+### Full Width
+
+Use the `fullWidth` prop to make the button occupy the available
+width of its parent container.
+
+```astro
+<Button fullWidth>
+    Continue
+</Button>
+```
+
+This is useful for forms, cards, dialogs, and mobile layouts.
+
+```astro
+<div class="mx-auto max-w-sm">
+    <Button fullWidth>
+        Sign in
+    </Button>
+</div>
+```
+
+### Icon Only
+
+Use the `iconOnly` prop when the button contains an icon without
+a visible text label.
+
+```astro
+<Button
+    iconOnly
+    variant="outline"
+    aria-label="Add item"
+>
+    <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+    >
+        <path d="M12 5v14M5 12h14" />
+    </svg>
+</Button>
+```
+
+The icon-only layout applies a square aspect ratio and removes
+horizontal padding.
+
+:::caution
+Icon-only buttons must have an accessible name. Provide an
+`aria-label` or another appropriate accessible naming mechanism.
+:::
+
+## Icons and Slots
+
+The Button component is icon-library agnostic.
+
+Icons can be supplied using inline SVG, an Astro icon component,
+or another compatible component.
+
+### Leading Icon
+
+Use the `leading` slot to place content before the button label.
+
+```astro
+<Button>
+    <svg
+        slot="leading"
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+    >
+        <path d="M12 5v14M5 12h14" />
+    </svg>
+
+    Create project
+</Button>
+```
+
+### Trailing Icon
+
+Use the `trailing` slot to place content after the button label.
+
+```astro
+<Button>
+    Continue
+
+    <svg
+        slot="trailing"
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+    >
+        <path d="M5 12h14m-7-7 7 7-7 7" />
+    </svg>
+</Button>
+```
+
+### Leading and Trailing Content
+
+Both slots can be used simultaneously.
+
+```astro
+<Button variant="outline">
+    <svg
+        slot="leading"
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v8M8 12h8" />
+    </svg>
+
+    Add item
+
+    <svg
+        slot="trailing"
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+    >
+        <path d="m9 18 6-6-6-6" />
+    </svg>
+</Button>
+```
+
+The component provides alignment and spacing between its slots.
+Icon dimensions remain controlled by the consumer.
+
+## Anchor Buttons
+
+Use `as="a"` to render the component as a native anchor element.
+
+```astro
+<Button as="a" href="/dashboard">
+    Dashboard
+</Button>
+```
+
+The `href` prop is required when `as="a"` is specified.
+
+All visual variants and applicable layout options remain available.
+
+```astro
+<Button
+    as="a"
+    href="/documentation"
+    variant="outline"
+    size="lg"
+>
+    View documentation
+</Button>
+```
+
+### External Links
+
+Native anchor attributes are supported.
+
+```astro
+<Button
+    as="a"
+    href="https://example.com"
+    target="_blank"
+    rel="noopener noreferrer"
+>
+    External website
+</Button>
+```
+
+Use anchor buttons for navigation and native buttons for actions.
+
+Do not use an anchor button to submit a form.
+
+## Form Submission
+
+The component supports native HTML form behavior.
+
+Use `type="submit"` to submit a form.
+
+```astro
+<form method="POST">
+    <label for="project-name">
+        Project name
+    </label>
+
+    <input
+        id="project-name"
+        name="project-name"
+        required
+    />
+
+    <Button type="submit">
+        Create project
+    </Button>
+</form>
+```
+
+Use `type="reset"` to reset form fields.
+
+```astro
+<Button type="reset" variant="outline">
+    Reset form
+</Button>
+```
+
+### Form Actions
+
+Use native `name` and `value` attributes to identify which submit
+button was activated.
+
+```astro
+<form method="POST">
+    <Button
+        type="submit"
+        name="action"
+        value="draft"
+        variant="outline"
+    >
+        Save draft
+    </Button>
+
+    <Button
+        type="submit"
+        name="action"
+        value="publish"
+    >
+        Publish
+    </Button>
+</form>
+```
+
+## Props
+
+The Button component provides the following public props.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `"button"` \| `"a"` | `"button"` | Underlying HTML element. |
+| `variant` | `"solid"` \| `"outline"` \| `"ghost"` \| `"link"` \| `"unstyled"` | `"solid"` | Visual presentation. |
+| `size` | `"xs"` \| `"sm"` \| `"md"` \| `"lg"` \| `"xl"` | `"md"` | Component dimensions and spacing. |
+| `disabled` | `boolean` | `false` | Prevents native interaction. |
+| `loading` | `boolean` | `false` | Displays a loading indicator and disables native interaction. |
+| `fullWidth` | `boolean` | `false` | Occupies the available container width. |
+| `iconOnly` | `boolean` | `false` | Applies a square icon-oriented layout. |
+| `class` | `string` | — | Additional CSS classes. |
+| `href` | `string` | — | Destination URL. Required when `as="a"`. |
+| `type` | `"button"` \| `"submit"` \| `"reset"` | `"button"` | Native button behavior when rendered as a button. |
+
+### Native HTML Attributes
+
+In addition to the component-specific props, the Button component
+accepts applicable native HTML attributes for its rendered element.
+
+Examples include:
+
+- `id`
+- `name`
+- `value`
+- `form`
+- `formaction`
+- `title`
+- `target`
+- `rel`
+- `download`
+- `tabindex`
+- `aria-*`
+- `data-*`
+
+The available attributes depend on whether the component renders
+as a button or an anchor.
+
+## Slots
+
+| Slot | Required | Description |
+| --- | --- | --- |
+| Default | No | Primary button content. |
+| `leading` | No | Content before the primary content. |
+| `trailing` | No | Content after the primary content. |
+
+Although the default slot is not technically required, the button
+must have an accessible name.
+
+Optional slot wrappers are only rendered when their associated
+slots are populated.
+
+When `loading` is enabled, the loading spinner replaces the
+leading slot.
+
+## Styling
+
+The Button component uses native CSS inside the Tailwind
+`components` cascade layer.
+
+Its root class is `ui-button`.
+
+All default styles are declared within the following cascade
+layer order:
+
+```css
+@layer theme, base, components, utilities;
+```
+
+Tailwind utility classes therefore take precedence over the
+component's default styles.
+
+The component does not require a class variance library or a
+separate runtime styling dependency.
+
+## Design Tokens
+
+The Button component consumes the following CSS custom properties.
+
+| Token | Fallback | Description |
+| --- | --- | --- |
+| `--color-primary` | `#262626` | Solid button background. |
+| `--color-primary-foreground` | `#ffffff` | Solid button foreground. |
+| `--radius-button` | `0.25rem` | Default button border radius. |
+
+Define or customize these tokens in your global Tailwind stylesheet.
+
+```css
+@layer theme, base, components, utilities;
+
+@import "tailwindcss";
+
+@theme {
+    --color-primary: oklch(0.55 0.2 250);
+    --color-primary-foreground: white;
+
+    --radius-button: 0.5rem;
+}
+```
+
+Changing these tokens updates the corresponding button styles
+without requiring changes to the component implementation.
+
+## Styling Hooks
+
+The Button component exposes data attributes for targeting its
+variants, sizes, states, and layout options.
+
+### Root Attributes
+
+| Attribute | Values |
+| --- | --- |
+| `data-component` | `button` |
+| `data-variant` | Current visual variant. |
+| `data-size` | Current size. |
+| `data-disabled` | Present when disabled or loading. |
+| `data-loading` | Present when loading. |
+| `data-full-width` | Present when full width is enabled. |
+| `data-icon-only` | Present when icon-only layout is enabled. |
+
+Boolean state and layout attributes are omitted when inactive.
+
+### Internal Slots
+
+The component exposes styling hooks on its internal slot wrappers.
+
+| Selector | Description |
+| --- | --- |
+| `[data-slot="leading"]` | Leading content wrapper. |
+| `[data-slot="trailing"]` | Trailing content wrapper. |
+| `[data-slot="spinner"]` | Loading spinner wrapper. |
+
+Scope slot selectors through the component's root class to avoid
+affecting other components.
+
+```css
+.ui-button [data-slot="leading"] {
+    opacity: 0.8;
+}
+```
+
+## Customization
+
+### Tailwind Utilities
+
+Use the `class` prop to override the default appearance of an
+individual button.
+
+```astro
+<Button
+    class="rounded-full bg-blue-600 px-8 text-white hover:bg-blue-700"
+>
+    Custom button
+</Button>
+```
+
+Utilities can also be combined with existing variants.
+
+```astro
+<Button
+    variant="outline"
+    class="rounded-none border-2 uppercase tracking-wide"
+>
+    Custom outline
+</Button>
+```
+
+### Global Styling
+
+Use the component's root class or component identity attribute
+to customize all button instances.
+
+```css
+.ui-button {
+    font-weight: 500;
+    border-radius: 0.5rem;
+}
+```
+
+Alternatively:
+
+```css
+[data-component="button"] {
+    font-weight: 500;
+}
+```
+
+### Variant Customization
+
+Use data attributes to target individual variants.
+
+```css
+.ui-button[data-variant="outline"] {
+    border-width: 2px;
+}
+```
+
+### Size Customization
+
+Override the default dimensions of a specific size.
+
+```css
+.ui-button[data-size="lg"] {
+    min-height: 3.5rem;
+    padding-inline: 1.5rem;
+}
+```
+
+### State Customization
+
+Customize the visual treatment of disabled or loading buttons.
+
+```css
+.ui-button[data-disabled] {
+    opacity: 0.35;
+}
+
+.ui-button[data-loading] {
+    cursor: progress;
+}
+```
+
+### Slot Customization
+
+Target internal slots without modifying the component.
+
+```css
+.ui-button [data-slot="leading"],
+.ui-button [data-slot="trailing"] {
+    opacity: 0.75;
+}
+```
+
+### Completely Custom Appearance
+
+Use the unstyled variant as a starting point for a custom
+button design.
+
+```astro
+<Button
+    variant="unstyled"
+    class:list={[
+        "rounded-lg",
+        "border-2 border-neutral-900",
+        "bg-yellow-300",
+        "px-6 py-3",
+        "font-semibold",
+        "text-neutral-900",
+        "hover:bg-yellow-400"
+    ]}
+>
+    Custom action
+</Button>
+```
+
+### Preserving Utility Overrides
+
+When defining reusable button styles, place them in
+`@layer components` if they should remain overridable by
+Tailwind utilities.
+
+```css
+@layer components {
+    .ui-button {
+        font-weight: 500;
+    }
+}
+```
+
+Unlayered custom CSS has higher cascade priority than normal
+declarations inside Tailwind's named layers.
+
+Use unlayered styles intentionally when global overrides should
+take precedence over utility classes.
+
+## Accessibility
+
+The Button component uses native HTML semantics whenever possible.
+
+### Semantic Elements
+
+Choose the underlying element according to its purpose.
+
+```astro
+<!-- Performs an action -->
+<Button type="button">
+    Save
+</Button>
+
+<!-- Navigates to another page -->
+<Button as="a" href="/settings">
+    Settings
+</Button>
+```
+
+### Keyboard Interaction
+
+Native button and anchor elements provide standard keyboard
+interaction without requiring additional JavaScript.
+
+Enabled buttons can be reached using the Tab key and activated
+using their native keyboard behavior.
+
+### Focus Indicators
+
+The component provides a visible focus indicator through
+`:focus-visible`.
+
+When customizing button styles, preserve this indicator or provide
+an accessible alternative.
+
+### Accessible Names
+
+Text buttons receive their accessible name from their text content.
+
+Icon-only buttons require an explicit accessible name.
+
+```astro
+<Button iconOnly aria-label="Open settings">
+    <svg
+        class="size-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="3" />
+    </svg>
+</Button>
+```
+
+### Disabled and Loading States
+
+Native buttons use the HTML `disabled` attribute when disabled
+or loading.
+
+Inactive anchor buttons expose `aria-disabled` and omit their
+navigation destination.
+
+Loading buttons expose `aria-busy` to communicate their busy state.
+
+The loading spinner is decorative and hidden from assistive
+technologies.
+
+Use descriptive loading text where appropriate.
+
+```astro
+<Button loading>
+    Saving changes
+</Button>
+```
+
+### Reduced Motion
+
+The component respects reduced-motion preferences.
+
+Default CSS transitions are disabled when the user requests
+reduced motion. The loading spinner uses Tailwind's `motion-safe`
+animation variant.
+
+### Color Contrast
+
+When customizing button colors, ensure sufficient contrast
+between foreground and background colors.
+
+The component cannot guarantee accessible contrast for arbitrary
+consumer-provided themes.
+
+## Examples
+
+### Primary and Secondary Actions
+
+```astro
+<div class="flex flex-wrap items-center gap-2">
+    <Button variant="outline">
+        Cancel
+    </Button>
+
+    <Button>
+        Save changes
+    </Button>
+</div>
+```
+
+### Responsive Actions
+
+```astro
+<div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+    <Button
+        variant="outline"
+        class="w-full sm:w-auto"
+    >
+        Cancel
+    </Button>
+
+    <Button class="w-full sm:w-auto">
+        Continue
+    </Button>
+</div>
+```
+
+### Card Actions
+
+```astro
+<div class="max-w-sm rounded border p-4">
+    <h2 class="text-lg font-medium">
+        Project settings
+    </h2>
+
+    <p class="mt-2 text-sm">
+        Manage your project preferences and configuration.
+    </p>
+
+    <div class="mt-4 flex gap-2">
+        <Button
+            as="a"
+            href="/settings"
+            variant="outline"
+            fullWidth
+        >
+            Settings
+        </Button>
+
+        <Button fullWidth>
+            Edit project
+        </Button>
+    </div>
+</div>
+```
+
+### Destructive Action
+
+A destructive appearance can be created using consumer-provided
+Tailwind utilities.
+
+```astro
+<Button
+    class="bg-red-600 text-white hover:bg-red-700"
+>
+    Delete project
+</Button>
+```
+
+A dedicated destructive variant is not required to customize a
+button for destructive actions.
+
+The application is responsible for implementing the underlying
+action and any necessary confirmation behavior.
+
+### All Variants
+
+```astro
+<div class="flex flex-wrap items-center gap-3">
+    <Button>Solid</Button>
+    <Button variant="outline">Outline</Button>
+    <Button variant="ghost">Ghost</Button>
+    <Button variant="link">Link</Button>
+    <Button variant="unstyled">Unstyled</Button>
+</div>
+```
+
+### All Sizes
+
+```astro
+<div class="flex flex-wrap items-center gap-3">
+    <Button size="xs">XS</Button>
+    <Button size="sm">SM</Button>
+    <Button size="md">MD</Button>
+    <Button size="lg">LG</Button>
+    <Button size="xl">XL</Button>
+</div>
+```
+
+## Troubleshooting
+
+### Component Styles Are Not Applied
+
+Ensure the global Tailwind stylesheet is imported by the root
+Astro layout.
+
+```astro
+---
+import "../styles/global.css";
+---
+```
+
+Ensure that both the global stylesheet and component stylesheet
+explicitly establish the cascade layer order.
+
+```css
+@layer theme, base, components, utilities;
+```
+
+Component styles must appear inside the `components` layer.
+
+```astro
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-button {
+            /* Component styles */
+        }
+    }
+</style>
+```
+
+Without explicit layer ordering, Astro's stylesheet loading order
+can cause Tailwind Preflight to override component defaults.
+
+### Tailwind Utilities Do Not Override Default Styles
+
+Verify that the component's default styles are declared inside
+`@layer components`.
+
+Unlayered component styles have higher cascade priority than
+normal declarations in Tailwind's utilities layer.
+
+Also verify that the custom utility classes are present in the
+generated HTML and included in Tailwind's generated stylesheet.
+
+### Loading State Does Not Change
+
+The `loading` prop is evaluated at render time.
+
+Changing an application variable in the browser does not
+automatically rerender an Astro component.
+
+Implement client-side behavior when a button must update its
+loading state dynamically.
+
+## Implementation
+
+| Property | Value |
+| --- | --- |
+| Component | `Button.astro` |
+| Root class | `ui-button` |
+| CSS layer | `components` |
+| Default element | `button` |
+| Default variant | `solid` |
+| Default size | `md` |
+| Client-side JavaScript | None |
+| Additional dependencies | None |
+| Framework hydration | Not required |
+
+The component is designed to provide native behavior,
+accessibility, composability, and minimal visual styling while
+allowing consumers to customize its appearance.
