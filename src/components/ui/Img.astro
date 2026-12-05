@@ -1,0 +1,130 @@
+---
+import { Image, imageConfig } from "astro:assets";
+import { isRemoteAllowed } from "astro/assets/utils";
+import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
+
+type Size = "sm" | "md" | "lg" | "xl";
+type Quality = "low" | "med" | "high" | "max";
+
+type Props = Omit<HTMLAttributes<"img">, "src" | "width" | "height" | "loading" | "fetchpriority"> & {
+    src?: string | ImageMetadata;
+    width?: number;
+    height?: number;
+    quality?: Quality;
+    loading?: "eager" | "lazy";
+    fetchPriority?: "auto" | "low" | "high";
+} & (
+    | { variant?: "full-width" | "fixed"; size?: never }
+    | { variant: "constrained"; size?: Size }
+);
+
+const {
+    src,
+    alt = "",
+    variant = "full-width",
+    size = "md",
+    width,
+    height,
+    quality = "high",
+    loading = "lazy",
+    fetchPriority = "auto",
+    class: className,
+    sizes,
+    ...attributes
+} = Astro.props;
+
+const qualityValues = { low: 35, med: 60, high: 80, max: 100 };
+const maxWidths = { sm: 20, md: 32, lg: 48, xl: 64 };
+const maxWidth = maxWidths[size];
+const responsiveSizes = sizes ?? (variant === "constrained"
+    ? `(min-width: ${maxWidth}rem) ${maxWidth}rem, 100vw`
+    : undefined);
+
+const metadata = typeof src === "string" ? undefined : src;
+const nativeSrc = metadata?.src ?? (typeof src === "string" ? src : undefined);
+const optimizeRemote = typeof src === "string"
+    && /^https?:\/\//i.test(src)
+    && !/\.svg(?:[?#]|$)/i.test(src)
+    && isRemoteAllowed(src, imageConfig);
+
+const nativeWidth = width ?? (metadata && (height === undefined
+    ? metadata.width
+    : Math.max(1, Math.round(height * metadata.width / metadata.height))));
+const nativeHeight = height ?? (metadata && (width === undefined
+    ? metadata.height
+    : Math.max(1, Math.round(width * metadata.height / metadata.width))));
+
+const imageAttributes = {
+    ...attributes,
+    alt,
+    loading,
+    fetchpriority: fetchPriority,
+    "data-component": "img",
+    "data-variant": variant,
+    "data-size": variant === "constrained" ? size : undefined,
+};
+
+const optimizedAttributes = {
+    ...imageAttributes,
+    layout: variant,
+    quality: qualityValues[quality],
+    sizes: responsiveSizes,
+};
+---
+
+{metadata && metadata.format !== "svg" ? (
+    <Image
+        {...optimizedAttributes}
+        src={metadata}
+        {width}
+        {height}
+        class:list={["ui-img", className]}
+    />
+) : optimizeRemote && width !== undefined && height !== undefined ? (
+    <Image
+        {...optimizedAttributes}
+        {src}
+        {width}
+        {height}
+        class:list={["ui-img", className]}
+    />
+) : nativeSrc && (
+    <img
+        {...imageAttributes}
+        src={nativeSrc}
+        width={nativeWidth}
+        height={nativeHeight}
+        sizes={sizes}
+        class:list={["ui-img", className]}
+    />
+)}
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-img {
+            display: block;
+            block-size: auto;
+        }
+
+        .ui-img[data-variant="full-width"],
+        .ui-img[data-variant="constrained"] {
+            inline-size: 100%;
+        }
+
+        .ui-img[data-variant="constrained"] {
+            max-inline-size: var(--max-width-img);
+        }
+
+        .ui-img[data-size="sm"] { --max-width-img: 20rem; }
+        .ui-img[data-size="md"] { --max-width-img: 32rem; }
+        .ui-img[data-size="lg"] { --max-width-img: 48rem; }
+        .ui-img[data-size="xl"] { --max-width-img: 64rem; }
+
+        .ui-img[data-variant="fixed"] {
+            max-inline-size: none;
+        }
+    }
+</style>

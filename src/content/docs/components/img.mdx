@@ -1,0 +1,95 @@
+---
+title: Img
+slug: docs/components/img
+description: Display full-width, constrained, or fixed images with Astro asset optimization.
+---
+
+import Img from "../../../components/ui/Img.astro";
+import artwork from "../../../assets/background.svg";
+import "../../../styles/docs-examples.css";
+
+<div id="img-variants-preview" class="not-content mx-auto mb-4 grid max-w-3xl gap-4 px-6 py-12 sm:grid-cols-3 sm:px-12 sm:py-16">
+    <figure>
+        <Img src={artwork} class="rounded border" />
+        <figcaption>Full width</figcaption>
+    </figure>
+    <figure>
+        <Img src={artwork} variant="constrained" size="sm" class="max-w-36 rounded border" />
+        <figcaption>Constrained</figcaption>
+    </figure>
+    <figure>
+        <Img src={artwork} variant="fixed" width={96} class="rounded border" />
+        <figcaption>Fixed at 96 pixels</figcaption>
+    </figure>
+</div>
+
+Use Img for responsive images or for assets that need a specific display width.
+
+## Import
+
+```astro
+---
+import Img from "../components/ui/Img.astro";
+---
+```
+
+## Variants
+
+| Variant | Layout |
+| --- | --- |
+| `full-width` | Fills the available inline space. |
+| `constrained` | Fills the available space up to the selected size limit. |
+| `fixed` | Uses the supplied width or the source's intrinsic width. |
+
+```astro
+---
+import Img from "../components/ui/Img.astro";
+import workshop from "../assets/workshop.jpg";
+---
+
+<Img src={workshop} alt="A workbench by the window" />
+<Img src={workshop} alt="A workbench by the window" variant="constrained" size="lg" />
+<Img src={workshop} alt="A workbench by the window" variant="fixed" width={160} />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string \| ImageMetadata` | Omitted | URL, public path, or imported asset. The component renders nothing when no source is supplied. |
+| `alt` | `string` | `""` | Text alternative for an informative image. |
+| `variant` | `"full-width" \| "constrained" \| "fixed"` | `"full-width"` | Display layout. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Constrained width limit. |
+| `width` | `number` | Inferred for imports | Image width in pixels. |
+| `height` | `number` | Inferred for imports | Image height in pixels. |
+| `quality` | `"low" \| "med" \| "high" \| "max"` | `"high"` | Optimized output quality of 35, 60, 80, or 100. |
+| `loading` | `"eager" \| "lazy"` | `"lazy"` | Native loading behavior. |
+| `fetchPriority` | `"auto" \| "low" \| "high"` | `"auto"` | Browser fetch priority hint. |
+| `class` | `string` | Omitted | Classes merged with `ui-img`. |
+
+Constrained widths are `20rem` for `sm`, `32rem` for `md`, `48rem` for `lg`, and `64rem` for `xl`.
+
+Native image attributes such as `id`, `decoding`, and `data-*` are forwarded. Supply the native `sizes` attribute to describe a layout more precisely when the image uses a responsive source set.
+
+## Sources and optimization
+
+Astro optimizes imported raster assets and remote raster URLs that match the project's Astro image configuration when both dimensions are provided. Public paths, SVGs, and other remote URLs use the original source. The quality preset applies to optimized output.
+
+```astro
+<Img
+    src="/images/workshop.jpg"
+    alt="A workbench by the window"
+    width={1200}
+    height={800}
+    loading="eager"
+    fetchPriority="high"
+/>
+```
+
+Set both dimensions for a URL when you know its aspect ratio so the browser can reserve space before the image loads.
+
+## Styling and accessibility
+
+Target `.ui-img`, `[data-component="img"]`, and `[data-variant]` to customize the image. Constrained images also expose `data-size` and use `--max-width-img` for their maximum width.
+
+Describe the information an image conveys with `alt`. Use an empty value for decorative images.
