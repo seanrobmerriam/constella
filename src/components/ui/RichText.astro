@@ -1,0 +1,145 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Variant = "inherit" | "display" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "large" | "main" | "small";
+
+interface Props extends HTMLAttributes<"div"> {
+    variant?: Variant;
+    maxWidth?: number;
+}
+
+const {
+    variant = "inherit",
+    maxWidth,
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const measure = maxWidth !== undefined && Number.isFinite(maxWidth) && maxWidth > 0
+    ? `${maxWidth}ch`
+    : undefined;
+const mergedStyle = measure === undefined
+    ? style
+    : typeof style === "string"
+        ? `--rich-text-max-width: ${measure}; ${style}`
+        : { "--rich-text-max-width": measure, ...style };
+---
+
+<div
+    {...attributes}
+    style={mergedStyle}
+    data-component="rich-text"
+    data-variant={variant}
+    data-max-width={measure ? true : undefined}
+    class:list={["ui-rich-text", className]}
+>
+    <slot />
+</div>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-rich-text {
+            max-inline-size: var(--rich-text-max-width, none);
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        .ui-rich-text[data-variant="display"] { font-size: 2.5rem; }
+        .ui-rich-text[data-variant="h1"], .ui-rich-text :where(h1) { font-size: 2rem; }
+        .ui-rich-text[data-variant="h2"], .ui-rich-text :where(h2) { font-size: 1.5rem; }
+        .ui-rich-text[data-variant="h3"], .ui-rich-text :where(h3) { font-size: 1.25rem; }
+        .ui-rich-text[data-variant="h4"], .ui-rich-text :where(h4) { font-size: 1.125rem; }
+        .ui-rich-text[data-variant="h5"], .ui-rich-text :where(h5) { font-size: 1rem; }
+        .ui-rich-text[data-variant="h6"], .ui-rich-text :where(h6) { font-size: 0.875rem; }
+        .ui-rich-text[data-variant="large"] { font-size: 1.125rem; }
+        .ui-rich-text[data-variant="main"] { font-size: 1rem; }
+        .ui-rich-text[data-variant="small"] { font-size: 0.875rem; }
+
+        .ui-rich-text :where(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure, pre, table, hr) {
+            margin-block: var(--spacing-rich-text, 1em);
+        }
+
+        .ui-rich-text :where(h1, h2, h3, h4, h5, h6) {
+            margin-block-end: 0.5em;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .ui-rich-text > :where(:first-child),
+        .ui-rich-text :where(blockquote, li) > :where(:first-child:not(ul, ol)) {
+            margin-block-start: 0;
+        }
+
+        .ui-rich-text > :where(:last-child),
+        .ui-rich-text :where(blockquote, li) > :where(:last-child) {
+            margin-block-end: 0;
+        }
+
+        .ui-rich-text :where(ul, ol) {
+            padding-inline-start: 1.5em;
+        }
+
+        .ui-rich-text :where(ul) { list-style: disc outside; }
+        .ui-rich-text :where(ul ul) { list-style-type: circle; }
+        .ui-rich-text :where(ul ul ul) { list-style-type: square; }
+        .ui-rich-text :where(ol) { list-style: decimal outside; }
+
+        .ui-rich-text :where(li + li) {
+            margin-block-start: 0.25em;
+        }
+
+        .ui-rich-text :where(li > ul, li > ol) {
+            margin-block: 0.25em;
+        }
+
+        .ui-rich-text :where(a[href]) {
+            color: var(--color-rich-text-link, currentColor);
+            text-decoration: underline;
+            text-underline-offset: 0.15em;
+        }
+
+        .ui-rich-text :where(a[href]):focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-rich-text :where(b, strong) { font-weight: 700; }
+        .ui-rich-text :where(i, em) { font-style: italic; }
+
+        .ui-rich-text :where(blockquote) {
+            margin-inline: 0;
+            padding-inline-start: 1em;
+            border-inline-start: 2px solid var(--color-rich-text-border, color-mix(in srgb, currentColor 30%, transparent));
+        }
+
+        .ui-rich-text :where(code, pre) {
+            font-family: ui-monospace, monospace;
+        }
+
+        .ui-rich-text :where(pre) {
+            overflow-x: auto;
+            padding: 0.75em;
+            background-color: color-mix(in srgb, currentColor 7%, transparent);
+            white-space: pre;
+        }
+
+        .ui-rich-text :where(table) {
+            inline-size: 100%;
+            border-collapse: collapse;
+        }
+
+        .ui-rich-text :where(th, td) {
+            padding: 0.375em 0.625em;
+            border: 1px solid var(--color-rich-text-border, color-mix(in srgb, currentColor 30%, transparent));
+            text-align: start;
+        }
+
+        .ui-rich-text :where(img, video) {
+            max-inline-size: 100%;
+            block-size: auto;
+        }
+    }
+</style>
