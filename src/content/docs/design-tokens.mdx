@@ -1,0 +1,36 @@
+---
+title: Design tokens
+slug: docs/design-tokens
+description: Customize Constella's palette, fluid typography, spacing, and component defaults.
+---
+
+import "../../styles/docs-examples.css";
+
+<div id="design-tokens-preview" class="not-content grid gap-fluid-4">
+    <p class="rounded-main bg-brand-500 p-fluid-4 text-brand-text text-h2">Brand palette and fluid type</p>
+</div>
+
+Constella defines its shared CSS variables in `src/styles/tokens.css`. Tailwind recognizes palette, typography, spacing, and radius tokens through its CSS theme namespaces. The same variables are available in native CSS.
+
+| Area | CSS variables | Tailwind examples |
+| --- | --- | --- |
+| Palette | `--color-brand-500`, `--color-light-100`, `--color-dark-900` | `bg-brand-500`, `text-dark-900` |
+| Typography | `--text-display`, `--text-h1`–`--text-h6`, `--text-small`, `--text-main`, `--text-large` | `text-display`, `text-h2`, `text-main` |
+| Fluid spacing | `--space-1`–`--space-8`, `--site-margin`, `--site-gutter` | `gap-fluid-4`, `px-site-margin`, `gap-site-gutter` |
+| Radius | `--radius-small`, `--radius-main`, `--radius-round` | `rounded-small`, `rounded-main`, `rounded-round` |
+| Layout | `--max-width-small`, `--max-width-main`, `--max-width-full`, `--nav-height` | `max-w-site-main` |
+| Focus and motion | `--border-width`, `--focus-width`, `--focus-offset`, `--hover-duration`, `--open-duration` | Component styling hooks |
+
+## Typography and spacing
+
+The fluid defaults interpolate between a `320px` viewport and a `1440px` viewport at a `16px` root font size. For example, `--text-h2` grows from `40px` to `64px`, and `--space-4` grows from `20px` to `24px`. The `-min` and `-max` values in the token file control these endpoints.
+
+Use `text-h2` for a Tailwind size utility or `text-style-h2` when you also want the shared type family and text treatment. Header, Paragraph, Eyebrow, Card headings, and RichText use the same scale.
+
+## Themes and overrides
+
+Section and BaseLayout support light, dark, and brand themes. The semantic variables `--color-background`, `--color-foreground`, `--color-surface`, and `--color-primary` follow the current theme. Put `theme-light`, `theme-dark`, or `theme-brand` on a custom wrapper to set its palette.
+
+Component hooks such as `--radius-button`, `--color-input-border`, and `--section-max-width` can still override shared defaults. Component styles remain in the `components` layer so a Tailwind utility can override them on an individual instance.
+
+The application loads Tailwind Preflight through its root layout. Starlight loads the shared tokens without Preflight so the documentation shell keeps its own styling.

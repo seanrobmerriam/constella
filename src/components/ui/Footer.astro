@@ -28,27 +28,27 @@ const home = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
     @layer components {
         .ui-footer {
-            padding: var(--padding-footer, 1.5rem) var(--site-margin, 1rem);
-            border-block-start: 1px solid var(--color-footer-border, color-mix(in srgb, currentColor 25%, transparent));
+            padding: var(--padding-footer, var(--space-4, 1.5rem)) var(--site-margin, 1rem);
+            border-block-start: var(--border-width, 1px) solid var(--color-footer-border, var(--color-border, color-mix(in srgb, currentColor 25%, transparent)));
         }
 
         .ui-footer > [data-slot="container"] {
-            max-inline-size: var(--section-max-width, 72rem);
+            max-inline-size: var(--section-max-width, var(--max-width-main, 72rem));
             margin-inline: auto;
         }
 
         .ui-footer [data-slot="brand"] {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: var(--space-1, 0.5rem);
             color: inherit;
-            font-weight: 600;
+            font-weight: var(--font-weight-primary-medium, 600);
             text-decoration: none;
         }
 
         .ui-footer [data-slot="brand"]:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
     }
 </style>

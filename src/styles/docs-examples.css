@@ -2,6 +2,7 @@
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
+@reference "./tokens.css";
 
 @source "../content/docs/components/button.mdx";
 @source "../content/docs/components/card.mdx";
@@ -23,3 +24,4 @@
 @source "../content/docs/components/eyebrow.mdx";
 @source "../content/docs/components/content-wrapper.mdx";
 @source "../content/docs/components/grid.mdx";
+@source "../content/docs/design-tokens.mdx";

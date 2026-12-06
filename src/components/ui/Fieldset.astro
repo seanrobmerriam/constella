@@ -42,18 +42,18 @@ const {
         }
 
         .ui-fieldset > [data-slot="legend"] {
-            margin-block-end: 0.5rem;
+            margin-block-end: var(--space-1, 0.5rem);
             padding: 0;
         }
 
         .ui-fieldset[data-legend-style="heading"] > [data-slot="legend"] {
-            font-size: 1.125rem;
-            font-weight: 600;
+            font-size: var(--text-large, 1.125rem);
+            font-weight: var(--font-weight-primary-medium, 600);
         }
 
         .ui-fieldset[data-legend-style="label"] > [data-slot="legend"] {
-            font-size: 0.875rem;
-            font-weight: 500;
+            font-size: var(--text-small, 0.875rem);
+            font-weight: var(--font-weight-primary-medium, 500);
         }
 
         .ui-fieldset[data-legend-style="hidden"] > [data-slot="legend"] {
@@ -68,7 +68,7 @@ const {
 
         .ui-fieldset > [data-slot="fields"] {
             display: grid;
-            gap: var(--spacing-fieldset, 0.75rem);
+            gap: var(--spacing-fieldset, var(--space-2, 0.75rem));
         }
 
         @media (width >= 48rem) {

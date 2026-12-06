@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { mergeStyle } from "../../utils/style";
 
 interface Props extends HTMLAttributes<"section"> {
     label?: string;
@@ -33,9 +34,7 @@ const sizes = {
     "--slider-medium": mediumColumns,
     "--slider-large": columns(large, mediumColumns),
 };
-const trackStyle = typeof style === "string"
-    ? Object.entries(sizes).map(([key, value]) => `${key}: ${value}`).join("; ") + "; " + style
-    : { ...sizes, ...style };
+const trackStyle = mergeStyle(sizes, style);
 ---
 
 <section
@@ -67,7 +66,7 @@ const trackStyle = typeof style === "string"
 
         .ui-slider > [data-slot="track"] {
             --slider-columns: var(--slider-xsmall);
-            --slider-gap: var(--spacing-slider, 0.75rem);
+            --slider-gap: var(--spacing-slider, var(--space-2, 0.75rem));
 
             display: grid;
             grid-auto-flow: column;
@@ -84,8 +83,8 @@ const trackStyle = typeof style === "string"
         }
 
         .ui-slider > [data-slot="track"]:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: -2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset-inner, -2px);
         }
 
         @media (width >= 30rem) {

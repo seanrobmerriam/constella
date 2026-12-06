@@ -1,5 +1,8 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
+import "../../styles/typography.css";
+import { mergeStyle } from "../../utils/style";
 
 type Variant = "inherit" | "display" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "large" | "main" | "small";
 
@@ -19,11 +22,8 @@ const {
 const measure = maxWidth !== undefined && Number.isFinite(maxWidth) && maxWidth > 0
     ? `${maxWidth}ch`
     : undefined;
-const mergedStyle = measure === undefined
-    ? style
-    : typeof style === "string"
-        ? `--rich-text-max-width: ${measure}; ${style}`
-        : { "--rich-text-max-width": measure, ...style };
+const mergedStyle = mergeStyle(measure !== undefined && { "--rich-text-max-width": measure }, style);
+const content = await slotContent(Astro.slots);
 ---
 
 <div
@@ -34,7 +34,7 @@ const mergedStyle = measure === undefined
     data-max-width={measure ? true : undefined}
     class:list={["ui-rich-text", className]}
 >
-    <slot />
+    <Fragment set:html={content} />
 </div>
 
 <style is:global>
@@ -44,28 +44,16 @@ const mergedStyle = measure === undefined
         .ui-rich-text {
             max-inline-size: var(--rich-text-max-width, none);
             overflow-wrap: anywhere;
-            line-height: 1.6;
         }
 
-        .ui-rich-text[data-variant="display"] { font-size: 2.5rem; }
-        .ui-rich-text[data-variant="h1"], .ui-rich-text :where(h1) { font-size: 2rem; }
-        .ui-rich-text[data-variant="h2"], .ui-rich-text :where(h2) { font-size: 1.5rem; }
-        .ui-rich-text[data-variant="h3"], .ui-rich-text :where(h3) { font-size: 1.25rem; }
-        .ui-rich-text[data-variant="h4"], .ui-rich-text :where(h4) { font-size: 1.125rem; }
-        .ui-rich-text[data-variant="h5"], .ui-rich-text :where(h5) { font-size: 1rem; }
-        .ui-rich-text[data-variant="h6"], .ui-rich-text :where(h6) { font-size: 0.875rem; }
-        .ui-rich-text[data-variant="large"] { font-size: 1.125rem; }
-        .ui-rich-text[data-variant="main"] { font-size: 1rem; }
-        .ui-rich-text[data-variant="small"] { font-size: 0.875rem; }
+        .ui-rich-text[data-variant="inherit"] {
+            line-height: var(--text-main--line-height, 1.6);
+        }
 
         .ui-rich-text :where(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure, pre, table, hr) {
-            margin-block: var(--spacing-rich-text, 1em);
-        }
-
-        .ui-rich-text :where(h1, h2, h3, h4, h5, h6) {
-            margin-block-end: 0.5em;
-            font-weight: 600;
-            line-height: 1.2;
+            margin-block:
+                var(--spacing-rich-text, var(--type-margin-top, var(--text-main-margin-top, 1em)))
+                var(--spacing-rich-text, var(--type-margin-bottom, var(--text-main-margin-bottom, 1em)));
         }
 
         .ui-rich-text > :where(:first-child),
@@ -96,23 +84,23 @@ const mergedStyle = measure === undefined
         }
 
         .ui-rich-text :where(a[href]) {
-            color: var(--color-rich-text-link, currentColor);
+            color: var(--color-rich-text-link, var(--color-link, currentColor));
             text-decoration: underline;
             text-underline-offset: 0.15em;
         }
 
         .ui-rich-text :where(a[href]):focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
 
-        .ui-rich-text :where(b, strong) { font-weight: 700; }
+        .ui-rich-text :where(b, strong) { font-weight: var(--font-weight-primary-bold, 700); }
         .ui-rich-text :where(i, em) { font-style: italic; }
 
         .ui-rich-text :where(blockquote) {
             margin-inline: 0;
             padding-inline-start: 1em;
-            border-inline-start: 2px solid var(--color-rich-text-border, color-mix(in srgb, currentColor 30%, transparent));
+            border-inline-start: calc(2 * var(--border-width, 1px)) solid var(--color-rich-text-border, color-mix(in srgb, currentColor 30%, transparent));
         }
 
         .ui-rich-text :where(code, pre) {
@@ -133,7 +121,7 @@ const mergedStyle = measure === undefined
 
         .ui-rich-text :where(th, td) {
             padding: 0.375em 0.625em;
-            border: 1px solid var(--color-rich-text-border, color-mix(in srgb, currentColor 30%, transparent));
+            border: var(--border-width, 1px) solid var(--color-rich-text-border, color-mix(in srgb, currentColor 30%, transparent));
             text-align: start;
         }
 

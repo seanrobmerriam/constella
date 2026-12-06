@@ -1,5 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slug } from "../../utils/slug";
+import { uid } from "../../utils/unique-ids";
 
 interface Props extends Omit<HTMLAttributes<"input">, "type" | "value" | "min" | "max" | "step" | "required"> {
     label?: string;
@@ -25,7 +27,7 @@ const {
     ...attributes
 } = Astro.props;
 
-const inputId = id ?? `range-${crypto.randomUUID()}`;
+const inputId = id ?? uid("range");
 ---
 
 <div data-component="range" data-required={required || undefined} class:list={["ui-range", className]}>
@@ -37,7 +39,7 @@ const inputId = id ?? `range-${crypto.randomUUID()}`;
         {...attributes}
         id={inputId}
         type="range"
-        {name}
+        name={name ?? (slug(label) || undefined)}
         {min}
         {max}
         {step}
@@ -81,14 +83,14 @@ const inputId = id ?? `range-${crypto.randomUUID()}`;
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto;
             align-items: center;
-            gap: 0.375rem 0.75rem;
+            gap: var(--space-1, 0.375rem) var(--space-2, 0.75rem);
             min-inline-size: 0;
         }
 
         .ui-range > [data-slot="label"] {
             grid-column: 1 / -1;
-            font-size: 0.875rem;
-            font-weight: 500;
+            font-size: var(--text-small, 0.875rem);
+            font-weight: var(--font-weight-primary-medium, 500);
         }
 
         .ui-range > [data-slot="control"] {
@@ -101,8 +103,8 @@ const inputId = id ?? `range-${crypto.randomUUID()}`;
         }
 
         .ui-range > [data-slot="control"]:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
 
         .ui-range > [data-slot="control"]:disabled {
@@ -111,7 +113,7 @@ const inputId = id ?? `range-${crypto.randomUUID()}`;
         }
 
         .ui-range > [data-slot="output"] {
-            font-size: 0.875rem;
+            font-size: var(--text-small, 0.875rem);
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }

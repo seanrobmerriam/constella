@@ -1,5 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
+import { mergeStyle } from "../../utils/style";
 
 type ColumnVariant = "columns" | "breakout" | "contain" | "sticky";
 type Props = HTMLAttributes<"div"> & {
@@ -25,8 +27,10 @@ const {
 } = Astro.props;
 
 const twoColumn = variant === "columns" || variant === "breakout" || variant === "contain" || variant === "sticky";
-const hasColumn1 = Astro.slots.has("default");
-const hasColumn2 = Astro.slots.has("column2") && (twoColumn || variant === "card");
+const column1 = await slotContent(Astro.slots);
+const column2 = twoColumn || variant === "card" ? await slotContent(Astro.slots, "column2") : "";
+const hasColumn1 = Boolean(column1);
+const hasColumn2 = Boolean(column2);
 const reversed = twoColumn && reverse && hasColumn1 && hasColumn2;
 const validOpacity = Number.isFinite(mediaOpacity) && mediaOpacity >= 0 && mediaOpacity <= 100;
 
@@ -35,9 +39,7 @@ if (variant === "card" && !validOpacity && import.meta.env.DEV) {
 }
 
 const opacity = (validOpacity ? mediaOpacity : 70) / 100;
-const mergedStyle = variant !== "card" ? style
-    : typeof style === "string" ? `--content-media-opacity: ${opacity}; ${style}`
-    : { "--content-media-opacity": opacity, ...style };
+const mergedStyle = mergeStyle(variant === "card" && { "--content-media-opacity": opacity }, style);
 ---
 
 <div
@@ -51,8 +53,8 @@ const mergedStyle = variant !== "card" ? style
     data-media={(variant === "card" && hasColumn2) || undefined}
     class:list={["ui-content-wrapper", className]}
 >
-    {reversed && <div data-slot="column2" class:list={[column2Class]}><slot name="column2" /></div>}
-    {hasColumn1 && <div data-slot="column1" class:list={[column1Class]}><slot /></div>}
+    {reversed && <div data-slot="column2" class:list={[column2Class]}><Fragment set:html={column2} /></div>}
+    {hasColumn1 && <div data-slot="column1" class:list={[column1Class]}><Fragment set:html={column1} /></div>}
     {hasColumn2 && !reversed && (
         <div
             data-slot="column2"
@@ -60,7 +62,7 @@ const mergedStyle = variant !== "card" ? style
             inert={variant === "card" || undefined}
             aria-hidden={variant === "card" ? "true" : undefined}
         >
-            <slot name="column2" />
+            <Fragment set:html={column2} />
         </div>
     )}
 </div>
@@ -80,7 +82,7 @@ const mergedStyle = variant !== "card" ? style
             display: flex;
             flex-direction: column;
             align-items: var(--layout-align, start);
-            gap: var(--spacing-content, 0.75rem);
+            gap: var(--spacing-content, var(--space-2, 0.75rem));
             min-inline-size: 0;
             text-align: var(--layout-align, start);
         }
@@ -107,10 +109,10 @@ const mergedStyle = variant !== "card" ? style
             min-block-size: 16rem;
             padding: var(--padding-content-card, clamp(1rem, 5vw, 3rem));
             overflow: clip;
-            border-radius: var(--radius-content-card, 0.25rem);
+            border-radius: var(--radius-content-card, var(--radius-small, 0.25rem));
             color-scheme: dark;
-            background: var(--color-section-dark, #171717);
-            color: var(--color-section-dark-foreground, #fff);
+            background: var(--color-section-dark, var(--color-dark-900, #171717));
+            color: var(--color-section-dark-foreground, var(--color-light-100, #fff));
         }
 
         .ui-content-wrapper[data-variant="card"] > [data-slot="column2"] {

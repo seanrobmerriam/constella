@@ -27,13 +27,13 @@ const {
     @layer components {
         .ui-skip-link {
             position: fixed;
-            inset-block-start: 0.75rem;
-            inset-inline-start: 0.75rem;
+            inset-block-start: var(--space-2, 0.75rem);
+            inset-inline-start: var(--space-2, 0.75rem);
             z-index: 1000;
-            padding: 0.5rem 0.75rem;
-            border-radius: 0.25rem;
-            background: Canvas;
-            color: CanvasText;
+            padding: var(--space-1, 0.5rem) var(--space-2, 0.75rem);
+            border-radius: var(--radius-small, var(--radius-small, 0.25rem));
+            background: var(--color-background, Canvas);
+            color: var(--color-foreground, CanvasText);
             text-decoration: underline;
         }
 
@@ -47,8 +47,8 @@ const {
         }
 
         .ui-skip-link:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
     }
 </style>

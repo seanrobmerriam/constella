@@ -110,15 +110,15 @@ const accessibleLabel = label ?? attributes["aria-label"];
         .ui-marquee [data-slot="items"] {
             box-sizing: border-box;
             flex: none;
-            gap: var(--spacing-marquee, 1.5rem);
-            padding-inline-end: var(--spacing-marquee, 1.5rem);
+            gap: var(--spacing-marquee, var(--space-4, 1.5rem));
+            padding-inline-end: var(--spacing-marquee, var(--space-4, 1.5rem));
         }
 
         .ui-marquee > [data-slot="toggle"] {
-            margin-block-start: 0.5rem;
-            padding: 0.25rem 0.625rem;
-            border: 1px solid currentColor;
-            border-radius: 0.25rem;
+            margin-block-start: var(--space-1, 0.5rem);
+            padding: 0.25rem var(--space-2, 0.625rem);
+            border: var(--border-width, 1px) solid currentColor;
+            border-radius: var(--radius-small, var(--radius-small, 0.25rem));
             background: transparent;
             color: inherit;
             font: inherit;
@@ -126,8 +126,8 @@ const accessibleLabel = label ?? attributes["aria-label"];
         }
 
         .ui-marquee > :is([data-slot="viewport"], [data-slot="toggle"]):focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
 
         @media (prefers-reduced-motion: no-preference) {

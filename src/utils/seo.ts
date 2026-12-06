@@ -1,18 +1,6 @@
 import { NOINDEX_ROUTES } from "../consts";
 
-export type SchemaType = "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage" | "Article" | "BlogPosting" | "FAQPage";
-
-type Schema = Record<string, unknown>;
-
-export interface SeoProps {
-    title?: string;
-    description?: string;
-    image?: string;
-    type?: "website" | "article";
-    noindex?: boolean;
-    schemaType?: SchemaType;
-    schema?: Schema | Schema[] | false;
-}
+export type { SchemaType, SeoProps } from "../types";
 
 export function routePath(pathname: string, base = "/"): string {
     const path = pathname.replace(/^\/+|\/+$/g, "");

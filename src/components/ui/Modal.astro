@@ -134,13 +134,13 @@ if (import.meta.env.DEV && !hasId) {
             max-inline-size: none;
             max-block-size: calc(100dvh - 2rem);
             margin: auto;
-            padding: var(--padding-modal, 1rem);
+            padding: var(--padding-modal, var(--space-3, 1rem));
             overflow: auto;
             overscroll-behavior: contain;
-            border: 1px solid var(--color-modal-border, color-mix(in srgb, currentColor 25%, transparent));
-            border-radius: var(--radius-modal, 0.25rem);
-            background: var(--color-modal-background, Canvas);
-            color: var(--color-modal-foreground, CanvasText);
+            border: var(--border-width, 1px) solid var(--color-modal-border, var(--color-border, color-mix(in srgb, currentColor 25%, transparent)));
+            border-radius: var(--radius-modal, var(--radius-small, 0.25rem));
+            background: var(--color-modal-background, var(--color-background, Canvas));
+            color: var(--color-modal-foreground, var(--color-foreground, CanvasText));
         }
 
         .ui-modal::backdrop {
@@ -167,7 +167,7 @@ if (import.meta.env.DEV && !hasId) {
         .ui-modal > [data-slot="close"] {
             display: flex;
             justify-content: flex-end;
-            margin-block-end: 0.75rem;
+            margin-block-end: var(--space-2, 0.75rem);
         }
 
         .ui-modal > [data-slot="fallback-close"] {
@@ -186,7 +186,7 @@ if (import.meta.env.DEV && !hasId) {
 
         .ui-modal:not([open]):target:not([data-modal-ready]) > [data-slot="fallback-close"] {
             display: inline-block;
-            margin-block-end: 0.75rem;
+            margin-block-end: var(--space-2, 0.75rem);
             text-decoration: underline;
         }
     }

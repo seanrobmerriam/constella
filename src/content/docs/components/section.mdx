@@ -43,7 +43,7 @@ import Paragraph from "../components/ui/Paragraph.astro";
 | `theme` | `"inherit" \| "light" \| "dark" \| "brand"` | `"inherit"` | Band colors. Brand uses `--color-brand` and `--color-brand-foreground`. |
 | `paddingTop` | `"none" \| "even" \| "small" \| "medium" \| "large" \| "navoverlap"` | `"medium"` | Space above the content. |
 | `paddingBottom` | Same as `paddingTop` | `"medium"` | Space below the content. |
-| `gap` | `"0"`–`"8"`, `"small"`, `"medium"`, or `"large"` | `"8"` | Gap between direct children. Numeric steps follow the Tailwind spacing scale. |
+| `gap` | `"0"`–`"8"`, `"small"`, `"medium"`, or `"large"` | `"8"` | Gap between direct children. Numeric steps use the fluid spacing tokens. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | Inline alignment for content and nested layout wrappers. |
 | `fullHeight` | `boolean` | `false` | Gives the band a minimum height of one viewport. |
 | `containerClass` | `string` | Omitted | Classes for the inner container. |
@@ -84,4 +84,4 @@ Use `paddingTop="navoverlap"` when a fixed navigation bar overlaps the first ban
 
 ## Styling hooks
 
-Target `data-component="section"`, `data-theme`, `data-align`, or `data-full-height`. The inner elements expose `data-slot="container"` and `data-slot="background"`. Set `--site-margin` for the horizontal gutter and `--section-max-width` for the content cap, which defaults to `72rem`.
+Target `data-component="section"`, `data-theme`, `data-align`, or `data-full-height`. The inner elements expose `data-slot="container"` and `data-slot="background"`. Set `--site-margin` for the horizontal gutter and `--section-max-width` for the content cap, which defaults to `--max-width-main` (`90rem`).
