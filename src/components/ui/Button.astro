@@ -152,13 +152,13 @@ const trailing = await slotContent(Astro.slots, "trailing");
         /* Variants */
 
         .ui-button[data-variant="solid"] {
-            background-color: var(--color-primary, #262626);
-            color: var(--color-primary-foreground, #ffffff);
+            background-color: var(--color-primary, oklch(0.2686183 0 0));
+            color: var(--color-primary-foreground, oklch(1 0 0));
         }
 
         .ui-button[data-variant="solid"]:not([data-disabled]):hover {
-            background-color: var(--color-primary-hover, var(--color-primary, #262626));
-            color: var(--color-primary-hover-foreground, var(--color-primary-foreground, #fff));
+            background-color: var(--color-primary-hover, var(--color-primary, oklch(0.2686183 0 0)));
+            color: var(--color-primary-hover-foreground, var(--color-primary-foreground, oklch(1 0 0)));
         }
 
         .ui-button[data-variant="outline"] {

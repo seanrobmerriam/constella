@@ -120,8 +120,8 @@ const footerContent = await slotContent(Astro.slots, "footer");
             isolation: isolate;
             min-block-size: var(--min-height-card-cover, 14rem);
             justify-content: end;
-            background-color: var(--color-card-cover-background, var(--color-dark-900, #171717));
-            color: var(--color-card-cover-foreground, var(--color-light-100, #fff));
+            background-color: var(--color-card-cover-background, var(--color-dark-900, oklch(0.2046265 0 0)));
+            color: var(--color-card-cover-foreground, var(--color-light-100, oklch(1 0 0)));
         }
 
         .ui-card[data-variant="cover"] > [data-slot="image"] {

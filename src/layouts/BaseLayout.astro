@@ -53,19 +53,19 @@ const home = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
         html[data-layout="base"][data-theme="light"] {
             color-scheme: light;
-            --layout-background: var(--color-section-light, var(--color-light-100, #fff));
-            --layout-foreground: var(--color-section-light-foreground, var(--color-dark-900, #171717));
+            --layout-background: var(--color-section-light, var(--color-light-100, oklch(1 0 0)));
+            --layout-foreground: var(--color-section-light-foreground, var(--color-dark-900, oklch(0.2046265 0 0)));
         }
 
         html[data-layout="base"][data-theme="dark"] {
             color-scheme: dark;
-            --layout-background: var(--color-section-dark, var(--color-dark-900, #171717));
-            --layout-foreground: var(--color-section-dark-foreground, var(--color-light-100, #fff));
+            --layout-background: var(--color-section-dark, var(--color-dark-900, oklch(0.2046265 0 0)));
+            --layout-foreground: var(--color-section-dark-foreground, var(--color-light-100, oklch(1 0 0)));
         }
 
         html[data-layout="base"][data-theme="brand"] {
-            --layout-background: var(--color-brand, #262626);
-            --layout-foreground: var(--color-brand-foreground, #fff);
+            --layout-background: var(--color-brand, oklch(0.8618 0.1653 105.88));
+            --layout-foreground: var(--color-brand-foreground, oklch(0.2333824 0.0035834 345.54088));
         }
 
         html[data-layout="base"] > body > main {

@@ -93,19 +93,19 @@ const background = await slotContent(Astro.slots, "background");
 
         .ui-section[data-theme="light"] {
             color-scheme: light;
-            background-color: var(--color-section-light, var(--color-light-100, #fff));
-            color: var(--color-section-light-foreground, var(--color-dark-900, #171717));
+            background-color: var(--color-section-light, var(--color-light-100, oklch(1 0 0)));
+            color: var(--color-section-light-foreground, var(--color-dark-900, oklch(0.2046265 0 0)));
         }
 
         .ui-section[data-theme="dark"] {
             color-scheme: dark;
-            background-color: var(--color-section-dark, var(--color-dark-900, #171717));
-            color: var(--color-section-dark-foreground, var(--color-light-100, #fff));
+            background-color: var(--color-section-dark, var(--color-dark-900, oklch(0.2046265 0 0)));
+            color: var(--color-section-dark-foreground, var(--color-light-100, oklch(1 0 0)));
         }
 
         .ui-section[data-theme="brand"] {
-            background-color: var(--color-brand, #262626);
-            color: var(--color-brand-foreground, #fff);
+            background-color: var(--color-brand, oklch(0.8618 0.1653 105.88));
+            color: var(--color-brand-foreground, oklch(0.2333824 0.0035834 345.54088));
         }
 
         .ui-section > [data-slot="container"] {

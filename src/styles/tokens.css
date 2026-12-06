@@ -2,13 +2,13 @@
 
 @layer theme {
     @theme static {
-        --color-light-100: #ffffff;
-        --color-light-200: #ebebeb;
-        --color-light-300: #d9d9d9;
-        --color-dark-700: #453e42;
-        --color-dark-800: #2f2b2d;
-        --color-dark-900: #1f1d1e;
-        --color-brand-500: #c6fb50;
+        --color-light-100: oklch(1 0 0);
+        --color-light-200: oklch(0.9400701 0 0);
+        --color-light-300: oklch(0.8853053 0 0);
+        --color-dark-700: oklch(0.3723983 0.0116446 342.30661);
+        --color-dark-800: oklch(0.2940990 0.0067779 345.73583);
+        --color-dark-900: oklch(0.2333824 0.0035834 345.54088);
+        --color-brand-500: oklch(0.8618 0.1653 105.88);
         --color-brand-text: var(--color-dark-900);
         --color-brand: var(--color-brand-500);
         --color-brand-foreground: var(--color-brand-text);
@@ -343,7 +343,7 @@
         --color-surface: var(--color-light-200);
         --color-surface-raised: var(--color-light-300);
         --color-foreground: var(--color-dark-900);
-        --color-heading-accent: color-mix(in srgb, var(--color-brand) 80%, black);
+        --color-heading-accent: color-mix(in srgb, var(--color-brand) 80%, oklch(0 0 0));
         --color-primary: var(--color-brand);
         --color-primary-foreground: var(--color-brand-foreground);
         --color-primary-hover: var(--color-foreground);
@@ -367,7 +367,7 @@
         --color-surface: color-mix(in srgb, var(--color-background) 90%, var(--color-foreground));
         --color-surface-raised: color-mix(in srgb, var(--color-background) 80%, var(--color-foreground));
         --color-foreground: var(--color-brand-foreground);
-        --color-heading-accent: color-mix(in srgb, var(--color-foreground) 80%, white);
+        --color-heading-accent: color-mix(in srgb, var(--color-foreground) 80%, oklch(1 0 0));
         --color-primary: var(--color-foreground);
         --color-primary-foreground: var(--color-background);
         --color-primary-hover: var(--color-light-100);

@@ -596,8 +596,8 @@ The Button component consumes the following CSS custom properties.
 
 | Token | Fallback | Description |
 | --- | --- | --- |
-| `--color-primary` | `#262626` | Solid button background. |
-| `--color-primary-foreground` | `#ffffff` | Solid button foreground. |
+| `--color-primary` | `oklch(0.2686183 0 0)` | Solid button background. |
+| `--color-primary-foreground` | `oklch(1 0 0)` | Solid button foreground. |
 | `--radius-button` | `--radius-small` | Default button border radius. |
 
 The shared [design tokens](/docs/design-tokens) supply the default brand colors and radius. Define or customize these tokens in your global Tailwind stylesheet.
@@ -609,7 +609,7 @@ The shared [design tokens](/docs/design-tokens) supply the default brand colors 
 
 @theme {
     --color-primary: oklch(0.55 0.2 250);
-    --color-primary-foreground: white;
+    --color-primary-foreground: oklch(1 0 0);
 
     --radius-button: 0.5rem;
 }
