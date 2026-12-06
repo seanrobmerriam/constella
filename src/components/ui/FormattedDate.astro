@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { SITE_LOCALE } from "../../consts";
+
+interface Props extends Omit<HTMLAttributes<"time">, "datetime"> {
+    date: Date;
+    locale?: string;
+    timeZone?: string;
+    format?: Intl.DateTimeFormatOptions;
+}
+
+const {
+    date,
+    locale = SITE_LOCALE,
+    timeZone = "UTC",
+    format = { dateStyle: "long" },
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const valid = date instanceof Date && Number.isFinite(date.getTime());
+if (!valid && import.meta.env.DEV) {
+    console.warn("[Constella] FormattedDate needs a valid date to render.");
+}
+const formatted = valid ? new Intl.DateTimeFormat(locale, { ...format, timeZone }).format(date) : "";
+---
+
+{valid && (
+    <time
+        {...attributes}
+        datetime={date.toISOString()}
+        data-component="formatted-date"
+        class:list={["ui-formatted-date", className]}
+    >{formatted}</time>
+)}
