@@ -1,7 +1,9 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { HTMLAttributes } from "astro/types";
+import { getImage } from "astro:assets";
 import { mergeStyle } from "../../utils/style";
+import { slotContent } from "../../utils/slots";
 
 const ratios = {
     "2-1": "2 / 1",
@@ -13,7 +15,12 @@ const ratios = {
     "2-3": "2 / 3",
 };
 
-type Props = HTMLAttributes<"video"> & {
+type Props = Omit<HTMLAttributes<"video">, "autoplay"> & {
+    /**
+     * `true` renders the native attribute. `"motion-safe"` starts playback from a script,
+     * only when the visitor has not asked for reduced motion.
+     */
+    autoplay?: boolean | "motion-safe";
     thumbnail?: string | ImageMetadata;
     transparent?: boolean;
 } & (
@@ -43,16 +50,29 @@ const aspectRatio = variant === "auto" ? undefined
     : ratios[variant];
 const mergedStyle = mergeStyle(aspectRatio !== undefined && { "--video-aspect-ratio": aspectRatio }, style);
 
-const thumbnailUrl = typeof thumbnail === "string" ? thumbnail : thumbnail?.src;
+const motionSafe = autoplay === "motion-safe";
+
+if (import.meta.env.DEV && autoplay && loop && !controls) {
+    console.warn(
+        "[Constella] Video autoplays and loops without controls. WCAG 2.2.2 (Pause, Stop, Hide) " +
+            "requires a way to pause moving content that lasts more than five seconds.",
+    );
+}
+
+// Imported images are optimized; a 1280px poster covers most layouts at 2x density.
+const thumbnailUrl = typeof thumbnail === "string" || thumbnail === undefined
+    ? thumbnail
+    : (await getImage({ src: thumbnail, width: Math.min(thumbnail.width, 1280) })).src;
+const content = await slotContent(Astro.slots);
 ---
 
-{(src || Astro.slots.has("default")) && (
+{(src || content) && (
     <video
         {...attributes}
         {src}
         poster={thumbnailUrl ?? poster}
         {loop}
-        {autoplay}
+        autoplay={autoplay === true}
         {muted}
         {controls}
         {playsinline}
@@ -60,11 +80,30 @@ const thumbnailUrl = typeof thumbnail === "string" ? thumbnail : thumbnail?.src;
         data-component="video"
         data-variant={variant}
         data-transparent={transparent || undefined}
+        data-autoplay={motionSafe ? "motion-safe" : undefined}
         class:list={["ui-video", className]}
     >
-        <slot />
+        <Fragment set:html={content} />
     </video>
 )}
+
+<script>
+    // Start "motion-safe" videos only when the visitor has not asked for reduced motion.
+    // Each video is started once, so a video the visitor paused stays paused.
+    const started = new WeakSet<HTMLVideoElement>();
+
+    function playMotionSafeVideos() {
+        if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+        for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-autoplay="motion-safe"]')) {
+            if (started.has(video)) continue;
+            started.add(video);
+            video.play().catch(() => {});
+        }
+    }
+
+    playMotionSafeVideos();
+    document.addEventListener("astro:page-load", playMotionSafeVideos);
+</script>
 
 <style is:global>
     @layer theme, base, components, utilities;

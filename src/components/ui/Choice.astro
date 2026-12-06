@@ -2,19 +2,25 @@
 import type { HTMLAttributes } from "astro/types";
 import { slug } from "../../utils/slug";
 
-interface Props extends Omit<HTMLAttributes<"input">, "type" | "value" | "checked" | "required"> {
-    type?: "checkbox" | "radio";
-    label?: string;
+type Common = Omit<HTMLAttributes<"input">, "type" | "value" | "checked" | "required"> & {
+    /** Visible and accessible label. */
+    label: string;
     value?: string;
-    variant?: "default" | "toggle" | "chip";
     checked?: boolean;
     required?: boolean;
-}
+};
+
+/** A toggle is an on/off switch, so it is only available for checkboxes. */
+type Props = Common &
+    (
+        | { type?: "checkbox"; variant?: "default" | "toggle" | "chip" }
+        | { type: "radio"; variant?: "default" | "chip" }
+    );
 
 const {
     type = "checkbox",
     name,
-    label = "Option",
+    label,
     value,
     variant = "default",
     checked = false,
@@ -22,6 +28,8 @@ const {
     class: className,
     ...attributes
 } = Astro.props;
+
+const isSwitch = variant === "toggle" && type === "checkbox";
 ---
 
 <label
@@ -30,7 +38,7 @@ const {
     data-required={required || undefined}
     class:list={["ui-choice", className]}
 >
-    <input {...attributes} {type} name={name ?? (slug(label) || undefined)} {value} {checked} {required} data-slot="control" />
+    <input {...attributes} {type} name={name ?? (slug(label) || undefined)} {value} {checked} {required} role={isSwitch ? "switch" : undefined} data-slot="control" />
     {variant === "toggle" && <span data-slot="indicator" aria-hidden="true"></span>}
     <span data-slot="label">
         {label}

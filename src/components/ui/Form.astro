@@ -3,48 +3,88 @@ import type { HTMLAttributes } from "astro/types";
 import { slotContent } from "../../utils/slots";
 
 interface Props extends Omit<HTMLAttributes<"form">, "method"> {
+    /** Submit with fetch and show inline feedback. `false` leaves submission to the browser. */
+    enhance?: boolean;
+    /** Navigate to the final URL when the endpoint answers with a redirect. */
+    redirect?: "follow" | "ignore";
     successMessage?: string;
     errorMessage?: string;
 }
 
 const {
-    name,
-    action,
+    enhance = true,
+    redirect = "follow",
     successMessage = "Thanks. Your submission was sent.",
     errorMessage = "This could not be sent. Please try again.",
     class: className,
     ...attributes
 } = Astro.props;
+
 const content = await slotContent(Astro.slots);
+const success = enhance ? await slotContent(Astro.slots, "success") : "";
+const error = enhance ? await slotContent(Astro.slots, "error") : "";
 ---
 
 <form
     {...attributes}
-    {name}
-    {action}
     method="post"
     data-component="form"
     data-state="idle"
-    data-success-message={successMessage}
-    data-error-message={errorMessage}
+    data-enhance={enhance || undefined}
+    data-redirect={redirect}
     class:list={["ui-form", className]}
 >
     <div data-slot="fields"><Fragment set:html={content} /></div>
-    <p data-slot="success" role="status" tabindex="-1"></p>
-    <p data-slot="error" role="alert"></p>
+    {enhance && (
+        <>
+            <template data-form-template="success">{success ? <Fragment set:html={success} /> : successMessage}</template>
+            <template data-form-template="error">{error ? <Fragment set:html={error} /> : errorMessage}</template>
+            <div data-slot="success" role="status" tabindex="-1"></div>
+            <div data-slot="error" role="alert"></div>
+        </>
+    )}
 </form>
 
 <script>
+    type Outcome = "success" | "error";
+
+    function fill(form: HTMLFormElement, region: HTMLElement, outcome: Outcome) {
+        const template = form.querySelector<HTMLTemplateElement>(`:scope > template[data-form-template="${outcome}"]`);
+        region.replaceChildren(template ? template.content.cloneNode(true) : "");
+    }
+
+    /** Dispatch a cancelable event. Returns false when a listener called preventDefault(). */
+    function announce(form: HTMLFormElement, outcome: Outcome, detail: { response?: Response; error?: unknown }) {
+        return form.dispatchEvent(new CustomEvent(`ui-form:${outcome}`, { bubbles: true, cancelable: true, detail }));
+    }
+
+    function reset(form: HTMLFormElement, fields: HTMLElement, success: HTMLElement, error: HTMLElement) {
+        form.reset();
+        fields.hidden = false;
+        success.replaceChildren();
+        error.replaceChildren();
+        form.dataset.state = "idle";
+        fields.querySelector<HTMLElement>("input, select, textarea, button")?.focus();
+    }
+
     function initializeForms() {
-        for (const form of document.querySelectorAll<HTMLFormElement>('form[data-component="form"]')) {
-            if (form.dataset.formReady) continue;
+        for (const form of document.querySelectorAll<HTMLFormElement>('form[data-component="form"][data-enhance]')) {
+            if (form.hasAttribute("data-form-ready")) continue;
 
             const fields = form.querySelector<HTMLElement>(':scope > [data-slot="fields"]');
             const success = form.querySelector<HTMLElement>(':scope > [data-slot="success"]');
             const error = form.querySelector<HTMLElement>(':scope > [data-slot="error"]');
             if (!fields || !success || !error) continue;
 
-            form.dataset.formReady = "true";
+            form.toggleAttribute("data-form-ready", true);
+
+            form.addEventListener("click", (event) => {
+                if (event.target instanceof Element && event.target.closest("[data-form-reset]") && success.contains(event.target)) {
+                    event.preventDefault();
+                    reset(form, fields, success, error);
+                }
+            });
+
             form.addEventListener("submit", async (event) => {
                 if (event.defaultPrevented) return;
 
@@ -58,30 +98,37 @@ const content = await slotContent(Astro.slots);
 
                 form.dataset.state = "sending";
                 fields.setAttribute("aria-busy", "true");
-                error.textContent = "";
+                error.replaceChildren();
 
+                let response: Response | undefined;
                 try {
                     const action = submitter?.getAttribute("formaction") ?? form.getAttribute("action");
                     const enctype = submitter?.getAttribute("formenctype") ?? form.getAttribute("enctype");
-                    const data = new FormData(form, submitter);
-                    const response = await fetch(action || window.location.href, {
+                    response = await fetch(action || window.location.href, {
                         method: "POST",
-                        body: encodePostData(data, enctype),
+                        body: encodePostData(new FormData(form, submitter), enctype),
                     });
-
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-                    const restoreFocus = fields.contains(document.activeElement);
-                    fields.hidden = true;
-                    success.textContent = form.dataset.successMessage ?? "";
-                    form.dataset.state = "success";
-                    if (restoreFocus) success.focus();
-                } catch {
-                    error.textContent = form.dataset.errorMessage ?? "";
-                    form.dataset.state = "error";
-                } finally {
+                } catch (failure) {
                     fields.removeAttribute("aria-busy");
+                    form.dataset.state = "error";
+                    if (announce(form, "error", { response, error: failure })) fill(form, error, "error");
+                    return;
                 }
+
+                fields.removeAttribute("aria-busy");
+                form.dataset.state = "success";
+                if (!announce(form, "success", { response })) return;
+
+                if (response.redirected && form.dataset.redirect !== "ignore") {
+                    window.location.assign(response.url);
+                    return;
+                }
+
+                const restoreFocus = fields.contains(document.activeElement);
+                fields.hidden = true;
+                fill(form, success, "success");
+                if (restoreFocus) success.focus();
             });
         }
     }

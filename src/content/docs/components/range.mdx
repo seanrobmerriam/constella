@@ -36,13 +36,14 @@ import Range from "../components/ui/Range.astro";
 | `step` | `number \| "any"` | `1` | Value interval. Use `"any"` to allow any value inside the bounds. |
 | `unit` | `string` | Omitted | Suffix for the readout and spoken value. |
 | `name` | `string` | Slug of the label | Form submission key. |
-| `required` | `boolean` | `false` | Displays the required marker. Native range inputs always have a value. |
 | `class` | `string` | Omitted | Classes merged with `ui-range` on the wrapper. |
 
 Pass `name=""` to omit a value from form submission. Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded. The form submits the numeric value without the unit.
 
 ## Styling and accessibility
 
-Target `.ui-range`, `[data-component="range"]`, or `[data-required]` on the wrapper. The label, input, and readout expose `data-slot="label"`, `"control"`, and `"output"`. Required markers expose `data-slot="required-indicator"`. Set `--color-range-accent` to change the native accent color.
+Target `.ui-range` or `[data-component="range"]` on the wrapper. The label, input, and readout expose `data-slot="label"`, `"control"`, and `"output"`. Set `--color-range-accent` to change the native accent color.
+
+Range has no `required` option: a range input always has a value, so a required marker would suggest the person has to do something they do not.
 
 The slider keeps native keyboard and focus behavior. With JavaScript disabled, the slider remains usable and the readout stays hidden.

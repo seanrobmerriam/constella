@@ -43,17 +43,33 @@ import Video from "../components/ui/Video.astro";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `src` | `string` | Omitted | Video URL. You can also provide native source elements in the default slot. |
-| `thumbnail` | `string \| ImageMetadata` | Omitted | Poster URL or imported image. Takes precedence over the native `poster` attribute. |
+| `thumbnail` | `string \| ImageMetadata` | Omitted | Poster URL or imported image. An imported image is optimized to at most 1280px wide. Takes precedence over the native `poster` attribute. |
 | `variant` | `"2-1" \| "16-9" \| "3-2" \| "5-4" \| "1-1" \| "4-5" \| "2-3" \| "custom" \| "auto"` | `"16-9"` | Frame aspect ratio. |
 | `ratio` | `string` | `"16 / 9"` for custom | CSS aspect ratio for `custom` only. |
 | `loop` | `boolean` | `false` | Restarts playback at the end. |
-| `autoplay` | `boolean` | `false` | Requests automatic playback, subject to browser policy. |
+| `autoplay` | `boolean \| "motion-safe"` | `false` | `true` renders the native `autoplay` attribute. `"motion-safe"` starts playback from a script only when the visitor has not asked for reduced motion. Browsers allow autoplay only for muted videos. |
 | `muted` | `boolean` | `false` | Starts with audio muted. |
 | `transparent` | `boolean` | `false` | Fits the whole source inside the frame and removes the placeholder tint. |
 | `class` | `string` | Omitted | Classes merged with `ui-video`. |
 
 Native video attributes are forwarded, including `poster`, `preload`, and `controls`. The default slot accepts `source`, caption `track`, and fallback content. The component renders when it has a URL or default slot content.
 
+## Autoplay and motion
+
+Background or decorative videos often autoplay. Use `"motion-safe"` so visitors who ask for reduced motion see the poster instead of moving content:
+
+<figure id="video-motion-safe-preview" class="not-content mx-auto max-w-xl">
+    <Video src="/docs/media/video-preview.mp4" thumbnail="/docs/media/video-preview.jpg" autoplay="motion-safe" muted loop aria-label="Animated gradient that plays when motion is allowed" />
+</figure>
+
+```astro
+<Video src="/loop.mp4" thumbnail="/loop.jpg" autoplay="motion-safe" muted loop />
+```
+
+`"motion-safe"` leaves out the native `autoplay` attribute and adds `data-autoplay="motion-safe"`. A small script calls `play()` once per video when `prefers-reduced-motion` is `no-preference`. Without JavaScript the video does not autoplay.
+
+WCAG 2.2.2 (Pause, Stop, Hide) requires a way to pause moving content that starts automatically and lasts more than five seconds. Keep `controls` on autoplaying videos, or provide your own pause button. In development, the component logs a warning when a video autoplays and loops without controls.
+
 ## Styling and accessibility
 
-Target `data-component="video"`, `data-variant`, or `data-transparent`. Set `--color-video-placeholder` to change the default tint. Keep controls available for viewer-controlled playback and provide captions when the audio conveys information.
+Target `data-component="video"`, `data-variant`, `data-transparent`, or `data-autoplay`. Set `--color-video-placeholder` to change the default tint. Keep controls available for viewer-controlled playback and provide captions when the audio conveys information.

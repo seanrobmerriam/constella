@@ -12,7 +12,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
-    label,
+    label = "Slides",
     variant = "contained",
     xsmall,
     small,
@@ -39,13 +39,12 @@ const trackStyle = mergeStyle(sizes, style);
 
 <section
     {...attributes}
-    aria-label={label ?? attributes["aria-label"]}
     data-component="slider"
     data-variant={variant}
     class:list={["ui-slider", className]}
     style={trackStyle}
 >
-    <div data-slot="track" tabindex="0"><slot /></div>
+    <div data-slot="track" role="group" aria-label={label} tabindex="0"><slot /></div>
 </section>
 
 <style is:global>
@@ -56,12 +55,16 @@ const trackStyle = mergeStyle(sizes, style);
             min-inline-size: 0;
         }
 
+        /*
+         * 50cqi is half the width of the nearest inline-size container. With no container it
+         * falls back to the viewport, whose width includes a classic scrollbar.
+         */
         .ui-slider[data-variant="bleed"] {
-            margin-inline: calc(50% - 50vw);
+            margin-inline: calc(50% - 50cqi);
         }
 
         .ui-slider[data-variant="crop-start"] {
-            margin-inline-end: calc(50% - 50vw);
+            margin-inline-end: calc(50% - 50cqi);
         }
 
         .ui-slider > [data-slot="track"] {

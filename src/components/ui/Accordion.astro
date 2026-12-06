@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { parseAttributes, serializeTag, type Attribute } from "../../utils/html-attributes";
 import { slotContent } from "../../utils/slots";
 import { uid } from "../../utils/unique-ids";
 
@@ -15,21 +16,41 @@ const {
     ...attributes
 } = Astro.props;
 
-const group = single ? ` name="${uid(Astro.locals, "accordion")}"` : "";
+const group = single ? uid(Astro.locals, "accordion") : undefined;
 const content = await slotContent(Astro.slots);
+
+/*
+ * Group the AccordionItem children. Each item renders a <details data-accordion-item> start
+ * tag; only the items at the top level of this accordion's content are changed, so items of a
+ * nested accordion keep their own group. Quoted attribute values may contain ">", so the tag
+ * pattern skips over them.
+ */
+const tagPattern = /<details\b(?:[^>"']|"[^"]*"|'[^']*')*>|<\/details\s*>/gi;
+let depth = 0;
 let first = true;
 let opened = false;
 
-// AccordionItem emits its grouping marker before its native open and name attributes.
-const items = content.replace(
-    /<details data-accordion-pending="(open|closed)"(?: open(?=[\s>]))?(?: name="[^"]*")?/g,
-    (_, initial: string) => {
-        const open = (initial === "open" || (first && openFirst)) && (!single || !opened);
-        first = false;
-        opened ||= open;
-        return `<details${group}${open ? " open" : ""}`;
-    },
-);
+const items = content.replace(tagPattern, (tag) => {
+    if (tag.startsWith("</")) {
+        depth = Math.max(0, depth - 1);
+        return tag;
+    }
+    depth += 1;
+    if (depth !== 1) return tag;
+
+    const attributeList = parseAttributes(tag);
+    const has = (name: string) => attributeList.some((attribute) => attribute.name === name);
+    if (!has("data-accordion-item")) return tag;
+
+    const open = (has("open") || (first && openFirst)) && (!single || !opened);
+    first = false;
+    opened ||= open;
+
+    const next: Attribute[] = attributeList.filter(({ name }) => name !== "open" && !(single && name === "name"));
+    if (single) next.push({ name: "name", value: group });
+    if (open) next.push({ name: "open" });
+    return serializeTag("details", next);
+});
 ---
 
 <div

@@ -243,6 +243,32 @@ Conventions:
 
 ## P2 — Accessibility and functional bugs (PR-3)
 
+**Status: done.** Deviations from the plan below:
+
+- Interaction tests live in `tests/interactions/*.mjs` and run from
+  `tests/smoke.mjs` after the page sweep (22 tests). They use the docs previews
+  as fixtures, so new previews were added where a case had none.
+- P2.2: bleed uses `50cqi`; with no inline-size container it still falls back
+  to the viewport, which the docs describe. The test rebuilds a centered page
+  with the component CSS, because Starlight's layout is not centered.
+  `overflow-y: scroll` cannot be used to force the scrollbar: Chromium then
+  leaves it out of `vw`.
+- P2.3: the title's ID is `<id>-title` rather than a `uid()`, since `id` is
+  now required. The JS backdrop fallback runs only where `closedby` is not
+  supported. Breaking changes are listed in the new `CHANGELOG.md`.
+- P2.4: the motion-safe script starts each video once, so a paused video stays
+  paused after `astro:page-load`.
+- P2.5: success and error content is cloned from `<template>` elements into
+  the live regions, so it is announced when it appears.
+- P2.6: Accordion reads the native `open` attribute instead of a
+  `data-default-open` marker, so standalone items carry only
+  `data-accordion-item`. It only rewrites top-level items, so nested
+  accordions keep their own groups. The attribute parser is
+  `src/utils/html-attributes.ts`.
+- Not done here: Tabs' "Pause autoplay" text and Nav's `data-nav-open="true"`
+  values remain; they belong to the string (X8) and presence-attribute work in
+  later phases.
+
 ### P2.1 Choice toggle is not exposed as a switch
 - Render `role="switch"` on the input when `variant === "toggle"`.
 - Change the types so `toggle` is allowed only with `type: "checkbox"`. Make

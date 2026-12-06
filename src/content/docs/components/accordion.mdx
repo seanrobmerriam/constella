@@ -52,6 +52,56 @@ import AccordionItem from "../components/ui/AccordionItem.astro";
     </Accordion>
 </div>
 
+## Opening an item
+
+Pass `open` to an item to open it initially. In a single-open accordion, only the first open item stays open.
+
+<div id="accordion-open-preview" class="not-content">
+    <Accordion>
+        <AccordionItem heading="Shipping">
+            <p>Orders ship within two working days.</p>
+        </AccordionItem>
+        <AccordionItem heading="Returns" open>
+            <p>Return unused items within 30 days.</p>
+        </AccordionItem>
+    </Accordion>
+</div>
+
+```astro
+<Accordion>
+    <AccordionItem heading="Shipping">…</AccordionItem>
+    <AccordionItem heading="Returns" open>…</AccordionItem>
+</Accordion>
+```
+
+## Rich headings
+
+Use the `heading` slot on an item for a heading with markup. It replaces the `heading` prop.
+
+```astro
+<AccordionItem>
+    <Fragment slot="heading">Pricing <small>(updated May)</small></Fragment>
+    <p>…</p>
+</AccordionItem>
+```
+
+## Custom items
+
+Accordion groups every `<details>` element with the `data-accordion-item` attribute at the top level of its content, so you can write items by hand. Attribute order does not matter. With `single={false}`, a `name` you set is kept, so you can still group some items yourself.
+
+<div id="accordion-custom-preview" class="not-content">
+    <Accordion single={false}>
+        <details name="plan-choice" data-note="monthly > yearly" open class="ui-accordion-item" data-accordion-item>
+            <summary data-slot="trigger">Monthly plan</summary>
+            <div data-slot="content"><p>Billed every month.</p></div>
+        </details>
+        <details class="ui-accordion-item" data-accordion-item name="plan-choice">
+            <summary data-slot="trigger">Yearly plan</summary>
+            <div data-slot="content"><p>Billed once a year.</p></div>
+        </details>
+    </Accordion>
+</div>
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -60,8 +110,15 @@ import AccordionItem from "../components/ui/AccordionItem.astro";
 | `openFirst` | `boolean` | `false` | Opens the first item initially. Explicitly open items also work. In a single-open group, the first eligible item wins. |
 | `class` | `string` | Omitted | Classes merged with `ui-accordion`. |
 
-Pass items directly in the default slot. Native wrapper attributes are forwarded. Target `data-component="accordion"`, `data-single`, or `data-open-first`, and set `--spacing-accordion` to change the gap.
+Pass items directly in the default slot. Native wrapper attributes are forwarded.
+
+Accordion changes the start tag of each top-level item when it renders:
+
+- It sets or removes `open` according to `single`, `openFirst`, and each item's own `open`.
+- With `single`, it sets `name` to a group name that is unique on the page, replacing any `name` on the item. Without `single`, an item's `name` is kept.
+
+Items of an accordion nested inside an item keep their own grouping. Target `data-component="accordion"`, `data-single`, or `data-open-first`, and set `--spacing-accordion` to change the gap.
 
 ## Accessibility
 
-Enter and Space toggle a focused item. Accordion works before JavaScript loads. Browsers that support searching closed native disclosures can reveal matching content with Find on Page.
+Enter and Space toggle a focused item. Each item's heading sits inside its `<summary>`. The `summary` element acts as a button, and some screen reader and browser combinations do not announce headings inside buttons, so heading navigation may skip accordion items. Accordion works before JavaScript loads. Browsers that support searching closed native disclosures can reveal matching content with Find on Page.

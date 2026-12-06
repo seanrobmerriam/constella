@@ -8,7 +8,7 @@ import Tabs from "../../../components/ui/Tabs.astro";
 import TabLink from "../../../components/ui/TabLink.astro";
 
 <div id="tabs-preview" class="not-content">
-    <Tabs aria-label="Project phases">
+    <Tabs label="Project phases">
         <Fragment slot="links">
             <TabLink>Strategy</TabLink>
             <TabLink>Design</TabLink>
@@ -30,7 +30,7 @@ import Tabs from "../components/ui/Tabs.astro";
 import TabLink from "../components/ui/TabLink.astro";
 ---
 
-<Tabs aria-label="Project phases">
+<Tabs label="Project phases">
     <Fragment slot="links">
         <TabLink>Strategy</TabLink>
         <TabLink>Design</TabLink>
@@ -46,11 +46,12 @@ import TabLink from "../components/ui/TabLink.astro";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | `"Tabs"` | Accessible name of the tab list. |
 | `variant` | `"horizontal" \| "side"` | `"horizontal"` | Row above the panels or column beside them. |
 | `playback` | `"manual" \| "auto"` | `"manual"` | Wait for a tab selection or advance every six seconds. |
 | `class` | `string` | Omitted | Classes merged with `ui-tabs`. |
 
-Native wrapper attributes are forwarded. Use `aria-label` to name the tab strip.
+Native wrapper attributes are forwarded. Use `label` to name the tab list; it defaults to `"Tabs"`. An `aria-label` passed to Tabs is moved to the tab list as well, because the wrapper itself has no role.
 
 ## Slots
 
@@ -62,7 +63,7 @@ Native wrapper attributes are forwarded. Use `aria-label` to name the tab strip.
 ## Automatic playback
 
 <div id="tabs-auto-preview" class="not-content">
-    <Tabs aria-label="Work stages" variant="side" playback="auto">
+    <Tabs label="Work stages" variant="side" playback="auto">
         <Fragment slot="links">
             <TabLink>Plan</TabLink>
             <TabLink>Build</TabLink>

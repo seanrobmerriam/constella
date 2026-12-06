@@ -9,25 +9,28 @@ import Modal from "../../../components/ui/Modal.astro";
 import "../../../styles/docs-examples.css";
 
 <div id="modal-preview" class="not-content flex flex-wrap items-center gap-3">
-    <Button data-modal-open="small-example">Small modal</Button>
+    <Button data-modal-open="small-example">Centered modal</Button>
     <Button variant="outline" data-modal-open="side-example">Side panel</Button>
     <Button as="a" variant="link" href="#full-example">Full-screen modal</Button>
     <a href="?modal=small-example">Open from a query link</a>
 </div>
 
 <div id="modal-examples" class="not-content">
-    <Modal id="small-example" label="Small modal example">
+    <Modal id="small-example" title="Centered modal">
         <p>The browser keeps focus in this dialog until it closes.</p>
+        <form slot="footer" method="dialog">
+            <Button type="submit" variant="outline">Cancel</Button>
+        </form>
     </Modal>
-    <Modal id="side-example" label="Side panel example" variant="side-panel">
+    <Modal id="side-example" title="Side panel" placement="side">
         <p>This dialog opens against the inline end of the viewport.</p>
     </Modal>
-    <Modal id="full-example" label="Full-screen modal example" variant="full-screen">
-        <p>This dialog fills the viewport.</p>
+    <Modal id="full-example" label="Full-screen modal example" placement="full">
+        <p>This dialog fills the viewport. It has no visible title, so `label` names it.</p>
     </Modal>
 </div>
 
-Modal opens a native `dialog` with `showModal()`. The browser makes the background inert, manages focus within the dialog, and closes it on Escape.
+Modal opens a native `dialog` with `showModal()`. The browser makes the background inert, manages focus within the dialog, and closes it on Escape. By default a click on the backdrop also closes it.
 
 ## Usage
 
@@ -39,9 +42,9 @@ import Input from "../components/ui/Input.astro";
 import Modal from "../components/ui/Modal.astro";
 ---
 
-<Button as="button" data-modal-open="enquire">Get in touch</Button>
+<Button data-modal-open="enquire">Get in touch</Button>
 
-<Modal id="enquire" label="Enquiry form">
+<Modal id="enquire" title="Send an enquiry">
     <Form action="/api/contact">
         <Input variant="email" name="email" required />
         <Button type="submit">Send</Button>
@@ -51,21 +54,100 @@ import Modal from "../components/ui/Modal.astro";
 
 ## Opening a modal
 
-- Set `data-modal-open="enquire"` on a control to open the matching dialog. Constella's Button renders a native button by default and also accepts `as="button"` explicitly.
+- Set `data-modal-open="enquire"` on a control to open the matching dialog. Constella's Button renders a native button by default.
 - Link to `#enquire` on the same page or use the fragment in a URL to another page. Before JavaScript runs, the fragment reveals the dialog as a CSS fallback with a close link. The fallback leaves background content available.
 - Share the page URL with `?modal=enquire` to open the dialog after JavaScript initializes.
+
+## Closing a modal
+
+- The close button in the header, which submits a `<form method="dialog">`.
+- Escape, handled by the browser.
+- A click on the backdrop, when `dismissible` is `true` (the default). The dialog renders `closedby="any"`; in browsers without `closedby` support, a small script closes the dialog when a click lands outside its box. Set `dismissible={false}` to keep the dialog open on backdrop clicks, for example while a form has unsaved input.
+
+When a control or link opened the dialog, focus returns to it after the dialog closes.
+
+## Title and naming
+
+Pass `title`, or fill the `title` slot, to render a heading at the top of the dialog. The dialog's `aria-labelledby` points at the heading, so the visible title is also the accessible name. `titleTag` sets the heading level; it defaults to `h2`.
+
+Without a visible title, pass `label`. It becomes the dialog's `aria-label`. When a modal has neither, its name falls back to `"Dialog"` and a warning is logged in development.
+
+```astro
+<Modal id="delete" title="Delete project?" titleTag="h3">…</Modal>
+<Modal id="video" label="Product video">…</Modal>
+```
+
+## Placement and size
+
+`placement` chooses where the dialog appears:
+
+| Placement | Description |
+| --- | --- |
+| `center` | A centered dialog. Its width comes from `size`. |
+| `side` | A full-height panel against the inline end of the viewport. |
+| `full` | A dialog that fills the viewport. |
+
+`size` sets the width of a centered dialog: `sm` is `24rem`, `md` is `32rem`, and `lg` is `48rem`, each limited to the viewport width minus `2rem`. It has no effect on `side` and `full`.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | The dialog body. |
+| `title` | Rich content for the heading. Overrides the `title` prop. |
+| `close` | Replaces the close button's content, for example with an icon. The button then takes its accessible name from `closeLabel`, so the slot content should be decorative. |
+| `footer` | Actions below the body, aligned to the inline end. Rendered only when populated. A button inside a `<form method="dialog">` closes the dialog without JavaScript. |
+
+```astro
+<Modal id="confirm" title="Discard changes?">
+    <p>Your edits will be lost.</p>
+    <svg slot="close" aria-hidden="true" viewBox="0 0 16 16">…</svg>
+    <form slot="footer" method="dialog">
+        <Button type="submit" variant="outline">Keep editing</Button>
+    </form>
+</Modal>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | Omitted | Unique target for all three opening methods. With no ID, Modal renders nothing and logs a development warning. |
-| `label` | `string` | `"Dialog"` | Accessible name. |
-| `variant` | `"small" \| "side-panel" \| "full-screen"` | `"small"` | Centered dialog, panel at inline end, or viewport-filling dialog. |
-| `class` | `string` | Omitted | Classes merged with `ui-modal`. |
+| `id` | `string` | Required | Unique target for all three opening methods. Also prefixes the title's ID (`<id>-title`). |
+| `title` | `string` | — | Visible heading and accessible name. |
+| `titleTag` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"h2"` | Heading element for the title. |
+| `label` | `string` | `"Dialog"` | Accessible name when there is no title. |
+| `closeLabel` | `string` | `"Close"` | Text of the close button and the fallback close link. |
+| `dismissible` | `boolean` | `true` | Closes the dialog when the backdrop is clicked. |
+| `placement` | `"center" \| "side" \| "full"` | `"center"` | Where the dialog appears. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Width of a centered dialog. |
+| `class` | `string` | — | Classes merged with `ui-modal`. |
 
-The default slot contains the dialog body. Native dialog attributes are forwarded, and the component manages the open state. Target `data-component="modal"`, `data-variant`, and the `close`, `fallback-close`, and `content` slot hooks for styling.
+Native dialog attributes are forwarded, and the component manages the open state. The native `title` attribute is not available, because `title` renders the heading. A consumer's `aria-labelledby` takes precedence over the title.
+
+## Styling Hooks
+
+| Hook | Description |
+| --- | --- |
+| `data-component="modal"` | Root `dialog`. |
+| `data-placement` | Current placement. |
+| `data-size` | Current size. |
+| `data-dismissible` | Present when backdrop clicks close the dialog. |
+| `data-modal-ready` | Present once the script has initialized the dialog. The no-JavaScript fallback styles apply only without it. |
+| `[data-slot="header"]` | Row with the title and the close control. |
+| `[data-slot="title"]` | Heading. |
+| `[data-slot="close"]` | Form that holds the close button. |
+| `[data-slot="fallback-close"]` | Close link shown by the no-JavaScript fallback. |
+| `[data-slot="content"]` | Body wrapper. |
+| `[data-slot="footer"]` | Footer wrapper. |
+
+Set `--color-modal-background`, `--color-modal-foreground`, `--color-modal-border`, `--color-modal-backdrop`, `--radius-modal`, and `--padding-modal` to restyle every modal. Set `--modal-inline-size` on one modal to give it a custom width.
 
 ## Accessibility
 
-Use a descriptive label. The Close button or Escape dismisses the native dialog. When a control opened it, focus returns to that control. A CSS-only fragment fallback can be dismissed with its Close link.
+Give every modal a title or a label. The close button, Escape and, by default, a backdrop click dismiss the native dialog. When a control opened it, focus returns to that control. A CSS-only fragment fallback can be dismissed with its close link, which has a visible focus indicator.
+
+## Behavioral Limitations
+
+- The script listens for clicks on the whole document, so any `data-modal-open` control or `#id` link on the page can open a modal, including ones added later. It ignores clicks that another handler has already cancelled with `preventDefault()` and clicks with modifier keys.
+- The no-JavaScript fallback shows the dialog but cannot make the background inert or trap focus.
+- `?modal=` and fragment opening happen once the script runs, so a modal opened from a URL appears after the page has loaded.

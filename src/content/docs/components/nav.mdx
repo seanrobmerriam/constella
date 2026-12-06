@@ -39,7 +39,7 @@ Keep each [NavLink](/docs/components/nav-link) inside an `<li>` to preserve the 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `logoHref` | `string` | `"/"` | Destination for the logo link. |
+| `logoHref` | `string` | `import.meta.env.BASE_URL` | Destination for the logo link. Defaults to the site root, including Astro's `base` path. |
 | `navigationLabel` | `string` | `"Main"` | Accessible name for the navigation landmark. |
 | `class` | `string` | Omitted | Classes merged with `ui-nav`. |
 
@@ -59,4 +59,4 @@ The root exposes `data-component="nav"`. Target `data-slot="logo"`, `"toggle"`, 
 
 ## Accessibility
 
-Activate Menu to show or hide the narrow-screen panel. Press Escape while inside the open navigation to close it and return focus to Menu. On wider screens the links stay visible. Without JavaScript the list remains visible at every width.
+Activate Menu to show or hide the narrow-screen panel. Press Escape while inside the open navigation to close it and return focus to Menu. Following a link inside the open panel also closes it. On wider screens the links stay visible. Without JavaScript the list remains visible at every width.

@@ -4,6 +4,28 @@ slug: docs/components/form
 description: Post native form fields to an endpoint and show inline submission feedback.
 ---
 
+import Button from "../../../components/ui/Button.astro";
+import Form from "../../../components/ui/Form.astro";
+import Input from "../../../components/ui/Input.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="form-preview" class="not-content grid gap-8 px-6 py-12">
+    <Form id="form-enhanced-example" action="/docs/components/form/example-endpoint/">
+        <Input variant="email" name="email" required />
+        <Button type="submit">Subscribe</Button>
+        <div slot="success">
+            <p>Thanks, you are subscribed.</p>
+            <Button variant="link" data-form-reset>Subscribe another address</Button>
+        </div>
+    </Form>
+    <Form id="form-native-example" enhance={false} action="/docs/components/form/native-endpoint/">
+        <Input variant="email" name="email" label="Email (native submission)" required />
+        <Button type="submit" variant="outline">Subscribe without JavaScript</Button>
+    </Form>
+</div>
+
+These previews have no real endpoint. The first shows its error message when submitted; the second navigates to an error page.
+
 Form posts the fields in its default slot to the URL supplied in `action`. A successful HTTP response replaces the fields with a confirmation. A failed response or network error shows an error below the fields and preserves the entered values so the user can retry.
 
 ## Usage
@@ -38,23 +60,56 @@ Replace `/api/contact` with your POST endpoint. Return a successful HTTP status 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | Omitted | Native form name. |
-| `action` | `string` | Current page URL | POST destination. |
-| `successMessage` | `string` | “Thanks. Your submission was sent.” | Confirmation shown in place of the fields. |
-| `errorMessage` | `string` | “This could not be sent. Please try again.” | Message shown below the fields on failure. |
+| `enhance` | `boolean` | `true` | Submits with `fetch` and shows inline feedback. With `false`, the browser submits the form natively and the success and error regions are not rendered. |
+| `redirect` | `"follow" \| "ignore"` | `"follow"` | When the endpoint answers with a redirect, `follow` navigates to the final URL. `ignore` shows the success content instead. |
+| `successMessage` | `string` | “Thanks. Your submission was sent.” | Plain-text confirmation, used when the `success` slot is empty. |
+| `errorMessage` | `string` | “This could not be sent. Please try again.” | Plain-text error, used when the `error` slot is empty. |
 | `class` | `string` | Omitted | Classes merged with `ui-form`. |
 
-The default slot contains the fields and submit controls. Native form attributes such as `id`, `autocomplete`, `enctype`, and `novalidate` are forwarded. For file uploads, set `enctype="multipart/form-data"`.
+The default slot contains the fields and submit controls. Native form attributes such as `name`, `action`, `id`, `autocomplete`, `enctype`, and `novalidate` are forwarded. `action` defaults to the current page URL. The method is always POST. For file uploads, set `enctype="multipart/form-data"`.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | Fields and submit controls. |
+| `success` | Rich confirmation shown in place of the fields. Overrides `successMessage`. |
+| `error` | Rich error shown below the fields. Overrides `errorMessage`. |
+
+The `success` and `error` content is kept in `<template data-form-template="success">` and `<template data-form-template="error">` elements and copied into the live regions when the outcome is known, so screen readers announce it when it appears.
+
+Put an element with `data-form-reset` in the `success` slot to let people submit again. Activating it clears the fields with `form.reset()`, shows them again, moves focus to the first field, and sets `data-state` back to `idle`.
+
+## Events
+
+Form dispatches cancelable, bubbling events on the `<form>` before it runs its default UI:
+
+| Event | `detail` | Dispatched |
+| --- | --- | --- |
+| `ui-form:success` | `{ response }` | After a successful response. |
+| `ui-form:error` | `{ response, error }` | After an error status or a network failure. `response` is missing for network failures. |
+
+Call `preventDefault()` to skip the component's own UI: the success content, the redirect, or the error content. `data-state` is still updated. After a cancelled success the form stays in the `success` state and ignores further submissions until you set `data-state` to `idle`.
+
+```typescript
+const form = document.querySelector("#signup");
+form?.addEventListener("ui-form:success", (event) => {
+    event.preventDefault();
+    const { response } = (event as CustomEvent<{ response: Response }>).detail;
+    // Show your own confirmation, using the response.
+});
+```
 
 ## Submission behavior
 
 - Native validation runs before the form submits.
 - Form sends URL-encoded fields by default. It also supports the native multipart and plain-text encodings.
 - Cross-origin endpoints need to allow the page's origin through CORS for Form to read the response.
-- With JavaScript disabled, the browser posts directly to the endpoint and displays its response. Other browsing targets and submit controls using GET or dialog mode also use native submission.
+- When the endpoint redirects, for example with `303 See Other`, `fetch` follows the redirect and Form navigates to the final URL unless `redirect` is `"ignore"`.
+- With JavaScript disabled, or with `enhance={false}`, the browser posts directly to the endpoint and displays its response. Other browsing targets and submit controls using GET or dialog mode also use native submission.
 
 ## Styling and accessibility
 
-The root exposes `data-component="form"` and `data-state` values `idle`, `sending`, `success`, and `error`. Target `data-slot="fields"`, `"success"`, or `"error"` to style each region. `--spacing-form` controls spacing between fields and beneath them when an error appears.
+The root exposes `data-component="form"`, `data-state` values `idle`, `sending`, `success`, and `error`, `data-enhance` when inline submission is on, and `data-redirect`. `data-form-ready` is present once the script has set the form up. Target `data-slot="fields"`, `"success"`, or `"error"` to style each region. `--spacing-form` controls spacing between fields and beneath them when an error appears.
 
 The confirmation is announced as a status update, and errors use an alert region. When a successful submission hides a focused control, focus moves to the confirmation.

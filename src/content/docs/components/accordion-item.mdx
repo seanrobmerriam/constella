@@ -30,7 +30,7 @@ import AccordionItem from "../components/ui/AccordionItem.astro";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `heading` | `string` | `"Details"` | Text of the disclosure heading. |
+| `heading` | `string` | `"Details"` | Text of the disclosure heading. The `heading` slot replaces it with rich content. |
 | `headingTag` | `"h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"h3"` | Heading level. |
 | `open` | `boolean` | `false` | Opens the item initially, subject to its Accordion's settings. |
 | `class` | `string` | Omitted | Classes merged with `ui-accordion-item`. |
@@ -39,4 +39,4 @@ The default slot contains the panel content. Native details attributes are forwa
 
 ## Styling and accessibility
 
-Target `data-component="accordion-item"`, `data-slot="trigger"`, or `data-slot="content"`. Set `--color-accordion-border` to adjust the divider. Choose a heading level that fits the page structure.
+Target `data-component="accordion-item"`, `data-slot="trigger"`, or `data-slot="content"`. Every item also renders `data-accordion-item`, a stable hook that [Accordion](/docs/components/accordion) uses to find its items. Set `--color-accordion-border` to adjust the divider. Choose a heading level that fits the page structure. Some screen reader and browser combinations do not announce a heading inside `<summary>`, which acts as a button.

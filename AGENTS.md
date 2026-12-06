@@ -59,8 +59,11 @@ src/
 ├── consts.ts
 └── types.ts
 tests/
+├── interactions/
+│   └── modal.mjs
 ├── known-issues.json
 └── smoke.mjs
+CHANGELOG.md
 ```
 
 `src/components/ui/` holds library components. Code that depends on
@@ -1270,11 +1273,20 @@ Run `pnpm verify` before considering a change complete. It runs:
 | --- | --- |
 | `pnpm build` | The site and docs build. |
 | `pnpm check:docs` | The docs match the template and the component source. |
-| `pnpm test:smoke` | Every built page loads without console errors, and axe finds no serious or critical WCAG violations in component previews. |
+| `pnpm test:smoke` | Every built page loads without console errors, axe finds no serious or critical WCAG violations in component previews, and every interaction test passes. |
 
 `pnpm test:smoke` serves `dist/`, so run it after a build. Pass part
 of a path to check fewer pages, for example
 `node tests/smoke.mjs components/tabs`.
+
+Interaction tests live in `tests/interactions/<component>.mjs`. Each
+file default-exports an array of `{ name, page, run }` objects. `run`
+receives a Playwright page already open at `page` and an `assert`
+helper. Optional `context` and `launch` fields pass Playwright options,
+such as `reducedMotion` or visible scrollbars. Tests use the docs
+previews as fixtures, so a component's tests also check its examples.
+Use `page.route()` to stand in for network endpoints. Add tests for any
+component behavior that depends on JavaScript or browser state.
 
 `tests/known-issues.json` lists accessibility violations that are
 known and scheduled to be fixed. Each entry has `page`, `rule`, and
@@ -1284,6 +1296,11 @@ longer reproduce.
 
 Builds must be deterministic. Two consecutive builds should produce
 identical files in `dist/`.
+
+### Changelog
+
+Record changes that affect how components are used in `CHANGELOG.md`
+under `Unreleased`. Mark breaking changes and say how to update.
 
 ## Component Development Workflow
 

@@ -5,6 +5,10 @@
 // 2. axe finds no serious or critical WCAG violations inside component previews
 //    (`.not-content` on docs pages, `<body>` on app pages).
 //
+// 3. Every interaction test in tests/interactions/*.mjs passes. Each file default-exports
+//    an array of { name, page, run(tab, assert), context?, launch? }. `run` drives a fresh Playwright page
+//    already open at `page` and throws (or uses the assert helpers) on failure.
+//
 // Known violations that a later remediation phase fixes are listed in
 // tests/known-issues.json. They are reported but don't fail the run. Entries that
 // no longer occur are reported as stale so they can be removed.
@@ -13,7 +17,7 @@ import { createServer } from "node:http";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -77,6 +81,26 @@ async function htmlPages(directory) {
     return pages.sort();
 }
 
+const assert = {
+    equal(actual, expected, message) {
+        if (actual !== expected) throw new Error(`${message}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+    },
+    ok(value, message) {
+        if (!value) throw new Error(message);
+    },
+};
+
+async function interactionTests() {
+    const directory = join(root, "tests/interactions");
+    const files = (await readdir(directory).catch(() => [])).filter((file) => file.endsWith(".mjs")).sort();
+    const tests = [];
+    for (const file of files) {
+        const module = await import(pathToFileURL(join(directory, file)).href);
+        for (const test of module.default) tests.push({ ...test, file });
+    }
+    return tests;
+}
+
 function isKnown(page, rule) {
     return knownIssues.some((issue) => issue.page === page && issue.rule === rule);
 }
@@ -131,9 +155,29 @@ try {
         await tab.close();
     }
 
+    const tests = (await interactionTests()).filter((test) => !only || test.page.includes(only) || test.file.includes(only));
+    for (const test of tests) {
+        // A test that needs other launch flags, such as visible scrollbars, gets its own browser.
+        const testBrowser = test.launch ? await chromium.launch(test.launch) : browser;
+        const context = await testBrowser.newContext(test.context ?? {});
+        const tab = await context.newPage();
+        const errors = [];
+        tab.on("pageerror", (error) => errors.push(error.message));
+        try {
+            await tab.goto(origin + test.page, { waitUntil: "load" });
+            await test.run(tab, assert, origin);
+            if (errors.length) throw new Error(`page error: ${errors.join("; ")}`);
+        } catch (error) {
+            failures.push(`${test.page} test "${test.name}": ${error.message.split("\n")[0]}`);
+        } finally {
+            await context.close();
+            if (testBrowser !== browser) await testBrowser.close();
+        }
+    }
+
     const stale = knownIssues.filter((issue) => (!only || issue.page.includes(only)) && !seen.has(`${issue.page} ${issue.rule}`));
 
-    console.log(`Checked ${pages.length} page(s).`);
+    console.log(`Checked ${pages.length} page(s) and ran ${tests.length} interaction test(s).`);
     if (known.length) {
         console.log(`\nKnown issues (${known.length}), scheduled in tests/known-issues.json:`);
         for (const line of known) console.log(`  - ${line}`);

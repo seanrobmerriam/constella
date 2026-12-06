@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Header from "./Header.astro";
+import { slotContent } from "../../utils/slots";
 
 interface Props extends HTMLAttributes<"details"> {
     heading?: string;
@@ -16,18 +17,22 @@ const {
     class: className,
     ...attributes
 } = Astro.props;
+
+const headingContent = await slotContent(Astro.slots, "heading");
 ---
 
 <details
-    data-accordion-pending={open ? "open" : "closed"}
+    {...attributes}
     {open}
     {name}
-    {...attributes}
+    data-accordion-item
     data-component="accordion-item"
     class:list={["ui-accordion-item", className]}
 >
     <summary data-slot="trigger">
-        <Header tag={headingTag} variant="h5">{heading}</Header>
+        <Header tag={headingTag} variant="h5">
+            {headingContent ? <Fragment set:html={headingContent} /> : heading}
+        </Header>
     </summary>
     <div data-slot="content"><slot /></div>
 </details>
