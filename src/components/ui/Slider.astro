@@ -1,0 +1,103 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"section"> {
+    label?: string;
+    variant?: "bleed" | "crop-start" | "contained";
+    xsmall?: number;
+    small?: number;
+    medium?: number;
+    large?: number;
+}
+
+const {
+    label,
+    variant = "contained",
+    xsmall,
+    small,
+    medium,
+    large,
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const columns = (value: number | undefined, fallback: number) =>
+    value !== undefined && Number.isFinite(value) && value > 0 ? value : fallback;
+const base = columns(xsmall, 1);
+const smallColumns = columns(small, base);
+const mediumColumns = columns(medium, smallColumns);
+const sizes = {
+    "--slider-xsmall": base,
+    "--slider-small": smallColumns,
+    "--slider-medium": mediumColumns,
+    "--slider-large": columns(large, mediumColumns),
+};
+const trackStyle = typeof style === "string"
+    ? Object.entries(sizes).map(([key, value]) => `${key}: ${value}`).join("; ") + "; " + style
+    : { ...sizes, ...style };
+---
+
+<section
+    {...attributes}
+    aria-label={label ?? attributes["aria-label"]}
+    data-component="slider"
+    data-variant={variant}
+    class:list={["ui-slider", className]}
+    style={trackStyle}
+>
+    <div data-slot="track" tabindex="0"><slot /></div>
+</section>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-slider {
+            min-inline-size: 0;
+        }
+
+        .ui-slider[data-variant="bleed"] {
+            margin-inline: calc(50% - 50vw);
+        }
+
+        .ui-slider[data-variant="crop-start"] {
+            margin-inline-end: calc(50% - 50vw);
+        }
+
+        .ui-slider > [data-slot="track"] {
+            --slider-columns: var(--slider-xsmall);
+            --slider-gap: var(--spacing-slider, 0.75rem);
+
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: max(1px, calc((100% + var(--slider-gap)) / var(--slider-columns) - var(--slider-gap)));
+            gap: var(--slider-gap);
+            overflow-x: auto;
+            overscroll-behavior-inline: contain;
+            scroll-snap-type: inline mandatory;
+        }
+
+        .ui-slider > [data-slot="track"] > :where(*) {
+            min-inline-size: 0;
+            scroll-snap-align: start;
+        }
+
+        .ui-slider > [data-slot="track"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
+        @media (width >= 30rem) {
+            .ui-slider > [data-slot="track"] { --slider-columns: var(--slider-small); }
+        }
+
+        @media (width >= 48rem) {
+            .ui-slider > [data-slot="track"] { --slider-columns: var(--slider-medium); }
+        }
+
+        @media (width >= 64rem) {
+            .ui-slider > [data-slot="track"] { --slider-columns: var(--slider-large); }
+        }
+    }
+</style>

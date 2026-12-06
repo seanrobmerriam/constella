@@ -1,0 +1,193 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+interface Props extends Omit<HTMLAttributes<"dialog">, "open"> {
+    id?: string;
+    label?: string;
+    variant?: "small" | "side-panel" | "full-screen";
+}
+
+const {
+    id,
+    label,
+    variant = "small",
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const hasId = Boolean(id?.trim());
+if (import.meta.env.DEV && !hasId) {
+    console.warn("[Constella] Modal needs an id to render.");
+}
+---
+
+{hasId && (
+    <dialog
+        {...attributes}
+        {id}
+        aria-label={label ?? attributes["aria-label"] ?? "Dialog"}
+        data-component="modal"
+        data-variant={variant}
+        class:list={["ui-modal", className]}
+    >
+        <form method="dialog" data-slot="close">
+            <Button type="submit" variant="outline">Close</Button>
+        </form>
+        <a href="#" data-slot="fallback-close">Close</a>
+        <div data-slot="content"><slot /></div>
+    </dialog>
+)}
+
+<script>
+    const triggers = new WeakMap<HTMLDialogElement, HTMLElement>();
+
+    function modalFor(id: string | null) {
+        const dialog = id ? document.getElementById(id) : null;
+        return dialog instanceof HTMLDialogElement && dialog.dataset.component === "modal" ? dialog : null;
+    }
+
+    function hashId(hash: string) {
+        try {
+            return decodeURIComponent(hash.slice(1));
+        } catch {
+            return hash.slice(1);
+        }
+    }
+
+    function openModal(dialog: HTMLDialogElement, trigger?: HTMLElement) {
+        if (dialog.open) return;
+        if (trigger) triggers.set(dialog, trigger);
+        dialog.showModal();
+    }
+
+    function openFromLocation() {
+        const url = new URL(location.href);
+        const dialog = modalFor(url.searchParams.get("modal")) ?? modalFor(hashId(url.hash));
+        if (dialog) openModal(dialog);
+    }
+
+    function initializeModals() {
+        for (const dialog of document.querySelectorAll<HTMLElement>('dialog[data-component="modal"]')) {
+            dialog.dataset.modalReady = "";
+        }
+        openFromLocation();
+    }
+
+    document.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+            || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+
+        const trigger = event.target.closest<HTMLElement>("[data-modal-open], a[href^='#']");
+        if (!trigger) return;
+        const explicitId = trigger.getAttribute("data-modal-open");
+
+        if (explicitId !== null) {
+            const dialog = modalFor(explicitId);
+            if (!dialog) return;
+            event.preventDefault();
+            openModal(dialog, trigger);
+            return;
+        }
+
+        if (!(trigger instanceof HTMLAnchorElement) || trigger.hasAttribute("download")
+            || (trigger.target && trigger.target !== "_self")) return;
+
+        const dialog = modalFor(hashId(trigger.hash));
+        if (!dialog) return;
+        event.preventDefault();
+        if (location.hash !== trigger.hash) history.pushState(history.state, "", trigger.hash);
+        openModal(dialog, trigger);
+    });
+
+    document.addEventListener("close", (event) => {
+        const dialog = event.target;
+        if (!(dialog instanceof HTMLDialogElement) || dialog.dataset.component !== "modal") return;
+
+        const url = new URL(location.href);
+        const matchesQuery = url.searchParams.get("modal") === dialog.id;
+        const matchesHash = hashId(url.hash) === dialog.id;
+        if (matchesQuery) url.searchParams.delete("modal");
+        if (matchesHash) url.hash = "";
+        if (matchesQuery || matchesHash) history.replaceState(history.state, "", url);
+
+        const trigger = triggers.get(dialog);
+        triggers.delete(dialog);
+        if (trigger?.isConnected) trigger.focus();
+    }, true);
+
+    initializeModals();
+    document.addEventListener("astro:page-load", initializeModals);
+    window.addEventListener("hashchange", openFromLocation);
+    window.addEventListener("popstate", openFromLocation);
+</script>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-modal {
+            position: fixed;
+            inset: 0;
+            box-sizing: border-box;
+            inline-size: min(32rem, calc(100% - 2rem));
+            max-inline-size: none;
+            max-block-size: calc(100dvh - 2rem);
+            margin: auto;
+            padding: var(--padding-modal, 1rem);
+            overflow: auto;
+            overscroll-behavior: contain;
+            border: 1px solid var(--color-modal-border, color-mix(in srgb, currentColor 25%, transparent));
+            border-radius: var(--radius-modal, 0.25rem);
+            background: var(--color-modal-background, Canvas);
+            color: var(--color-modal-foreground, CanvasText);
+        }
+
+        .ui-modal::backdrop {
+            background: var(--color-modal-backdrop, rgb(0 0 0 / 50%));
+        }
+
+        .ui-modal[data-variant="side-panel"] {
+            inset-inline-start: auto;
+            inline-size: min(28rem, 100%);
+            block-size: 100dvh;
+            max-block-size: none;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .ui-modal[data-variant="full-screen"] {
+            inline-size: 100%;
+            block-size: 100dvh;
+            max-block-size: none;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .ui-modal > [data-slot="close"] {
+            display: flex;
+            justify-content: flex-end;
+            margin-block-end: 0.75rem;
+        }
+
+        .ui-modal > [data-slot="fallback-close"] {
+            display: none;
+        }
+
+        .ui-modal:not([open]):target:not([data-modal-ready]) {
+            display: block;
+            z-index: 100;
+            box-shadow: 0 0 0 100vmax var(--color-modal-backdrop, rgb(0 0 0 / 50%));
+        }
+
+        .ui-modal:not([open]):target:not([data-modal-ready]) > [data-slot="close"] {
+            display: none;
+        }
+
+        .ui-modal:not([open]):target:not([data-modal-ready]) > [data-slot="fallback-close"] {
+            display: inline-block;
+            margin-block-end: 0.75rem;
+            text-decoration: underline;
+        }
+    }
+</style>

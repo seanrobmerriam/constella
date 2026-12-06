@@ -1,0 +1,47 @@
+---
+title: Marquee
+slug: docs/components/marquee
+description: Repeat a row of items as a continuous, pausable loop.
+---
+
+import Marquee from "../../../components/ui/Marquee.astro";
+
+<div id="marquee-preview" class="not-content">
+    <Marquee label="Clients">
+        <strong>Northwind</strong>
+        <strong>Lantern</strong>
+        <strong>Fieldnote</strong>
+    </Marquee>
+</div>
+
+Marquee measures the slotted items and repeats the sequence until it covers the visible strip throughout the loop. If the viewport or items change size, it adjusts the number of copies.
+
+## Usage
+
+```astro
+---
+import Marquee from "../components/ui/Marquee.astro";
+---
+
+<Marquee label="Clients" direction="reverse">
+    <strong>Northwind</strong>
+    <strong>Lantern</strong>
+    <strong>Fieldnote</strong>
+</Marquee>
+```
+
+The default slot accepts names, logos, or other items.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Omitted | Accessible name for the region. |
+| `direction` | `"forward" \| "reverse"` | `"forward"` | Forward moves toward inline start. Reverse moves toward inline end. |
+| `class` | `string` | Omitted | Classes merged with `ui-marquee`. |
+
+Native wrapper attributes are forwarded. Target `data-component="marquee"`, `data-direction`, and the `viewport`, `track`, `items`, and `toggle` slot hooks. Use `--spacing-marquee` to adjust item spacing.
+
+## Accessibility
+
+Pause animation stops the loop. Keyboard focus inside the strip reveals the original, stationary row and lets it scroll. Copies stay out of the accessibility tree and tab order. With reduced motion or JavaScript disabled, the original items remain available in a scrollable row.
