@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"a">, "target" | "href"> {
+    target?: string;
+    label?: string;
+}
+
+const {
+    target = "main",
+    label = "Skip to main content",
+    class: className,
+    ...attributes
+} = Astro.props;
+---
+
+<a
+    {...attributes}
+    href={`#${encodeURIComponent(target)}`}
+    data-component="skip-link"
+    class:list={["ui-skip-link", className]}
+>{label}</a>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-skip-link {
+            position: fixed;
+            inset-block-start: 0.75rem;
+            inset-inline-start: 0.75rem;
+            z-index: 1000;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.25rem;
+            background: Canvas;
+            color: CanvasText;
+            text-decoration: underline;
+        }
+
+        .ui-skip-link:not(:focus) {
+            inline-size: 1px;
+            block-size: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .ui-skip-link:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+</style>

@@ -1,0 +1,32 @@
+---
+title: Footer
+slug: docs/components/footer
+description: The site footer with a linked logo and site name.
+---
+
+import Footer from "../../../components/ui/Footer.astro";
+
+<div id="footer-preview" class="not-content">
+    <Footer />
+</div>
+
+Footer renders a closing landmark with the site logo and the `SITE_NAME` from `src/consts.ts`. [BaseLayout](/docs/components/base-layout) includes it after the main content. Edit `Footer.astro` to add links, a newsletter form, or a copyright line.
+
+## Usage
+
+```astro
+---
+import Footer from "../components/ui/Footer.astro";
+---
+
+<Footer />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `render` | `boolean` | `true` | Set to `false` to omit the footer. |
+| `class` | `string` | Omitted | Classes merged with `ui-footer`. |
+
+Native footer attributes are forwarded. Target `data-component="footer"`, `data-slot="container"`, or `data-slot="brand"` for styling. Use `--padding-footer` or `--color-footer-border` to change its spacing or divider.

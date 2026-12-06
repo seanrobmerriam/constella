@@ -1,0 +1,38 @@
+---
+title: SkipLink
+slug: docs/components/skip-link
+description: A keyboard-focusable link that jumps directly to the main content.
+---
+
+import SkipLink from "../../../components/ui/SkipLink.astro";
+
+<section id="skip-link-preview" class="not-content" aria-label="Skip link example">
+    <SkipLink target="skip-link-example-target" label="Skip to the example destination" />
+    <p id="skip-link-example-target" tabindex="-1">Example destination</p>
+</section>
+
+SkipLink stays visually hidden until it receives focus. Activating it jumps to the element with the matching ID. [BaseLayout](/docs/components/base-layout) renders it as the first element in the body and makes its main landmark focusable.
+
+## Usage
+
+```astro
+---
+import SkipLink from "../components/ui/SkipLink.astro";
+---
+
+<SkipLink />
+<header>Site navigation</header>
+<main id="main" tabindex="-1">
+    Page content
+</main>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `string` | `"main"` | Destination element ID without the hash. |
+| `label` | `string` | `"Skip to main content"` | Visible and accessible link text. |
+| `class` | `string` | Omitted | Classes merged with `ui-skip-link`. |
+
+Applicable anchor attributes are forwarded. Target `data-component="skip-link"` to customize its focused appearance. Place the link before navigation and give the target `tabindex="-1"` so it can receive focus without adding a tab stop.

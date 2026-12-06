@@ -1,0 +1,42 @@
+---
+title: FormattedDate
+slug: docs/components/formatted-date
+description: Render a localized date without shifting date-only values across days.
+---
+
+import FormattedDate from "../../../components/ui/FormattedDate.astro";
+
+<div id="formatted-date-preview" class="not-content">
+    <p>Default: <FormattedDate date={new Date("2026-03-01")} /></p>
+    <p>French: <FormattedDate date={new Date("2026-03-01")} locale="fr-FR" /></p>
+</div>
+
+FormattedDate renders a native `time` element with a localized label and an ISO timestamp. UTC is the default so a date-only value stays on the expected day wherever the page is built.
+
+## Usage
+
+```astro
+---
+import FormattedDate from "../components/ui/FormattedDate.astro";
+---
+
+<FormattedDate date={new Date("2026-03-01")} />
+<FormattedDate
+    date={new Date("2026-03-01T15:30:00Z")}
+    locale="en-GB"
+    timeZone="Europe/London"
+    format={{ dateStyle: "long", timeStyle: "short" }}
+/>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `date` | `Date` | Required | Date to render. Missing or invalid dates render nothing and log a development warning. |
+| `locale` | `string` | `SITE_LOCALE` | BCP 47 locale tag. |
+| `timeZone` | `string` | `"UTC"` | IANA time zone. Set it explicitly when displaying local times. |
+| `format` | `Intl.DateTimeFormatOptions` | `{ dateStyle: "long" }` | Options passed to the formatter. The `timeZone` prop sets the displayed time zone. |
+| `class` | `string` | Omitted | Classes merged with `ui-formatted-date`. |
+
+Applicable native `time` attributes are forwarded. Use `[data-component="formatted-date"]` for styling.

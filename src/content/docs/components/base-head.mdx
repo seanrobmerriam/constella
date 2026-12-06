@@ -1,0 +1,64 @@
+---
+title: BaseHead
+slug: docs/components/base-head
+description: Shared document metadata, social cards, canonical URLs, and JSON-LD.
+---
+
+BaseHead generates titles, descriptions, canonical URLs, Open Graph and Twitter cards, JSON-LD, and the favicon and viewport tags. [BaseLayout](/docs/components/base-layout) includes it in the document head and passes these props through.
+
+## Usage
+
+```astro
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="About"
+    description="Who we are and what we make."
+    image="/og/about.jpg"
+    schemaType="AboutPage"
+>
+    <h1>About</h1>
+</BaseLayout>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Omitted | Page title followed by the site name. When omitted, the title is the site name. |
+| `description` | `string` | `SITE_DESCRIPTION` | Description for search and social cards. |
+| `image` | `string` | `"/og-image.jpg"` | Social image. Relative URLs resolve against Astro's `site`. |
+| `type` | `"website" \| "article"` | `"website"` | Open Graph content type. |
+| `noindex` | `boolean` | Omitted | Overrides the default from `NOINDEX_ROUTES`. |
+| `schemaType` | `"WebPage" \| "AboutPage" \| "ContactPage" \| "CollectionPage" \| "Article" \| "BlogPosting" \| "FAQPage"` | `"WebPage"` | Type used for automatic structured data. |
+| `schema` | `object \| object[] \| false` | Omitted | Merges into automatic JSON-LD, replaces it with an array, or disables it. |
+
+## Structured data
+
+Automatic data includes the page name, description, URL, and site name. `Article` and `BlogPosting` also get a headline and social image. Supply an object to add properties or replace existing values.
+
+```astro
+<BaseLayout
+    title="FAQ"
+    schemaType="FAQPage"
+    schema={{
+        mainEntity: [{
+            "@type": "Question",
+            name: "What is Constella?",
+            acceptedAnswer: { "@type": "Answer", text: "An Astro component library." },
+        }],
+    }}
+>
+    <h1>Frequently asked questions</h1>
+</BaseLayout>
+```
+
+A schema array supplies the full set of entries. Pages marked noindex omit JSON-LD.
+
+## Canonical URLs and sitemap
+
+Set the `SITE_URL` environment variable to the deployed origin when building. Astro uses it as `site` to generate absolute canonical and social URLs and write the sitemap. Local rendering uses the request origin when `site` is unset.
+
+`NOINDEX_ROUTES` in `src/consts.ts` supplies default search exclusions for BaseLayout and Starlight pages. The sitemap respects the robots tags on prerendered pages, including BaseHead overrides. To add custom head tags, use the BaseLayout `head` slot.

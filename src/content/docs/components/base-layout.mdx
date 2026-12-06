@@ -1,0 +1,41 @@
+---
+title: BaseLayout
+slug: docs/components/base-layout
+description: The Astro document shell with shared metadata, navigation, a skip link, and a footer.
+---
+
+BaseLayout renders the document shell. It puts [SkipLink](/docs/components/skip-link) first, then renders the site navigation, a focusable `main`, and [Footer](/docs/components/footer). The home page uses this layout.
+
+## Usage
+
+```astro
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/ui/Section.astro";
+---
+
+<BaseLayout title="About" description="About Constella" schemaType="AboutPage">
+    <link slot="head" rel="preconnect" href="https://fonts.example.com" />
+    <Section>
+        <h1>About</h1>
+    </Section>
+</BaseLayout>
+```
+
+## Props
+
+BaseLayout forwards the [BaseHead](/docs/components/base-head) props and adds the following.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | `"inherit" \| "light" \| "dark" \| "brand"` | `"inherit"` | Page-wide colors. |
+| `navOverlap` | `boolean` | `false` | Fixes navigation above the page. Use `paddingTop="navoverlap"` on the first Section to clear it. |
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | Page content, rendered inside `main#main`. |
+| `head` | Additional metadata, font preloads, or verification tags. |
+
+Set the site name, description, locale, and default search exclusions in `src/consts.ts`. The document shell exposes `data-layout="base"` and `data-theme` on `html`.

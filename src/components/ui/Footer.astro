@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { SITE_NAME } from "../../consts";
+import siteMark from "../../assets/icons/constella-mark.svg";
+import Icon from "./Icon.astro";
+
+interface Props extends HTMLAttributes<"footer"> {
+    render?: boolean;
+}
+
+const { render = true, class: className, ...attributes } = Astro.props;
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+---
+
+{render && (
+    <footer {...attributes} data-component="footer" class:list={["ui-footer", className]}>
+        <div data-slot="container">
+            <a href={home} data-slot="brand">
+                <Icon src={siteMark} />
+                <span>{SITE_NAME}</span>
+            </a>
+        </div>
+    </footer>
+)}
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-footer {
+            padding: var(--padding-footer, 1.5rem) var(--site-margin, 1rem);
+            border-block-start: 1px solid var(--color-footer-border, color-mix(in srgb, currentColor 25%, transparent));
+        }
+
+        .ui-footer > [data-slot="container"] {
+            max-inline-size: var(--section-max-width, 72rem);
+            margin-inline: auto;
+        }
+
+        .ui-footer [data-slot="brand"] {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: inherit;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .ui-footer [data-slot="brand"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+</style>

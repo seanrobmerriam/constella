@@ -1,0 +1,98 @@
+---
+import "../styles/global.css";
+import { SITE_LOCALE, SITE_NAME } from "../consts";
+import type { SeoProps } from "../utils/seo";
+import siteMark from "../assets/icons/constella-mark.svg";
+import BaseHead from "../components/ui/BaseHead.astro";
+import Footer from "../components/ui/Footer.astro";
+import Icon from "../components/ui/Icon.astro";
+import Nav from "../components/ui/Nav.astro";
+import NavLink from "../components/ui/NavLink.astro";
+import SkipLink from "../components/ui/SkipLink.astro";
+
+interface Props extends SeoProps {
+    theme?: "inherit" | "light" | "dark" | "brand";
+    navOverlap?: boolean;
+}
+
+const { theme = "inherit", navOverlap = false, ...seo } = Astro.props;
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+---
+
+<!doctype html>
+<html lang={SITE_LOCALE} data-layout="base" data-theme={theme}>
+    <head>
+        <BaseHead {...seo} />
+        <slot name="head" />
+    </head>
+    <body>
+        <SkipLink />
+        <Nav logoHref={home} data-nav-overlap={navOverlap || undefined}>
+            <span slot="logo" data-slot="site-brand"><Icon src={siteMark} /> {SITE_NAME}</span>
+            <li><NavLink href={`${home}docs/components/button`}>Component docs</NavLink></li>
+        </Nav>
+        <main id="main" tabindex="-1">
+            <slot />
+        </main>
+        <Footer />
+    </body>
+</html>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer base {
+        html[data-layout="base"] > body {
+            display: flex;
+            flex-direction: column;
+            min-block-size: 100dvh;
+            margin: 0;
+            background: var(--layout-background, Canvas);
+            color: var(--layout-foreground, CanvasText);
+        }
+
+        html[data-layout="base"][data-theme="light"] {
+            color-scheme: light;
+            --layout-background: var(--color-section-light, #fff);
+            --layout-foreground: var(--color-section-light-foreground, #171717);
+        }
+
+        html[data-layout="base"][data-theme="dark"] {
+            color-scheme: dark;
+            --layout-background: var(--color-section-dark, #171717);
+            --layout-foreground: var(--color-section-dark-foreground, #fff);
+        }
+
+        html[data-layout="base"][data-theme="brand"] {
+            --layout-background: var(--color-brand, #262626);
+            --layout-foreground: var(--color-brand-foreground, #fff);
+        }
+
+        html[data-layout="base"] > body > main {
+            flex: 1;
+            min-inline-size: 0;
+        }
+
+        html[data-layout="base"] > body > main:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+    }
+
+    @layer components {
+        html[data-layout="base"] [data-slot="site-brand"] {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        html[data-layout="base"] > body > [data-nav-overlap] {
+            position: fixed;
+            inset-block-start: 0;
+            inset-inline: 0;
+            z-index: 10;
+            background: var(--layout-background, Canvas);
+        }
+    }
+</style>
