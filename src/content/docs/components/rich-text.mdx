@@ -1,0 +1,83 @@
+---
+title: RichText
+slug: docs/components/rich-text
+description: Style classless HTML from Markdown, a CMS, or an editor.
+---
+
+import RichText from "../../../components/ui/RichText.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="rich-text-preview" class="not-content px-6 py-12" aria-label="Rich text example">
+    <RichText variant="main" maxWidth={62}>
+        <h2>Preparing a release</h2>
+        <p>A release starts with <strong>reviewed changes</strong>, followed by a <em>short verification pass</em>. See the <a href="#usage">usage examples</a> for how to render this markup.</p>
+        <ul>
+            <li>Summarize the changes.<ul><li>Call out behavior that affects existing users.</li></ul></li>
+            <li>Verify the documentation and examples.</li>
+        </ul>
+        <blockquote><p>Write the notes for someone who has never seen the pull request.</p></blockquote>
+        <h3>Publish the notes</h3>
+        <ol>
+            <li>Run <code>pnpm build</code>.</li>
+            <li>Publish the release notes.</li>
+        </ol>
+    </RichText>
+</section>
+
+RichText applies typography and spacing to HTML inside its default slot. The markup keeps its original heading levels, links, lists, and other semantics. It can also style quotes, code blocks, tables, and media.
+
+## Usage
+
+Pass rendered Markdown or MDX directly into the slot. In this example, `entry` is a Markdown or MDX content collection entry.
+
+```astro
+---
+import { render } from "astro:content";
+import RichText from "../components/ui/RichText.astro";
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<RichText maxWidth={65}>
+    <Content />
+</RichText>
+```
+
+For an HTML string from a CMS or editor, pass trusted or sanitized HTML through Astro's `set:html`. Sanitize untrusted HTML before rendering it, including HTML from form submissions.
+
+```astro
+---
+import RichText from "../components/ui/RichText.astro";
+
+const { sanitizedHtml } = Astro.props;
+---
+
+<RichText variant="large" maxWidth={60}>
+    <Fragment set:html={sanitizedHtml} />
+</RichText>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"inherit" \| "display" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "large" \| "main" \| "small"` | `"inherit"` | Base text size. Nested headings use the size associated with their tags. |
+| `maxWidth` | `number` | Omitted | Positive maximum inline width in `ch`, based on the font's zero glyph. |
+| `class` | `string` | Omitted | Classes merged with `ui-rich-text`. |
+
+The default slot contains the rendered markup. Native `div` attributes, including `id`, `lang`, `dir`, and `style`, are forwarded to the wrapper.
+
+## Styling
+
+Target `.ui-rich-text`, `[data-component="rich-text"]`, or `[data-variant]`. Setting `maxWidth` adds `data-max-width` and sets `--rich-text-max-width`.
+
+| Token | Default | Used for |
+| --- | --- | --- |
+| `--spacing-rich-text` | `1em` | Spacing around content blocks. |
+| `--color-rich-text-link` | `currentColor` | Link color. |
+| `--color-rich-text-border` | `currentColor` mixed to 30% | Quote and table borders. |
+
+## Accessibility
+
+Use meaningful link text, maintain the surrounding heading hierarchy, and include text alternatives for informative images in the source content.
