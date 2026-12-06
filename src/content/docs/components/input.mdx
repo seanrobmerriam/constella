@@ -1,0 +1,78 @@
+---
+title: Input
+slug: docs/components/input
+description: A labeled input with native field types and autocomplete presets.
+---
+
+import Input from "../../../components/ui/Input.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="input-variants-preview" class="not-content grid gap-4 px-6 py-12 sm:grid-cols-2" aria-label="Input variants">
+    <Input name="text" placeholder="Type a message" />
+    <Input variant="first-name" name="first-name" />
+    <Input variant="last-name" name="last-name" />
+    <Input variant="email" name="email" placeholder="you@example.com" required />
+    <Input variant="phone" name="phone" />
+    <Input variant="url" name="website" placeholder="https://example.com" />
+    <Input variant="number" name="quantity" label="Quantity" value={2} min={1} />
+    <Input variant="date" name="date" />
+    <Input variant="zip-code" name="zip" placeholder="02108" />
+    <Input variant="search" name="q" placeholder="Search the docs" />
+    <Input variant="password" name="password" />
+</section>
+
+Input renders a native form control inside an associated label. The variant sets the field type, default label, and applicable autocomplete hint.
+
+## Usage
+
+<div id="input-hidden-label-preview" class="not-content mb-4">
+    <Input variant="search" name="q" label="Search documentation" placeholder="Search the docs" labelHidden />
+</div>
+
+```astro
+---
+import Input from "../components/ui/Input.astro";
+---
+
+<Input variant="email" name="email" label="Work email" placeholder="you@example.com" required />
+<Input variant="search" name="q" label="Search documentation" placeholder="Search the docs" labelHidden />
+```
+
+## Variants
+
+| Variant | Native type | Default autocomplete |
+| --- | --- | --- |
+| `text` | `text` | Browser default |
+| `first-name` | `text` | `given-name` |
+| `last-name` | `text` | `family-name` |
+| `email` | `email` | `email` |
+| `phone` | `tel` | `tel` |
+| `url` | `url` | `url` |
+| `number` | `number` | Browser default |
+| `date` | `date` | Browser default |
+| `zip-code` | `text` | `postal-code` |
+| `search` | `search` | Browser default |
+| `password` | `password` | `current-password` |
+
+ZIP codes use text to preserve leading zeros and request a numeric keyboard. For sign-up or reset forms, pass `autocomplete="new-password"`.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"text" \| "first-name" \| "last-name" \| "email" \| "phone" \| "url" \| "number" \| "date" \| "zip-code" \| "search" \| "password"` | `"text"` | Field type and autocomplete preset. |
+| `label` | `string` | Variant label | Visible label and accessible name. |
+| `value` | `HTMLAttributes<"input">["value"]` | Omitted | Initial value. Use `YYYY-MM-DD` for dates. |
+| `name` | `string` | Omitted | Key used when submitting the form. |
+| `placeholder` | `string` | Omitted | Empty-field hint for native types that support it. |
+| `required` | `boolean` | `false` | Enables native required validation and adds a visible asterisk. |
+| `labelHidden` | `boolean` | `false` | Visually hides the label while preserving its accessible name. |
+| `class` | `string` | Omitted | Classes merged with `ui-input` on the label wrapper. |
+
+Native attributes such as `id`, `disabled`, `min`, `max`, `autocomplete`, and `aria-describedby` are forwarded to the input. Set `variant` to choose the native type.
+
+## Styling and accessibility
+
+Target `.ui-input`, `[data-component="input"]`, and `[data-variant]` on the root. Required fields expose `data-required`. Fields with hidden labels expose `data-label-hidden`. The label text, required indicator, and input expose `data-slot="label"`, `"required-indicator"`, and `"control"`.
+
+The control uses `--color-input-border`, `--color-input-background`, and `--radius-input` for its border, background, and corners. Keep a descriptive label when using `labelHidden`. Input preserves the browser's validation and keyboard behavior.

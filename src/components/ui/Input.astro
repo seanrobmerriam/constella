@@ -1,0 +1,125 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type NativeInput = HTMLAttributes<"input">;
+
+const variants = {
+    text: { type: "text", label: "Text" },
+    "first-name": { type: "text", label: "First name", autocomplete: "given-name" },
+    "last-name": { type: "text", label: "Last name", autocomplete: "family-name" },
+    email: { type: "email", label: "Email", autocomplete: "email" },
+    phone: { type: "tel", label: "Phone", autocomplete: "tel" },
+    url: { type: "url", label: "URL", autocomplete: "url" },
+    number: { type: "number", label: "Number" },
+    date: { type: "date", label: "Date" },
+    "zip-code": {
+        type: "text",
+        label: "ZIP code",
+        inputmode: "numeric",
+        autocomplete: "postal-code",
+    },
+    search: { type: "search", label: "Search" },
+    password: { type: "password", label: "Password", autocomplete: "current-password" },
+} satisfies Record<string, {
+    type: NativeInput["type"];
+    label: string;
+    autocomplete?: NativeInput["autocomplete"];
+    inputmode?: NativeInput["inputmode"];
+}>;
+
+type Variant = keyof typeof variants;
+
+interface Props extends Omit<NativeInput, "type"> {
+    variant?: Variant;
+    label?: string;
+    labelHidden?: boolean;
+}
+
+const {
+    variant = "text",
+    label,
+    labelHidden = false,
+    value,
+    name,
+    placeholder,
+    required = false,
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const preset = variants[variant];
+const { type, label: defaultLabel, ...defaults } = preset;
+---
+
+<label
+    data-component="input"
+    data-variant={variant}
+    data-label-hidden={labelHidden || undefined}
+    data-required={required || undefined}
+    class:list={["ui-input", className]}
+>
+    <span data-slot="label">
+        {label ?? defaultLabel}
+        {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
+    </span>
+    <input
+        {...defaults}
+        {...attributes}
+        {type}
+        {value}
+        {name}
+        {placeholder}
+        {required}
+        data-slot="control"
+    />
+</label>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-input {
+            display: grid;
+            gap: 0.375rem;
+            min-inline-size: 0;
+        }
+
+        .ui-input > [data-slot="label"] {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .ui-input > [data-slot="control"] {
+            box-sizing: border-box;
+            inline-size: 100%;
+            min-inline-size: 0;
+            min-block-size: 2.5rem;
+            padding: 0.375rem 0.625rem;
+            border: 1px solid var(--color-input-border, color-mix(in srgb, currentColor 45%, transparent));
+            border-radius: var(--radius-input, 0.25rem);
+            background-color: var(--color-input-background, transparent);
+            color: inherit;
+            font: inherit;
+        }
+
+        .ui-input > [data-slot="control"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-input > [data-slot="control"]:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .ui-input[data-label-hidden] > [data-slot="label"] {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+</style>
