@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import "../../styles/components/visually-hidden.css";
 
 type Variant = "stack" | "columns" | "thirds" | "inline";
 type LegendStyle = "heading" | "label" | "hidden";
@@ -26,7 +27,7 @@ const {
     data-legend-style={legendStyle}
     class:list={["ui-fieldset", className]}
 >
-    {legend && <legend data-slot="legend">{legend}</legend>}
+    {legend && <legend data-slot="legend" class:list={[legendStyle === "hidden" && "ui-visually-hidden"]}>{legend}</legend>}
     <div data-slot="fields"><slot /></div>
 </fieldset>
 
@@ -54,16 +55,6 @@ const {
         .ui-fieldset[data-legend-style="label"] > [data-slot="legend"] {
             font-size: var(--text-small, 0.875rem);
             font-weight: var(--font-weight-primary-medium, 500);
-        }
-
-        .ui-fieldset[data-legend-style="hidden"] > [data-slot="legend"] {
-            position: absolute;
-            inline-size: 1px;
-            block-size: 1px;
-            margin: -1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
         }
 
         .ui-fieldset > [data-slot="fields"] {

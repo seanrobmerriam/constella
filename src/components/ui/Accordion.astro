@@ -15,7 +15,7 @@ const {
     ...attributes
 } = Astro.props;
 
-const group = single ? ` name="${uid("accordion")}"` : "";
+const group = single ? ` name="${uid(Astro.locals, "accordion")}"` : "";
 const content = await slotContent(Astro.slots);
 let first = true;
 let opened = false;
