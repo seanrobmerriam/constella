@@ -1,0 +1,73 @@
+---
+title: Fieldset
+slug: docs/components/fieldset
+description: Group related form fields under a native legend and arrange them in responsive layouts.
+---
+
+import Fieldset from "../../../components/ui/Fieldset.astro";
+import Input from "../../../components/ui/Input.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="fieldset-preview" class="not-content grid gap-6 px-6 py-12" aria-label="Fieldset examples">
+    <Fieldset legend="Stack">
+        <Input variant="first-name" />
+        <Input variant="last-name" />
+    </Fieldset>
+    <Fieldset legend="Columns" variant="columns">
+        <Input variant="email" />
+        <Input variant="phone" />
+    </Fieldset>
+    <Fieldset legend="Thirds" variant="thirds">
+        <Input label="City" />
+        <Input label="State" />
+        <Input variant="zip-code" />
+    </Fieldset>
+    <Fieldset legend="Inline" variant="inline" legendStyle="label">
+        <Input variant="search" />
+        <Input variant="number" label="Results per page" />
+    </Fieldset>
+</section>
+
+Fieldset uses a native `fieldset` and renders its `legend` as the first child when supplied. Its default slot holds the related controls.
+
+## Usage
+
+```astro
+---
+import Fieldset from "../components/ui/Fieldset.astro";
+import Input from "../components/ui/Input.astro";
+---
+
+<Fieldset variant="columns" legend="Contact details">
+    <Input variant="email" name="email" required />
+    <Input variant="phone" name="phone" />
+</Fieldset>
+```
+
+## Layouts
+
+| Variant | Layout at `48rem` and above |
+| --- | --- |
+| `stack` | One field per row. |
+| `columns` | Two equal columns. |
+| `thirds` | Three equal columns. |
+| `inline` | A row of fields that wraps as needed. |
+
+Below `48rem`, all four variants stack.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"stack" \| "columns" \| "thirds" \| "inline"` | `"stack"` | Layout of the fields. |
+| `legend` | `string` | Omitted | Accessible group label. |
+| `legendStyle` | `"heading" \| "label" \| "hidden"` | `"heading"` | Larger, smaller, or visually hidden legend. |
+| `class` | `string` | Omitted | Classes merged with `ui-fieldset`. |
+
+Native fieldset attributes such as `id`, `name`, `form`, and `disabled` are forwarded.
+
+## Styling and accessibility
+
+The root exposes `data-component="fieldset"`, `data-variant`, and `data-legend-style`. Target `data-slot="legend"` or `"fields"` to style each region. Set `--spacing-fieldset` to change the gap between fields.
+
+Use a descriptive legend to name the group. The `hidden` style keeps the legend in the accessibility tree. Apply `disabled` to the fieldset to disable its controls together.
