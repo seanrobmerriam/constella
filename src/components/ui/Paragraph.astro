@@ -1,0 +1,64 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type TextTag = "p" | "span" | "div";
+type Variant = "small" | "main" | "large";
+
+interface Props extends HTMLAttributes<TextTag> {
+    tag?: TextTag;
+    variant?: Variant;
+    maxWidth?: number;
+}
+
+const {
+    tag: Tag = "p",
+    variant = "main",
+    maxWidth,
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const measure = maxWidth !== undefined && Number.isFinite(maxWidth) && maxWidth > 0
+    ? `${maxWidth}ch`
+    : undefined;
+const mergedStyle = measure === undefined
+    ? style
+    : typeof style === "string"
+        ? `--paragraph-max-width: ${measure}; ${style}`
+        : { "--paragraph-max-width": measure, ...style };
+---
+
+<Tag
+    {...attributes}
+    style={mergedStyle}
+    data-component="paragraph"
+    data-variant={variant}
+    data-max-width={measure ? true : undefined}
+    class:list={["ui-paragraph", className]}
+>
+    <slot />
+</Tag>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-paragraph {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .ui-paragraph[data-variant="small"] { font-size: 0.875rem; }
+        .ui-paragraph[data-variant="main"] { font-size: 1rem; }
+        .ui-paragraph[data-variant="large"] { font-size: 1.125rem; }
+
+        .ui-paragraph[data-max-width] {
+            max-inline-size: var(--paragraph-max-width);
+        }
+
+        span.ui-paragraph[data-max-width] {
+            display: inline-block;
+        }
+    }
+</style>
