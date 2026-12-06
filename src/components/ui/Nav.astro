@@ -1,0 +1,140 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"header"> {
+    logoHref?: string;
+    navigationLabel?: string;
+}
+
+const {
+    logoHref = "/",
+    navigationLabel = "Main",
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const panelId = `nav-panel-${crypto.randomUUID()}`;
+---
+
+<header {...attributes} data-component="nav" class:list={["ui-nav", className]}>
+    <a href={logoHref} data-slot="logo"><slot name="logo">Home</slot></a>
+
+    <button
+        type="button"
+        data-slot="toggle"
+        aria-controls={panelId}
+        aria-expanded="false"
+        hidden
+    >
+        <slot name="toggle">Menu</slot>
+    </button>
+
+    <nav id={panelId} data-slot="panel" aria-label={navigationLabel}>
+        <ul data-slot="links" role="list"><slot /></ul>
+    </nav>
+</header>
+
+<script>
+    function initializeNavigation() {
+        for (const header of document.querySelectorAll<HTMLElement>(".ui-nav")) {
+            const toggle = header.querySelector<HTMLButtonElement>(':scope > [data-slot="toggle"]');
+            const panel = header.querySelector<HTMLElement>(':scope > [data-slot="panel"]');
+
+            if (!toggle || !panel || !toggle.hidden) continue;
+
+            function setExpanded(expanded: boolean) {
+                toggle?.setAttribute("aria-expanded", String(expanded));
+                header.dataset.navOpen = String(expanded);
+            }
+
+            setExpanded(false);
+            toggle.hidden = false;
+
+            toggle.addEventListener("click", () => {
+                setExpanded(toggle.getAttribute("aria-expanded") !== "true");
+            });
+
+            header.addEventListener("keydown", (event) => {
+                if (event.key !== "Escape" || header.dataset.navOpen !== "true"
+                    || toggle.getClientRects().length === 0) return;
+
+                event.preventDefault();
+                setExpanded(false);
+                toggle.focus();
+            });
+        }
+    }
+
+    initializeNavigation();
+    document.addEventListener("astro:page-load", initializeNavigation);
+</script>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--spacing-nav, 0.75rem);
+            padding: var(--padding-nav, 0.75rem 1rem);
+            border-block-end: 1px solid var(--color-nav-border, color-mix(in srgb, currentColor 25%, transparent));
+        }
+
+        .ui-nav > [data-slot="logo"] {
+            display: inline-flex;
+            align-items: center;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .ui-nav > [data-slot="toggle"] {
+            display: none;
+            padding: 0.375rem 0.625rem;
+            border: 1px solid currentColor;
+            border-radius: 0.25rem;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .ui-nav > :is([data-slot="logo"], [data-slot="toggle"]):focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-nav > [data-slot="panel"] > [data-slot="links"] {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--spacing-nav, 0.75rem);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        @media (width < 40rem) {
+            .ui-nav > [data-slot="toggle"]:not([hidden]) {
+                display: inline-flex;
+            }
+
+            .ui-nav > [data-slot="panel"] {
+                flex-basis: 100%;
+                padding-block-start: var(--spacing-nav, 0.75rem);
+                border-block-start: 1px solid var(--color-nav-border, color-mix(in srgb, currentColor 25%, transparent));
+            }
+
+            .ui-nav[data-nav-open="false"] > [data-slot="panel"] {
+                display: none;
+            }
+
+            .ui-nav > [data-slot="panel"] > [data-slot="links"] {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    }
+</style>
