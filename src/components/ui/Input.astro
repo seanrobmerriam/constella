@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { slug } from "../../utils/slug";
+import "../../styles/components/visually-hidden.css";
 
 type NativeInput = HTMLAttributes<"input">;
 
@@ -59,7 +60,7 @@ const { type, label: defaultLabel, ...defaults } = preset;
     data-required={required || undefined}
     class:list={["ui-input", className]}
 >
-    <span data-slot="label">
+    <span data-slot="label" class:list={[labelHidden && "ui-visually-hidden"]}>
         {label ?? defaultLabel}
         {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
     </span>
@@ -111,16 +112,6 @@ const { type, label: defaultLabel, ...defaults } = preset;
         .ui-input > [data-slot="control"]:disabled {
             opacity: 0.55;
             cursor: not-allowed;
-        }
-
-        .ui-input[data-label-hidden] > [data-slot="label"] {
-            position: absolute;
-            inline-size: 1px;
-            block-size: 1px;
-            margin: -1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
         }
     }
 </style>

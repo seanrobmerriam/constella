@@ -14,7 +14,7 @@ const {
     ...attributes
 } = Astro.props;
 
-const panelId = uid("nav-panel");
+const panelId = uid(Astro.locals, "nav-panel");
 ---
 
 <header {...attributes} data-component="nav" class:list={["ui-nav", className]}>

@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { slug } from "../../utils/slug";
+import "../../styles/components/visually-hidden.css";
 
 type Option = string | { value: string; label: string };
 
@@ -90,7 +91,7 @@ const showPlaceholder = !multiple && !(Number(size) > 1) && !entries.some((optio
     data-label-hidden={labelHidden || undefined}
     class:list={["ui-select", className]}
 >
-    <span data-slot="label">
+    <span data-slot="label" class:list={[labelHidden && "ui-visually-hidden"]}>
         {label ?? labels[variant]}
         {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
     </span>
@@ -138,16 +139,6 @@ const showPlaceholder = !multiple && !(Number(size) > 1) && !entries.some((optio
         .ui-select > [data-slot="control"]:disabled {
             opacity: 0.55;
             cursor: not-allowed;
-        }
-
-        .ui-select[data-label-hidden] > [data-slot="label"] {
-            position: absolute;
-            inline-size: 1px;
-            block-size: 1px;
-            margin: -1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
         }
     }
 </style>

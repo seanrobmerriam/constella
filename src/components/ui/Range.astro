@@ -27,7 +27,7 @@ const {
     ...attributes
 } = Astro.props;
 
-const inputId = id ?? uid("range");
+const inputId = id ?? uid(Astro.locals, "range");
 ---
 
 <div data-component="range" data-required={required || undefined} class:list={["ui-range", className]}>

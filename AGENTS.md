@@ -29,28 +29,44 @@ structure, and behavior without imposing a particular visual identity.
 ## Project Structure
 
 ```text
+scripts/
+└── check-docs.mjs
 src/
 ├── components/
+│   ├── site/
 │   └── ui/
 │       └── Button.astro
 ├── content/
 │   └── docs/
 │       └── components/
+│           ├── _template.mdx
 │           └── button.mdx
 ├── layouts/
 │   └── BaseLayout.astro
 ├── pages/
 │   └── index.astro
 ├── styles/
+│   ├── components/
+│   │   └── visually-hidden.css
 │   ├── global.css
 │   ├── tokens.css
 │   ├── typography.css
 │   ├── docs-tokens.css
 │   └── docs-examples.css
 ├── utils/
+│   └── unique-ids.ts
 ├── consts.ts
 └── types.ts
+tests/
+├── known-issues.json
+└── smoke.mjs
 ```
+
+`src/components/ui/` holds library components. Code that depends on
+the site's own configuration in `src/consts.ts`, such as its name,
+logo, metadata, or favicons, belongs in `src/components/site/`. Site
+components are exempt from the `ui-` naming, `class` forwarding, and
+data-attribute rules, but still need documentation.
 
 Each component must have a corresponding MDX documentation file. Use
 `slug: docs/components/<name>` to publish it under
@@ -77,6 +93,30 @@ Prefer self-contained components containing:
 
 Do not introduce React, Vue, Svelte, or other frontend frameworks
 for functionality that can be implemented natively in Astro.
+
+### Shared Component Stylesheets
+
+A primitive that several components need, such as a visually hidden
+label, may live in a shared stylesheet in `src/styles/components/`
+instead of being copied into each component. `typography.css`
+follows the same pattern.
+
+- Each component that uses a shared stylesheet imports it in its
+  frontmatter: `import "../../styles/components/visually-hidden.css";`.
+- Shared stylesheets start with the standard cascade layer
+  declaration and put their rules in `@layer components`.
+- Every selector uses a `ui-` class, such as `.ui-visually-hidden`.
+- Add a shared stylesheet only when two or more components need the
+  same rules. Component-specific styles stay in the component.
+- Do not depend on Tailwind utility classes for a component's default
+  appearance. Utility generation depends on the consumer's source
+  scanning, so a component that relies on it can render unstyled.
+
+Current shared stylesheets:
+
+| File | Classes | Purpose |
+| --- | --- | --- |
+| `visually-hidden.css` | `.ui-visually-hidden`, `.ui-visually-hidden-focusable` | Hide content visually but keep it available to assistive technologies. The focusable form reappears when it or a descendant has focus. |
 
 ### Naming Conventions
 
@@ -140,6 +180,21 @@ Use discriminated unions when a component supports multiple
 underlying HTML elements with different attribute requirements.
 
 Avoid `any` and unnecessary type assertions.
+
+### Root Element
+
+When a component can render more than one element, choose the
+element with an `as` prop, as Button does. Use a discriminated union
+when the elements accept different attributes.
+
+```typescript
+type Props =
+    | ({ as?: "button" } & HTMLAttributes<"button">)
+    | ({ as: "a"; href: string } & HTMLAttributes<"a">);
+```
+
+Use a separate prop such as `headingTag` only for an element nested
+inside the root, such as a card's heading.
 
 ### Native HTML Attributes
 
@@ -255,6 +310,36 @@ Sizes should primarily control:
 
 Avoid using fixed pixel dimensions for general component sizing.
 
+Use `size` for dimensions. Do not use `variant` values such as
+`small` or `large` to control size.
+
+`size` is also a native attribute of `<input>` and `<select>`. In
+this library `size` always means the visual size. Components that
+render those elements accept the native attribute as `htmlSize`.
+
+### Responsive Props and Breakpoints
+
+Props that change by viewport width use Tailwind's default
+breakpoint names and values.
+
+| Prop | Applies from |
+| --- | --- |
+| `base` | All widths |
+| `sm` | `40rem` |
+| `md` | `48rem` |
+| `lg` | `64rem` |
+| `xl` | `80rem` |
+
+```astro
+<Grid base={1} md={2} lg={4} />
+```
+
+CSS media queries cannot read custom properties, so components write
+these values directly, for example `@media (width >= 48rem)`. Use
+only these values, and mention in the component's documentation that
+they mirror Tailwind's defaults. Prefer container queries when a
+component should respond to its own width rather than the viewport.
+
 ### Independent Configuration
 
 Visual variants, sizes, states, and layout options should remain
@@ -313,7 +398,14 @@ Style these attributes using presence selectors.
 ```
 
 Do not render `data-disabled="false"` when using presence selectors,
-because the selector would still match.
+because the selector would still match. Do not render `"true"`
+either. Boolean data attributes are present with an empty value or
+omitted. Client scripts follow the same rule: use
+`element.toggleAttribute("data-open", open)`, not
+`element.dataset.open = String(open)`.
+
+Use a value only for attributes that hold one of several states,
+such as `data-state="idle" | "sending" | "success" | "error"`.
 
 Data attributes are styling hooks and do not replace native HTML
 semantics or accessibility attributes.
@@ -371,6 +463,70 @@ Expose important internal elements through `data-slot`.
 
 Consumers should be able to customize internal elements without
 modifying the component source.
+
+## Generated IDs
+
+When a component needs an ID to connect elements, such as a label
+and its control or a tab and its panel, use the consumer's `id` if
+one is given. Otherwise generate one with `uid` from
+`src/utils/unique-ids.ts`:
+
+```astro
+---
+import { uid } from "../../utils/unique-ids";
+
+const { id } = Astro.props;
+const controlId = id ?? uid(Astro.locals, "input");
+---
+```
+
+`uid` counts per page render, so IDs are unique on the page and the
+same in every build. Do not use `crypto.randomUUID()` or
+`Math.random()`. Random IDs make each build's HTML different.
+
+## User-Visible Text
+
+Every string a component renders or announces must be replaceable
+through a prop or a slot. This includes button labels, status
+messages, and fallback accessible names. Defaults are English.
+
+```astro
+<Marquee pauseLabel="Pause" playLabel="Play">…</Marquee>
+```
+
+## Form Fields
+
+Form controls (Input, Select, Textarea, Range, and Choice) share one
+structure and API.
+
+```html
+<div class="ui-input" data-component="input" data-invalid>
+    <label for="ui-input-1" data-slot="label">
+        Email
+        <span data-slot="required-indicator" aria-hidden="true"> *</span>
+    </label>
+    <input id="ui-input-1" data-slot="control"
+        aria-describedby="ui-input-1-description ui-input-1-error" aria-invalid="true" />
+    <span id="ui-input-1-description" data-slot="description">…</span>
+    <span id="ui-input-1-error" data-slot="error">…</span>
+</div>
+```
+
+- The root is a `div`, not a wrapping `label`. Text inside a label
+  becomes part of the control's accessible name, so the description
+  and error must sit outside it.
+- `label` is required. `labelHidden` hides it visually with
+  `.ui-visually-hidden` and keeps it available to assistive
+  technologies.
+- `description` and `error` are accepted as props or as slots. Their
+  wrappers render only when populated, and their IDs are added to the
+  control's `aria-describedby`, after any IDs the consumer passes.
+- `error`, or `invalid` without a message, sets `aria-invalid` on the
+  control and `data-invalid` on the root.
+- `class` goes to the root. Other native attributes go to the
+  control. `wrapperAttrs` passes attributes to the root.
+- The root mirrors the control's `required` and `disabled` states as
+  `data-required` and `data-disabled`.
 
 ## Styling Architecture
 
@@ -888,6 +1044,14 @@ Avoid requiring:
 
 Components should accept consumer-provided icons through slots.
 
+Development tooling, such as the browser and accessibility checks in
+`tests/`, may use dev dependencies. Keep them in `devDependencies`
+and never import them from component code. Current dev dependencies:
+
+- `playwright`, pinned to the version of the browser the test
+  environment provides.
+- `axe-core`, for accessibility checks.
+
 ## Documentation
 
 ### Documentation Requirements
@@ -955,6 +1119,35 @@ where applicable:
 16. Additional examples.
 
 Omit sections that are not relevant to the component.
+
+### Documentation Template
+
+Start every component page from
+`src/content/docs/components/_template.mdx`. The template follows
+the Button page, which is the reference for depth and structure.
+Starlight does not publish files whose names start with an
+underscore.
+
+`pnpm check:docs` (`scripts/check-docs.mjs`) compares each page with
+the template and the component source. It reports:
+
+- Missing required section headings.
+- Props the component destructures but the props table omits, and
+  documented props the component no longer has.
+- `data-*` attributes, `data-slot` values, and custom properties the
+  component uses but the page does not mention. Shared scale tokens
+  such as `--space-*` are documented once on the design tokens page.
+
+Record a deliberate exception with a reason in an MDX comment:
+
+```mdx
+{/* docs-check: omit Sizes — the component has no size options */}
+{/* docs-check: ignore data-form-ready — internal initialization flag */}
+```
+
+The check is report-only while the existing pages are brought up to
+the template. Run `node scripts/check-docs.mjs --strict` to fail on
+problems.
 
 ### Documentation Examples
 
@@ -1066,6 +1259,29 @@ the CSS cascade layer order.
 If consumer utilities cannot override component defaults, inspect
 whether component styles are incorrectly declared outside
 `@layer components`.
+
+### Automated Checks
+
+Run `pnpm verify` before considering a change complete. It runs:
+
+| Command | Checks |
+| --- | --- |
+| `pnpm build` | The site and docs build. |
+| `pnpm check:docs` | The docs match the template and the component source. |
+| `pnpm test:smoke` | Every built page loads without console errors, and axe finds no serious or critical WCAG violations in component previews. |
+
+`pnpm test:smoke` serves `dist/`, so run it after a build. Pass part
+of a path to check fewer pages, for example
+`node tests/smoke.mjs components/tabs`.
+
+`tests/known-issues.json` lists accessibility violations that are
+known and scheduled to be fixed. Each entry has `page`, `rule`, and
+`note` fields. Known issues are reported without failing the run.
+Remove an entry when its fix lands. The run lists entries that no
+longer reproduce.
+
+Builds must be deterministic. Two consecutive builds should produce
+identical files in `dist/`.
 
 ## Component Development Workflow
 

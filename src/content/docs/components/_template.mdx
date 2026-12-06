@@ -1,0 +1,253 @@
+---
+title: ComponentName
+slug: docs/components/component-name
+description: One sentence that says what the component is for.
+---
+
+{/*
+    Component docs template. Copy this file to <component-name>.mdx and replace every
+    placeholder. Starlight does not publish files whose names start with an underscore.
+
+    Rules (checked by `pnpm check:docs`):
+    - Keep every `##` section below. If one does not apply, delete it and leave an omit
+      directive with a reason in an MDX comment, for example:
+          docs-check: omit Sizes — the component has no size options
+    - Every prop the component destructures belongs in the Props table.
+    - Every data-* attribute, data-slot value, and custom property the component uses
+      belongs in the Styling Hooks or Design Tokens tables. Internal flags that are not
+      styling hooks can be excluded with a reason, also in an MDX comment:
+          docs-check: ignore data-example-ready — internal initialization flag
+    - Write "—" for no default. Use the real TypeScript types.
+    - Every example must work when pasted into a page. Include imports for any other
+      component an example uses.
+    - Show a default and a Tailwind-customized instance (AGENTS.md, Testing and Verification).
+    - Add this page to the @source list in src/styles/docs-examples.css if a preview uses
+      Tailwind classes.
+*/}
+
+import ComponentName from "../../../components/ui/ComponentName.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="component-name-preview" class="not-content mb-4 flex flex-wrap items-center justify-center gap-3 px-6 py-12 sm:px-12 sm:py-16">
+    <ComponentName>Default</ComponentName>
+</div>
+
+What the component does, when to use it, and which native element it renders. Mention
+the customization routes: design tokens, Tailwind utilities, and CSS selectors.
+
+## Import
+
+```astro
+---
+import ComponentName from "../components/ui/ComponentName.astro";
+---
+```
+
+Adjust the import path according to the location of your file.
+
+## Basic Usage
+
+<div id="component-name-basic-preview" class="not-content mb-4">
+    <ComponentName>Default</ComponentName>
+</div>
+
+```astro
+<ComponentName>Default</ComponentName>
+```
+
+Describe what renders by default: element, variant, size, and any default behavior.
+
+## Variants
+
+Use the `variant` prop to change the visual presentation.
+
+### Variant name
+
+```astro
+<ComponentName variant="variant-name">Example</ComponentName>
+```
+
+When to use it.
+
+### Unstyled
+
+```astro
+<ComponentName variant="unstyled" class="…">Custom</ComponentName>
+```
+
+### Variant Reference
+
+| Variant | Description |
+| --- | --- |
+| `default` | … |
+| `unstyled` | Minimal presentation for custom styling. |
+
+## Sizes
+
+```astro
+<ComponentName size="sm">Small</ComponentName>
+<ComponentName size="md">Medium</ComponentName>
+<ComponentName size="lg">Large</ComponentName>
+```
+
+The default size is `md`.
+
+| Size | Minimum height | Padding | Font size |
+| --- | --- | --- | --- |
+| `sm` | … | … | … |
+| `md` | … | … | … |
+| `lg` | … | … | … |
+
+## States
+
+### Disabled
+
+What the state looks like, which native attribute it uses, and how interaction is prevented.
+
+## Layout
+
+Layout options such as `fullWidth`, responsive props, and how the component behaves in
+flex and grid parents.
+
+## Slots
+
+| Slot | Required | Description |
+| --- | --- | --- |
+| Default | No | Primary content. |
+| `leading` | No | Content before the primary content. |
+
+Optional slot wrappers render only when their slot is populated.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default"` \| `"unstyled"` | `"default"` | Visual presentation. |
+| `size` | `"sm"` \| `"md"` \| `"lg"` | `"md"` | Component dimensions and spacing. |
+| `class` | `string` | — | Additional CSS classes, merged with `ui-component-name`. |
+
+### Native HTML Attributes
+
+Name the element that receives forwarded attributes and list useful examples, such as
+`id`, `name`, `disabled`, `aria-*`, and `data-*`. Name any attribute the component manages
+itself and explain which value wins.
+
+## Styling
+
+Component styles are native CSS in the `components` cascade layer, with the root class
+`ui-component-name`. Tailwind utilities take precedence over them.
+
+```css
+@layer theme, base, components, utilities;
+```
+
+## Design Tokens
+
+| Token | Fallback | Description |
+| --- | --- | --- |
+| `--color-example` | `oklch(…)` | … |
+
+Shared scale tokens (`--space-*`, `--text-*`, `--border-width`, `--focus-*`) are
+described on the [design tokens](/docs/design-tokens) page.
+
+## Styling Hooks
+
+### Root Attributes
+
+| Attribute | Values |
+| --- | --- |
+| `data-component` | `component-name` |
+| `data-variant` | Current variant. |
+| `data-size` | Current size. |
+
+Boolean state attributes are present when active and omitted otherwise.
+
+### Internal Slots
+
+| Selector | Description |
+| --- | --- |
+| `[data-slot="example"]` | … |
+
+## Customization
+
+### Tailwind Utilities
+
+```astro
+<ComponentName class="rounded-full px-8">Custom</ComponentName>
+```
+
+### Global Styling
+
+```css
+[data-component="component-name"] {
+    font-weight: 500;
+}
+```
+
+### Variant Customization
+
+```css
+.ui-component-name[data-variant="example"] {
+    border-width: 2px;
+}
+```
+
+### Slot Customization
+
+```css
+.ui-component-name [data-slot="example"] {
+    opacity: 0.8;
+}
+```
+
+## Accessibility
+
+### Semantics
+
+### Keyboard Interaction
+
+### Focus Indicators
+
+### Accessible Names
+
+### States
+
+### Reduced Motion
+
+### Color Contrast
+
+Delete subsections that do not apply.
+
+## Behavioral Limitations
+
+What the component deliberately does not do, and render-time behavior that does not
+change in the browser.
+
+## Examples
+
+### Example name
+
+```astro
+<ComponentName>…</ComponentName>
+```
+
+## Troubleshooting
+
+### Styles Are Not Applied
+
+Check that the root layout imports the global stylesheet and that component styles are
+inside `@layer components`.
+
+## Implementation
+
+| Property | Value |
+| --- | --- |
+| Component | `ComponentName.astro` |
+| Root class | `ui-component-name` |
+| CSS layer | `components` |
+| Default element | `…` |
+| Default variant | `…` |
+| Default size | `…` |
+| Client-side JavaScript | None |
+| Additional dependencies | None |
+| Framework hydration | Not required |

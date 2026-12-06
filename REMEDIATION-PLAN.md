@@ -59,6 +59,32 @@ Rules for every pull request:
 
 ## P0 — Groundwork (PR-1)
 
+**Status: done.** What was built differs from the plan below in these ways:
+
+- **Template location (P0.5):** `src/content/docs/components/_template.mdx`.
+  Starlight's loader skips files that start with `_`, so the `.txt` suffix is
+  not needed, and the file can be checked by MDX tooling.
+- **Shared stylesheets (P0.2):** only `visually-hidden.css` was added. It
+  provides `.ui-visually-hidden` and `.ui-visually-hidden-focusable` (for
+  SkipLink) rather than a `[data-visually-hidden]` hook. `button.css` moves to
+  P1.7, where Button's CSS is reorganized anyway, and `field.css` moves to P3,
+  where the field anatomy it styles is defined.
+- **`uid` (P0.3):** the signature is `uid(Astro.locals, prefix)`. The counter
+  lives in a module-level `WeakMap` keyed by the `locals` object, so nothing is
+  written into `locals`. IDs carry a `ui-` prefix (`ui-tabs-1`). Two builds
+  were byte-identical.
+- **Smoke tests (P0.4):** `tests/smoke.mjs` is a plain Node script that serves
+  `dist/` itself and drives Playwright's library API, so no test runner or
+  `pnpm preview` is needed. Known violations are listed in
+  `tests/known-issues.json` (currently empty). `verify` is
+  `astro build && node scripts/check-docs.mjs && node tests/smoke.mjs`.
+- **Docs linter (P0.4):** props are read from the component's
+  `Astro.props` destructuring rather than the `Props` type, which catches the
+  props a component actually uses. Directives are
+  `docs-check: omit <Section> — <reason>` and
+  `docs-check: ignore <hook or token> — <reason>`. Baseline: 0 of 35 pages
+  pass; Button is missing only Behavioral Limitations and its color tokens.
+
 ### P0.1 Update AGENTS.md with the new conventions
 File: `AGENTS.md`. Add or amend these sections:
 
@@ -74,13 +100,13 @@ File: `AGENTS.md`. Add or amend these sections:
   overridable with a prop or slot. Defaults are English.
 - **Field anatomy:** the label, description, error and control slots, plus the
   ARIA wiring defined in P3.
-- **IDs:** generate them with `uid(Astro, prefix)`, never `crypto.randomUUID()`
+- **IDs:** generate them with `uid(Astro.locals, prefix)`, never `crypto.randomUUID()`
   (P0.3).
 - **Presence attributes:** render boolean `data-*` attributes as `""` or omit
   them. Never render `"true"` or `"false"`.
 - **Site components:** code tied to `src/consts.ts` lives in
   `src/components/site/` and is exempt from the `ui-` rules.
-- **Docs template:** point to `src/content/docs/_template.mdx.txt` (P0.5) and
+- **Docs template:** point to `src/content/docs/components/_template.mdx` (P0.5) and
   the docs linter.
 
 Acceptance: AGENTS.md describes every convention that later phases enforce.
@@ -152,8 +178,8 @@ done, so keep `check:docs` in report-only mode (exit 0 plus a summary) until
 PR-15, then switch it to failing.
 
 ### P0.5 Write the docs template
-File: `src/content/docs/_template.mdx.txt`. The `.txt` suffix stops Starlight
-from publishing it. It follows the Button page, in this order:
+File: `src/content/docs/components/_template.mdx`. The leading underscore
+stops Starlight from publishing it. It follows the Button page, in this order:
 
 1. Frontmatter (`title`, `slug`, `description`)
 2. Preview (`not-content`)
@@ -326,7 +352,7 @@ same props but its own layout.
   - `labelHidden` on **all five** components;
   - `size` (P5);
   - `wrapperAttrs?: HTMLAttributes<"div">` for the root.
-- `id` is the consumer's `id` or `uid(Astro, "<component>")`. Merge a consumer's
+- `id` is the consumer's `id` or `uid(Astro.locals, "<component>")`. Merge a consumer's
   `aria-describedby` instead of replacing it.
 - `disabled` is mirrored as `data-disabled` on the root, matching Button's hook.
 - Choice: the root stays a `<label>` wrapping the input. Description and error
