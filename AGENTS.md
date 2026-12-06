@@ -47,6 +47,7 @@ src/
 │   └── index.astro
 ├── styles/
 │   ├── components/
+│   │   ├── button.css
 │   │   └── visually-hidden.css
 │   ├── global.css
 │   ├── tokens.css
@@ -116,6 +117,7 @@ Current shared stylesheets:
 
 | File | Classes | Purpose |
 | --- | --- | --- |
+| `button.css` | `.ui-button` | All Button styles. Components that render a `.ui-button`, such as a dropdown trigger, import it instead of copying the rules. |
 | `visually-hidden.css` | `.ui-visually-hidden`, `.ui-visually-hidden-focusable` | Hide content visually but keep it available to assistive technologies. The focusable form reappears when it or a descendant has focus. |
 
 ### Naming Conventions
