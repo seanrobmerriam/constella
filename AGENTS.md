@@ -38,14 +38,26 @@ src/
 │       └── components/
 │           └── button.mdx
 ├── layouts/
-│   └── Layout.astro
+│   └── BaseLayout.astro
 ├── pages/
 │   └── index.astro
-└── styles/
-    └── global.css
+├── styles/
+│   ├── global.css
+│   ├── tokens.css
+│   ├── typography.css
+│   ├── docs-tokens.css
+│   └── docs-examples.css
+├── utils/
+├── consts.ts
+└── types.ts
 ```
 
-Each component must have a corresponding MDX documentation file.
+Each component must have a corresponding MDX documentation file. Use
+`slug: docs/components/<name>` to publish it under
+`/docs/components/<name>`.
+
+`AGENTS.md` is the source for repository guidance. `CLAUDE.md`
+is a relative symlink to this file. Edit the source file when guidance changes.
 
 ## Component Architecture
 
@@ -543,13 +555,12 @@ Preflight. Use `typography.css` for the shared text styles.
 ```css
 @layer theme, base, components, utilities;
 
-@import "tailwindcss";
-
-@theme {
-    --color-primary: oklch(0.22 0 0);
-    --color-primary-foreground: oklch(0.98 0 0);
-
-    --radius-button: 0.25rem;
+@layer theme {
+    @theme static {
+        --color-brand-500: #c6fb50;
+        --radius-small: 0.5rem;
+        --radius-button: var(--radius-small);
+    }
 }
 ```
 
@@ -902,7 +913,7 @@ Examples:
 src/content/docs/components/button.mdx
 src/content/docs/components/card.mdx
 src/content/docs/components/input.mdx
-src/content/docs/components/dialog.mdx
+src/content/docs/components/modal.mdx
 ```
 
 Use lowercase kebab-case filenames.

@@ -1,46 +1,66 @@
-# Astro Starter Kit: Basics
+# Constella CSS Framework
+
+Constella is a source-based component library for Astro 7, TypeScript, and Tailwind CSS 4. It includes layout wrappers, typography, media, form controls, and interactive components such as tabs, accordions, and dialogs. Components use native HTML where possible, with shared design tokens and Tailwind utilities for customization.
+
+## Run locally
+
+Use Node.js 22.23.4 or later and pnpm.
 
 ```sh
-pnpm create astro@latest -- --template basics
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Open the [component docs](http://localhost:4321/docs/components/button) and use the sidebar to browse the library. The [design token guide](http://localhost:4321/docs/design-tokens) covers the palette, fluid typography and spacing, and per-component overrides.
 
-## 🚀 Project Structure
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts Astro's development server. |
+| `pnpm build` | Generates the static site and sitemap in `dist/`. |
+| `pnpm preview` | Serves the generated build locally. |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Use a component
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+Import components directly from `src/components/ui/`. For example, in an Astro page under `src/pages/`:
+
+```astro
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/ui/Button.astro";
+import Header from "../components/ui/Header.astro";
+import Section from "../components/ui/Section.astro";
+---
+
+<BaseLayout title="Getting started">
+    <Section theme="dark" align="center">
+        <Header tag="h1">Getting started</Header>
+        <Button as="a" href="/docs/components/button">Browse components</Button>
+    </Section>
+</BaseLayout>
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+BaseLayout provides the document head, navigation, skip link, and footer. Edit [the shared tokens](src/styles/tokens.css) for site-wide changes, or pass Tailwind classes to customize one instance.
 
-## 🧞 Commands
+## Repository guide
 
-All commands are run from the root of the project, from a terminal:
+| Path | Contents |
+| --- | --- |
+| [`src/components/ui/`](src/components/ui/) | Astro component source. |
+| [`src/content/docs/components/`](src/content/docs/components/) | Starlight component references and examples. |
+| [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro) | Shared page layout and application stylesheet entry point. |
+| [`src/styles/`](src/styles/) | Shared tokens, typography, and the stylesheet entries for the app and docs. |
+| [`src/consts.ts`](src/consts.ts) | Site name, description, canonical URL, locale, and default noindex routes. |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+The app loads Tailwind Preflight. Starlight shares the design tokens and loads example utilities without Preflight.
 
-## 👀 Want to learn more?
+## Build for another origin
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The default canonical origin is `https://constella.com`. Override it at build time to generate canonical URLs, social metadata, and the sitemap for another origin.
+
+```sh
+SITE_URL=https://example.com pnpm build
+```
+
+## Contributing
+
+See [AGENTS.md](AGENTS.md) for component conventions, documentation requirements, and verification guidance. `CLAUDE.md` points to the same file. Add or update the matching MDX page when changing a component, and run `pnpm build` before opening a pull request.
