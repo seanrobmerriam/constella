@@ -1,0 +1,171 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+    label?: string;
+    direction?: "forward" | "reverse";
+}
+
+const {
+    label,
+    direction = "forward",
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const accessibleLabel = label ?? attributes["aria-label"];
+---
+
+<constella-marquee
+    {...attributes}
+    role={attributes.role ?? (accessibleLabel ? "region" : undefined)}
+    aria-label={accessibleLabel}
+    data-component="marquee"
+    data-direction={direction}
+    class:list={["ui-marquee", className]}
+>
+    <div data-slot="viewport" tabindex="0" role="group" aria-label={accessibleLabel ?? "Scrolling items"}>
+        <div data-slot="track">
+            <div data-slot="items"><slot /></div>
+        </div>
+    </div>
+    <button type="button" data-slot="toggle" hidden>Pause animation</button>
+</constella-marquee>
+
+<script>
+    class ConstellaMarquee extends HTMLElement {
+        observer?: ResizeObserver;
+
+        connectedCallback() {
+            const viewport = this.querySelector<HTMLElement>(':scope > [data-slot="viewport"]');
+            const track = viewport?.querySelector<HTMLElement>(':scope > [data-slot="track"]');
+            const items = track?.querySelector<HTMLElement>(':scope > [data-slot="items"]:not([data-clone])');
+            const toggle = this.querySelector<HTMLButtonElement>(':scope > [data-slot="toggle"]');
+            if (!viewport || !track || !items || !toggle) return;
+            if (!items.childElementCount && !items.textContent?.trim()) return;
+
+            const update = () => {
+                const distance = parseFloat(getComputedStyle(items).inlineSize);
+                if (!(distance > 0) || !viewport.clientWidth) return;
+
+                const copies = Math.ceil(viewport.clientWidth / distance) + 1;
+                const clones = Array.from(track.querySelectorAll<HTMLElement>(":scope > [data-clone]"));
+                for (const clone of clones.slice(copies)) clone.remove();
+                for (let index = clones.length; index < copies; index++) {
+                    const clone = items.cloneNode(true) as HTMLElement;
+                    clone.dataset.clone = "";
+                    clone.setAttribute("aria-hidden", "true");
+                    clone.inert = true;
+                    for (const node of clone.querySelectorAll("[id]")) node.removeAttribute("id");
+                    track.append(clone);
+                }
+
+                track.style.setProperty("--marquee-distance", `${distance}px`);
+                track.style.setProperty("--marquee-duration", `${distance / 48}s`);
+                this.dataset.ready = "";
+                toggle.hidden = false;
+            };
+
+            toggle.onclick = () => {
+                const paused = this.toggleAttribute("data-paused");
+                toggle.textContent = paused ? "Play animation" : "Pause animation";
+            };
+
+            this.observer = new ResizeObserver(update);
+            this.observer.observe(viewport);
+            this.observer.observe(items);
+            update();
+        }
+
+        disconnectedCallback() {
+            this.observer?.disconnect();
+        }
+    }
+
+    if (!customElements.get("constella-marquee")) {
+        customElements.define("constella-marquee", ConstellaMarquee);
+    }
+</script>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-marquee {
+            display: block;
+            min-inline-size: 0;
+        }
+
+        .ui-marquee > [data-slot="viewport"] {
+            overflow-x: auto;
+        }
+
+        .ui-marquee [data-slot="track"],
+        .ui-marquee [data-slot="items"] {
+            display: flex;
+            align-items: center;
+            inline-size: max-content;
+        }
+
+        .ui-marquee [data-slot="items"] {
+            box-sizing: border-box;
+            flex: none;
+            gap: var(--spacing-marquee, 1.5rem);
+            padding-inline-end: var(--spacing-marquee, 1.5rem);
+        }
+
+        .ui-marquee > [data-slot="toggle"] {
+            margin-block-start: 0.5rem;
+            padding: 0.25rem 0.625rem;
+            border: 1px solid currentColor;
+            border-radius: 0.25rem;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .ui-marquee > :is([data-slot="viewport"], [data-slot="toggle"]):focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .ui-marquee[data-ready] > [data-slot="viewport"]:not(:focus-within) {
+                overflow: hidden;
+            }
+
+            .ui-marquee[data-ready] > [data-slot="viewport"]:not(:focus-within) > [data-slot="track"] {
+                animation: constella-marquee-scroll var(--marquee-duration) linear infinite
+                    var(--marquee-direction, normal) var(--marquee-play-state, running);
+            }
+
+            .ui-marquee[data-direction="reverse"] {
+                --marquee-direction: reverse;
+            }
+
+            .ui-marquee[data-paused] {
+                --marquee-play-state: paused;
+            }
+
+            .ui-marquee > [data-slot="viewport"]:focus-within [data-clone] {
+                display: none;
+            }
+        }
+
+        .ui-marquee:dir(rtl) {
+            --marquee-sign: 1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ui-marquee [data-clone],
+            .ui-marquee > [data-slot="toggle"] {
+                display: none;
+            }
+        }
+
+        @keyframes constella-marquee-scroll {
+            to { transform: translateX(calc(var(--marquee-sign, -1) * var(--marquee-distance))); }
+        }
+    }
+</style>

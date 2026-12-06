@@ -1,0 +1,71 @@
+---
+title: Modal
+slug: docs/components/modal
+description: A native dialog that opens from a button, fragment link, or query parameter.
+---
+
+import Button from "../../../components/ui/Button.astro";
+import Modal from "../../../components/ui/Modal.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="modal-preview" class="not-content flex flex-wrap items-center gap-3">
+    <Button data-modal-open="small-example">Small modal</Button>
+    <Button variant="outline" data-modal-open="side-example">Side panel</Button>
+    <Button as="a" variant="link" href="#full-example">Full-screen modal</Button>
+    <a href="?modal=small-example">Open from a query link</a>
+</div>
+
+<div id="modal-examples" class="not-content">
+    <Modal id="small-example" label="Small modal example">
+        <p>The browser keeps focus in this dialog until it closes.</p>
+    </Modal>
+    <Modal id="side-example" label="Side panel example" variant="side-panel">
+        <p>This dialog opens against the inline end of the viewport.</p>
+    </Modal>
+    <Modal id="full-example" label="Full-screen modal example" variant="full-screen">
+        <p>This dialog fills the viewport.</p>
+    </Modal>
+</div>
+
+Modal opens a native `dialog` with `showModal()`. The browser makes the background inert, manages focus within the dialog, and closes it on Escape.
+
+## Usage
+
+```astro
+---
+import Button from "../components/ui/Button.astro";
+import Form from "../components/ui/Form.astro";
+import Input from "../components/ui/Input.astro";
+import Modal from "../components/ui/Modal.astro";
+---
+
+<Button as="button" data-modal-open="enquire">Get in touch</Button>
+
+<Modal id="enquire" label="Enquiry form">
+    <Form action="/api/contact">
+        <Input variant="email" name="email" required />
+        <Button type="submit">Send</Button>
+    </Form>
+</Modal>
+```
+
+## Opening a modal
+
+- Set `data-modal-open="enquire"` on a control to open the matching dialog. Constella's Button renders a native button by default and also accepts `as="button"` explicitly.
+- Link to `#enquire` on the same page or use the fragment in a URL to another page. Before JavaScript runs, the fragment reveals the dialog as a CSS fallback with a close link. The fallback leaves background content available.
+- Share the page URL with `?modal=enquire` to open the dialog after JavaScript initializes.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | Omitted | Unique target for all three opening methods. With no ID, Modal renders nothing and logs a development warning. |
+| `label` | `string` | `"Dialog"` | Accessible name. |
+| `variant` | `"small" \| "side-panel" \| "full-screen"` | `"small"` | Centered dialog, panel at inline end, or viewport-filling dialog. |
+| `class` | `string` | Omitted | Classes merged with `ui-modal`. |
+
+The default slot contains the dialog body. Native dialog attributes are forwarded, and the component manages the open state. Target `data-component="modal"`, `data-variant`, and the `close`, `fallback-close`, and `content` slot hooks for styling.
+
+## Accessibility
+
+Use a descriptive label. The Close button or Escape dismisses the native dialog. When a control opened it, focus returns to that control. A CSS-only fragment fallback can be dismissed with its Close link.

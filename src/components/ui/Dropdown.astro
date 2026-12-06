@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"details"> {
+    label?: string;
+}
+
+const { label = "More", class: className, ...attributes } = Astro.props;
+---
+
+<details {...attributes} data-component="dropdown" class:list={["ui-dropdown", className]}>
+    <summary data-slot="trigger">{label}</summary>
+    <div data-slot="panel"><slot /></div>
+</details>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-dropdown > [data-slot="trigger"] {
+            inline-size: fit-content;
+            padding: 0.375rem 0.75rem;
+            border: 1px solid currentColor;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+
+        .ui-dropdown > [data-slot="trigger"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-dropdown > [data-slot="panel"] {
+            margin-block-start: 0.5rem;
+            padding: var(--padding-dropdown, 0.75rem);
+            border: 1px solid var(--color-dropdown-border, color-mix(in srgb, currentColor 25%, transparent));
+            border-radius: 0.25rem;
+        }
+    }
+</style>

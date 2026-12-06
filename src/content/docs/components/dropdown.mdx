@@ -1,0 +1,46 @@
+---
+title: Dropdown
+slug: docs/components/dropdown
+description: A native disclosure button and its content panel.
+---
+
+import Dropdown from "../../../components/ui/Dropdown.astro";
+
+<div id="dropdown-preview" class="not-content">
+    <Dropdown label="Resources">
+        <ul>
+            <li><a href="/docs/components/form">Form guide</a></li>
+            <li><a href="/docs/components/modal">Modal guide</a></li>
+        </ul>
+    </Dropdown>
+</div>
+
+Dropdown uses `details` and `summary` to reveal a panel below its trigger. The panel appears in the document flow and accepts arbitrary content.
+
+## Usage
+
+```astro
+---
+import Dropdown from "../components/ui/Dropdown.astro";
+---
+
+<Dropdown label="Resources">
+    <ul>
+        <li><a href="/guides">Guides</a></li>
+        <li><a href="/support">Support</a></li>
+    </ul>
+</Dropdown>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"More"` | Visible text of the disclosure control. |
+| `class` | `string` | Omitted | Classes merged with `ui-dropdown`. |
+
+The default slot is the panel content. Native details attributes such as `id`, `name`, and `open` are forwarded.
+
+## Styling and accessibility
+
+Target `data-component="dropdown"`, `data-slot="trigger"`, or `data-slot="panel"`. Adjust `--padding-dropdown` and `--color-dropdown-border` to customize the panel. Enter and Space toggle the disclosure. Tab moves through its interactive content. The disclosure works without JavaScript.

@@ -1,0 +1,56 @@
+---
+title: Slider
+slug: docs/components/slider
+description: A horizontal snap-scrolling row with responsive slide counts.
+---
+
+import Slider from "../../../components/ui/Slider.astro";
+import Card from "../../../components/ui/Card.astro";
+
+<div id="slider-preview" class="not-content">
+    <Slider xsmall={1.02} medium={2} large={3} label="Recent work">
+        <Card heading="Northwind" text="A portal for project teams." />
+        <Card heading="Lantern" text="A guide to independent shops." />
+        <Card heading="Fieldnote" text="A tool for taking research notes." />
+        <Card heading="Mosaic" text="A collection of local artwork." />
+    </Slider>
+</div>
+
+Slider lays out each direct child as a slide. Swipe or scroll horizontally, or focus the track and use the arrow keys. A fractional count leaves part of the next slide visible.
+
+## Usage
+
+```astro
+---
+import Slider from "../components/ui/Slider.astro";
+import Card from "../components/ui/Card.astro";
+---
+
+<Slider xsmall={1.02} medium={2} large={3} label="Recent work">
+    <Card heading="Northwind" />
+    <Card heading="Lantern" />
+    <Card heading="Fieldnote" />
+</Slider>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Omitted | Names the slider region. |
+| `variant` | `"bleed" \| "crop-start" \| "contained"` | `"contained"` | Controls how the track extends beyond its container. |
+| `xsmall` | `number` | `1` | Slides in view below `30rem`. |
+| `small` | `number` | Inherits `xsmall` | Slides in view from `30rem`. |
+| `medium` | `number` | Inherits `small` | Slides in view from `48rem`. |
+| `large` | `number` | Inherits `medium` | Slides in view from `64rem`. |
+| `class` | `string` | Omitted | Classes merged with `ui-slider`. |
+
+Slide counts must be finite numbers greater than zero. Invalid counts fall back to the same value as an omitted prop.
+
+## Layouts
+
+- `contained` fills the parent container.
+- `bleed` extends to both viewport edges from a centered page container.
+- `crop-start` keeps the container's inline start edge and extends to the opposite viewport edge.
+
+Use a centered parent without overflow clipping for the viewport-edge layouts. Native section attributes are forwarded. Target `data-component="slider"`, `data-variant`, or `data-slot="track"` for styling. Set `--spacing-slider` to change the gap.
