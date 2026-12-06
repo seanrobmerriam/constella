@@ -1,0 +1,61 @@
+---
+title: Textarea
+slug: docs/components/textarea
+description: A labeled multiline field with configurable minimum and maximum heights.
+---
+
+import Textarea from "../../../components/ui/Textarea.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="textarea-preview" class="not-content mx-auto grid max-w-xl gap-6 px-6 py-12" aria-label="Textarea examples">
+    <Textarea label="Feedback" name="feedback" placeholder="What would you like to share?" required />
+    <Textarea
+        label="Project notes"
+        name="notes"
+        value={"Prepare the draft.\nShare it with the team."}
+        minLines={2}
+        maxLines={4}
+    />
+</section>
+
+Textarea renders a native multiline form control with an associated label. In browsers that support CSS content sizing, the field grows as you type up to its line limit. Additional content scrolls inside the field. Browsers without content sizing start at the minimum height and can use the native resize handle.
+
+## Usage
+
+```astro
+---
+import Textarea from "../components/ui/Textarea.astro";
+---
+
+<Textarea
+    label="Project notes"
+    name="notes"
+    placeholder="Add notes for the team"
+    minLines={2}
+    maxLines={6}
+    required
+/>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Message"` | Visible and accessible field label. |
+| `value` | `string` | `""` | Initial text. Newlines are preserved. |
+| `name` | `string` | Omitted | Key used when submitting the form. |
+| `placeholder` | `string` | Omitted | Hint displayed when the field is empty. |
+| `minLines` | `number` | `3` | Minimum visible lines. An omitted minimum follows a smaller maximum. |
+| `maxLines` | `number` | `12` | Maximum visible lines before the field scrolls. |
+| `required` | `boolean` | `false` | Enables native required validation and marks the label. |
+| `class` | `string` | Omitted | Classes merged with `ui-textarea` on the label wrapper. |
+
+Use positive whole numbers for the line limits. If an explicit minimum exceeds the maximum, the minimum takes precedence. The limits control field height. Use `maxlength` to limit submitted text length.
+
+Native attributes such as `id`, `disabled`, `readonly`, `maxlength`, and `aria-describedby` are forwarded to the textarea. The component sets `rows` from `minLines`.
+
+## Styling and accessibility
+
+The root exposes `data-component="textarea"` and adds `data-required` for required fields. Target `data-slot="label"`, `"required-indicator"`, and `"control"` to style individual elements.
+
+Set `--color-textarea-border`, `--color-textarea-background`, or `--radius-textarea` to adjust the field appearance. Use a descriptive label and keep the placeholder for an example or hint.
