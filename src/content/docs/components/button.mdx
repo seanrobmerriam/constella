@@ -174,10 +174,14 @@ The default size is `md`.
 | `sm` | `2rem` | `0.25rem` / `--space-2` | `--text-small` |
 | `md` | `2.25rem` | `--space-1` / `--space-2` | `--text-small` |
 | `lg` | `2.75rem` | `--space-1` / `--space-3` | `--text-main` |
-| `xl` | `3rem` | `--space-2` / `1.25rem` | `--text-large` |
+| `xl` | `3rem` | `--space-2` / `--space-4` | `--text-large` |
 
 These values represent the default component styles and can be
 overridden using Tailwind utilities or custom CSS.
+
+The `xs` block padding and font size, and the `sm` block padding,
+are smaller than the first steps of the spacing and type scales, so
+they are fixed `rem` values rather than tokens.
 
 The `unstyled` variant overrides some size-related styles.
 
@@ -202,7 +206,8 @@ Use the `disabled` prop to prevent interaction.
 </Button>
 ```
 
-Disabled buttons receive reduced opacity and a disabled cursor.
+Disabled buttons receive reduced opacity, set by
+`--opacity-disabled`, and a disabled cursor.
 
 When rendered as a native button, the component uses the HTML
 `disabled` attribute.
@@ -240,6 +245,17 @@ The loading state:
 - Sets `aria-busy="true"`.
 - Uses a waiting cursor.
 - Applies the disabled-state opacity.
+
+### Hidden
+
+The native `hidden` attribute hides the button. The component sets
+`display: none` for `.ui-button[hidden]`, so the button stays hidden
+on pages that do not load Tailwind Preflight, where `display:
+inline-flex` would otherwise win.
+
+```astro
+<Button hidden>Not shown</Button>
+```
 
 :::note
 Astro component props are evaluated when the component renders.
@@ -573,7 +589,9 @@ leading slot.
 ## Styling
 
 The Button component uses native CSS inside the Tailwind
-`components` cascade layer.
+`components` cascade layer. The styles live in
+`src/styles/components/button.css`, which `Button.astro` imports.
+Components that render a `.ui-button` can import the same file.
 
 Its root class is `ui-button`.
 
@@ -598,7 +616,22 @@ The Button component consumes the following CSS custom properties.
 | --- | --- | --- |
 | `--color-primary` | `oklch(0.2686183 0 0)` | Solid button background. |
 | `--color-primary-foreground` | `oklch(1 0 0)` | Solid button foreground. |
-| `--radius-button` | `--radius-small` | Default button border radius. |
+| `--color-primary-hover` | `--color-primary` | Solid button background on hover. |
+| `--color-primary-hover-foreground` | `--color-primary-foreground` | Solid button foreground on hover. |
+| `--color-secondary-background` | `transparent` | Outline button background. |
+| `--color-secondary-border` | `currentColor` | Outline button border. |
+| `--color-secondary-foreground` | `currentColor` | Outline button foreground. |
+| `--color-secondary-hover` | `transparent` (background), `currentColor` (border) | Outline button background and border on hover. |
+| `--color-secondary-hover-foreground` | `currentColor` | Outline button foreground on hover. |
+| `--color-placeholder` | `currentColor` mixed at 5% | Ghost button background on hover. |
+| `--color-link` | `currentColor` | Link button text color. |
+| `--color-focus` | `currentColor` | Focus outline color. |
+| `--radius-button` | `--radius-small`, then `0.25rem` | Default button border radius. |
+| `--opacity-disabled` | `0.5` | Opacity of disabled and loading buttons. |
+
+Spacing, type, border, focus and transition values come from the
+shared scale tokens (`--space-*`, `--text-*`, `--leading-*`,
+`--border-width`, `--focus-*`, `--hover-*`).
 
 The shared [design tokens](/docs/design-tokens) supply the default brand colors and radius. Define or customize these tokens in your global Tailwind stylesheet.
 
@@ -874,8 +907,10 @@ Use descriptive loading text where appropriate.
 The component respects reduced-motion preferences.
 
 Default CSS transitions are disabled when the user requests
-reduced motion. The loading spinner uses Tailwind's `motion-safe`
-animation variant.
+reduced motion. The loading spinner rotates only inside
+`@media (prefers-reduced-motion: no-preference)`, so it stays still
+for users who request reduced motion. The spinner needs no Tailwind
+utilities.
 
 ### Color Contrast
 
@@ -884,6 +919,20 @@ between foreground and background colors.
 
 The component cannot guarantee accessible contrast for arbitrary
 consumer-provided themes.
+
+## Behavioral Limitations
+
+- Props are evaluated at render time. Changing `loading` or
+  `disabled` in the browser requires client-side code that updates
+  the attributes, such as `disabled`, `aria-busy`, `data-loading`
+  and `data-disabled`, or a new server render.
+- A disabled anchor button loses its `href` and leaves the tab
+  order. It cannot also be a placeholder link that becomes active
+  later without client-side code.
+- `iconOnly` does not add an accessible name. Pass `aria-label` or
+  visually hidden text.
+- The component does not confirm destructive actions or prevent
+  double submission beyond the native `disabled` attribute.
 
 ## Examples
 
@@ -1038,16 +1087,15 @@ explicitly establish the cascade layer order.
 
 Component styles must appear inside the `components` layer.
 
-```astro
-<style is:global>
-    @layer theme, base, components, utilities;
+```css
+/* src/styles/components/button.css */
+@layer theme, base, components, utilities;
 
-    @layer components {
-        .ui-button {
-            /* Component styles */
-        }
+@layer components {
+    .ui-button {
+        /* Component styles */
     }
-</style>
+}
 ```
 
 Without explicit layer ordering, Astro's stylesheet loading order
@@ -1080,6 +1128,7 @@ loading state dynamically.
 | --- | --- |
 | Component | `Button.astro` |
 | Root class | `ui-button` |
+| Stylesheet | `src/styles/components/button.css` |
 | CSS layer | `components` |
 | Default element | `button` |
 | Default variant | `solid` |

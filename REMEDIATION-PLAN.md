@@ -214,6 +214,21 @@ Conventions:
 
 ## P1 — Button fixes (PR-2)
 
+**Status: done.** Notes:
+
+- P1.4: the `xl` inline padding now uses `--space-4` (20–24px, previously a
+  fixed 20px). The `xs` block padding and font size and the `sm` block padding
+  stay literal because they are below the smallest scale steps; a comment in
+  `button.css` and the Sizes section of the docs say so. No `--text-xsmall`
+  token was added.
+- P1.5: `--opacity-disabled` is read with a `0.5` fallback. Defining it in
+  `tokens.css` is still part of P6.
+- P1.7: `scripts/check-docs.mjs` now also reads the shared stylesheets a
+  component imports from `src/styles/components/`, so moving CSS out of a
+  component doesn't hide its tokens from rule 5.
+- Before and after measurements of every size on the Button docs page match,
+  except the intended `xl` padding change.
+
 | Task | Change | Files | Acceptance |
 | --- | --- | --- | --- |
 | P1.1 (B1) | Replace the spinner's Tailwind classes with component CSS: `[data-slot="spinner"] svg { inline-size: 1em; block-size: 1em; }` and a `ui-button-spin` keyframe inside `@media (prefers-reduced-motion: no-preference)`. Remove `Button.astro` from the `@source` list in `docs-examples.css`. | `Button.astro`, `button.css`, `docs-examples.css` | The spinner sizes and spins with Tailwind scanning disabled for the component, and stays still with reduced motion. |

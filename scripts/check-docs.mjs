@@ -11,8 +11,9 @@
 //      prop is mentioned in the component's frontmatter.
 //   4. Every data-* attribute and data-slot value the component renders or sets in its script
 //      appears on the page.
-//   5. Every custom property the component reads appears on the page, except shared scale
-//      tokens documented on the design-tokens page and properties the component declares itself.
+//   5. Every custom property the component reads, in its <style> blocks or in the shared
+//      stylesheets it imports from src/styles/components/, appears on the page, except shared
+//      scale tokens documented on the design-tokens page and properties the component declares itself.
 //
 // Page-level directives, written as MDX comments:
 //   {/* docs-check: omit Sizes — the component has no size options */}
@@ -141,8 +142,17 @@ function renderedHooks(source) {
     return [...hooks].filter((hook) => hook !== "data-slot");
 }
 
-function tokens(source) {
-    const styles = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join("\n");
+/** Stylesheets from src/styles/components/ that the component imports in its frontmatter. */
+async function importedStyles(front) {
+    const files = [...front.matchAll(/import\s+["'](?:\.\.\/)+styles\/components\/([\w-]+\.css)["']/g)];
+    return Promise.all(files.map((match) => readFile(join(root, "src/styles/components", match[1]), "utf8")));
+}
+
+function tokens(source, shared = []) {
+    const styles = [
+        ...[...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]),
+        ...shared,
+    ].join("\n");
     const read = new Set([...styles.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1]));
     const declared = new Set([
         ...[...styles.matchAll(/(?:^|[;{\s])(--[\w-]+)\s*:/g)].map((match) => match[1]),
@@ -203,7 +213,7 @@ for (const file of components) {
         hook.startsWith("slot:") ? !mentionsSlot(doc, hook.slice(5)) : !mentions(doc, hook));
     if (missingHooks.length) problems.push(`hooks: ${missingHooks.map((hook) => hook.replace(/^slot:/, "slot ")).join(", ")}`);
 
-    const missingTokens = tokens(source).filter((token) => !mentions(doc, token) && !ignored.has(token));
+    const missingTokens = tokens(source, await importedStyles(front)).filter((token) => !mentions(doc, token) && !ignored.has(token));
     if (missingTokens.length) problems.push(`tokens: ${missingTokens.join(", ")}`);
 
     report.push({ name, problems });
