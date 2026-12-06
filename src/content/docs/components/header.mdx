@@ -1,0 +1,48 @@
+---
+title: Header
+slug: docs/components/header
+description: Choose a semantic heading level and independently set its visual size.
+---
+
+import Header from "../../../components/ui/Header.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="header-variants-preview" class="not-content grid gap-4 px-6 py-12">
+    <Header tag="h2" variant="display">Display</Header>
+    <Header tag="h2" variant="h1">H1 size</Header>
+    <Header tag="h2" variant="h2">H2 size</Header>
+    <Header tag="h2" variant="h3">H3 size</Header>
+    <Header tag="h2" variant="h4">H4 size</Header>
+    <Header tag="h2" variant="h5">H5 size</Header>
+    <Header tag="h2" variant="h6">H6 size</Header>
+    <Header tag="h2" variant="p">Paragraph size</Header>
+</div>
+
+Header renders a native heading. Use `tag` to set its level in the page outline and `variant` to set how large it appears.
+
+## Usage
+
+```astro
+---
+import Header from "../components/ui/Header.astro";
+---
+
+<Header>Project settings</Header>
+<Header tag="h3" variant="h1">Team settings</Header>
+```
+
+The second example remains an `h3` in the accessibility tree and uses the `h1` font size.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tag` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"h2"` | Native heading level. |
+| `variant` | `"display" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "p"` | Matches `tag` | Visual size. |
+| `class` | `string` | Omitted | Classes merged with `ui-header`. |
+
+The default slot contains the heading content. Native heading attributes, including `id` and `aria-*`, are forwarded to the root.
+
+## Styling and accessibility
+
+Style the element with Tailwind utilities or target `.ui-header`, `[data-component="header"]`, and `[data-variant]`. The scale ranges from `2.5rem` for `display` to `0.875rem` for `h6`. The `p` variant uses the surrounding font size. Choose the tag that fits the document outline.

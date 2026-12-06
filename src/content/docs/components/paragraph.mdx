@@ -1,0 +1,51 @@
+---
+title: Paragraph
+slug: docs/components/paragraph
+description: Render body text with a size variant and an optional maximum line length.
+---
+
+import Paragraph from "../../../components/ui/Paragraph.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="paragraph-variants-preview" class="not-content grid gap-4 px-6 py-12">
+    <Paragraph variant="small">Small text for captions and supporting details.</Paragraph>
+    <Paragraph>Main text for reading and everyday content.</Paragraph>
+    <Paragraph variant="large">Large text for introductions and summaries.</Paragraph>
+</div>
+
+Paragraph renders body text as a `p` by default. Use `span` for phrasing within a sentence and `div` when you need a block that can contain other elements.
+
+## Usage
+
+<div id="paragraph-measure-preview" class="not-content mb-4">
+    <Paragraph variant="large" maxWidth={36}>
+        A shorter line length can help readers follow the text in wider layouts. This paragraph is capped at 36ch.
+    </Paragraph>
+</div>
+
+```astro
+---
+import Paragraph from "../components/ui/Paragraph.astro";
+---
+
+<Paragraph variant="large" maxWidth={36}>
+    A shorter line length can help readers follow the text in wider layouts.
+</Paragraph>
+
+<p>Choose a <Paragraph tag="span" variant="small">compact label</Paragraph> for supporting details.</p>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tag` | `"p" \| "span" \| "div"` | `"p"` | Native element. |
+| `variant` | `"small" \| "main" \| "large"` | `"main"` | Visual size of `0.875rem`, `1rem`, or `1.125rem`. |
+| `maxWidth` | `number` | Omitted | Positive maximum inline width in `ch`, based on the width of the font's zero glyph. |
+| `class` | `string` | Omitted | Classes merged with `ui-paragraph`. |
+
+The default slot holds the content. Native attributes for the chosen element are forwarded. A `span` with a width limit uses inline-block layout so the limit can apply.
+
+## Styling
+
+Style the element with Tailwind utilities or target `.ui-paragraph`, `[data-component="paragraph"]`, and `[data-variant]`. When a width limit is set, the root also exposes `data-max-width` and `--paragraph-max-width`.

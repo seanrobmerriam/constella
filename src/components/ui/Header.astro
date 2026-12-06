@@ -1,0 +1,48 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+type Variant = HeadingTag | "display" | "p";
+
+interface Props extends HTMLAttributes<HeadingTag> {
+    tag?: HeadingTag;
+    variant?: Variant;
+}
+
+const {
+    tag: Tag = "h2",
+    variant = Tag,
+    class: className,
+    ...attributes
+} = Astro.props;
+---
+
+<Tag
+    {...attributes}
+    data-component="header"
+    data-variant={variant}
+    class:list={["ui-header", className]}
+>
+    <slot />
+</Tag>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-header {
+            margin: 0;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .ui-header[data-variant="display"] { font-size: 2.5rem; }
+        .ui-header[data-variant="h1"] { font-size: 2rem; }
+        .ui-header[data-variant="h2"] { font-size: 1.5rem; }
+        .ui-header[data-variant="h3"] { font-size: 1.25rem; }
+        .ui-header[data-variant="h4"] { font-size: 1.125rem; }
+        .ui-header[data-variant="h5"] { font-size: 1rem; }
+        .ui-header[data-variant="h6"] { font-size: 0.875rem; }
+        .ui-header[data-variant="p"] { font-size: 1em; }
+    }
+</style>
