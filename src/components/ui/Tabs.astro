@@ -1,0 +1,217 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+    variant?: "horizontal" | "side";
+    playback?: "manual" | "auto";
+}
+
+const {
+    variant = "horizontal",
+    playback = "manual",
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const ids = `tabs-${crypto.randomUUID()}`;
+---
+
+<constella-tabs
+    {...attributes}
+    data-component="tabs"
+    data-variant={variant}
+    data-playback={playback}
+    data-id-prefix={ids}
+    class:list={["ui-tabs", className]}
+>
+    <div data-slot="links" hidden><slot name="links" /></div>
+    <div data-slot="panels"><slot /></div>
+    {playback === "auto" && <button type="button" data-slot="toggle" hidden>Pause autoplay</button>}
+</constella-tabs>
+
+<script>
+    const interval = 6000;
+
+    class ConstellaTabs extends HTMLElement {
+        listeners?: AbortController;
+        timer?: number;
+
+        connectedCallback() {
+            const tablist = this.querySelector<HTMLElement>(':scope > [data-slot="links"]');
+            const panelList = this.querySelector<HTMLElement>(':scope > [data-slot="panels"]');
+            if (!tablist || !panelList) return;
+
+            const links = Array.from(tablist.querySelectorAll<HTMLButtonElement>(':scope > button[data-component="tab-link"]'));
+            const panels = Array.from(panelList.children);
+            if (!links.length || links.length !== panels.length || links.length !== tablist.children.length
+                || !panels.every((panel) => panel instanceof HTMLElement)) {
+                if (import.meta.env.DEV) {
+                    console.warn("[Constella] Tabs needs one TabLink and one panel for each position.", this);
+                }
+                return;
+            }
+
+            const enabled = links.filter((link) => !link.disabled);
+            if (!enabled.length) return;
+
+            this.listeners = new AbortController();
+            const options = { signal: this.listeners.signal };
+            const side = this.dataset.variant === "side";
+            const toggle = this.querySelector<HTMLButtonElement>(':scope > [data-slot="toggle"]');
+            const motion = matchMedia("(prefers-reduced-motion: reduce)");
+            let paused = motion.matches;
+            let hovered = false;
+            let selected = enabled[0];
+
+            tablist.setAttribute("role", "tablist");
+            tablist.setAttribute("aria-label", this.getAttribute("aria-label") ?? "Tabs");
+            tablist.setAttribute("aria-orientation", side ? "vertical" : "horizontal");
+
+            links.forEach((link, index) => {
+                const panel = panels[index];
+                link.id ||= `${this.dataset.idPrefix}-tab-${index + 1}`;
+                panel.id ||= `${this.dataset.idPrefix}-panel-${index + 1}`;
+                link.setAttribute("role", "tab");
+                link.setAttribute("aria-controls", panel.id);
+                panel.setAttribute("role", "tabpanel");
+                panel.setAttribute("aria-labelledby", link.id);
+                if (!panel.hasAttribute("tabindex")) panel.tabIndex = 0;
+            });
+
+            const advance = (amount: number) => {
+                const index = enabled.indexOf(selected);
+                return enabled[(index + amount + enabled.length) % enabled.length];
+            };
+
+            const schedule = () => {
+                window.clearTimeout(this.timer);
+                if (!toggle || enabled.length < 2 || paused || hovered) return;
+                this.timer = window.setTimeout(() => show(advance(1)), interval);
+            };
+
+            const show = (next: HTMLButtonElement) => {
+                selected = next;
+                links.forEach((link, index) => {
+                    const active = link === selected;
+                    link.setAttribute("aria-selected", String(active));
+                    link.tabIndex = active ? 0 : -1;
+                    panels[index].hidden = !active;
+                });
+                schedule();
+            };
+
+            for (const link of enabled) {
+                link.addEventListener("click", () => show(link), options);
+            }
+
+            tablist.addEventListener("keydown", (event) => {
+                let next: HTMLButtonElement;
+                const rtl = !side && getComputedStyle(tablist).direction === "rtl";
+                switch (event.key) {
+                    case "Home": next = enabled[0]; break;
+                    case "End": next = enabled[enabled.length - 1]; break;
+                    case side ? "ArrowDown" : "ArrowRight": next = advance(rtl ? -1 : 1); break;
+                    case side ? "ArrowUp" : "ArrowLeft": next = advance(rtl ? 1 : -1); break;
+                    default: return;
+                }
+                event.preventDefault();
+                show(next);
+                next.focus();
+            }, options);
+
+            if (toggle && enabled.length > 1) {
+                const setPaused = (value: boolean) => {
+                    paused = value;
+                    toggle.textContent = paused ? "Start autoplay" : "Pause autoplay";
+                    schedule();
+                };
+                toggle.hidden = false;
+                toggle.addEventListener("click", () => setPaused(!paused), options);
+                this.addEventListener("focusin", (event) => {
+                    if (event.target !== toggle) setPaused(true);
+                }, options);
+                this.addEventListener("mouseenter", () => {
+                    hovered = true;
+                    schedule();
+                }, options);
+                this.addEventListener("mouseleave", () => {
+                    hovered = false;
+                    schedule();
+                }, options);
+                motion.addEventListener("change", (event) => {
+                    if (event.matches) setPaused(true);
+                }, options);
+                setPaused(paused);
+            }
+
+            show(selected);
+            this.dataset.ready = "";
+            tablist.hidden = false;
+        }
+
+        disconnectedCallback() {
+            this.listeners?.abort();
+            window.clearTimeout(this.timer);
+        }
+    }
+
+    if (!customElements.get("constella-tabs")) {
+        customElements.define("constella-tabs", ConstellaTabs);
+    }
+</script>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-tabs {
+            display: grid;
+            gap: var(--spacing-tabs, 0.75rem);
+            min-inline-size: 0;
+        }
+
+        .ui-tabs > [data-slot="panels"] {
+            display: grid;
+            gap: var(--spacing-tabs, 0.75rem);
+            min-inline-size: 0;
+        }
+
+        .ui-tabs[data-ready] > [data-slot="links"] {
+            display: flex;
+            gap: 0.25rem;
+            min-inline-size: 0;
+            overflow-x: auto;
+        }
+
+        .ui-tabs[data-ready][data-variant="side"] {
+            grid-template-columns: minmax(0, min(35%, 12rem)) minmax(0, 1fr);
+            align-items: start;
+        }
+
+        .ui-tabs[data-ready][data-variant="side"] > [data-slot="links"] {
+            flex-direction: column;
+        }
+
+        .ui-tabs > [data-slot="panels"] > [hidden] {
+            display: none;
+        }
+
+        .ui-tabs > [data-slot="toggle"] {
+            grid-column: 1 / -1;
+            justify-self: start;
+            padding: 0.25rem 0.625rem;
+            border: 1px solid currentColor;
+            border-radius: 0.25rem;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .ui-tabs > [data-slot="toggle"]:focus-visible,
+        .ui-tabs > [data-slot="panels"] > [role="tabpanel"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+</style>

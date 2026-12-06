@@ -1,0 +1,83 @@
+---
+title: Tabs
+slug: docs/components/tabs
+description: Reveal one panel at a time with a horizontal or vertical strip of tabs.
+---
+
+import Tabs from "../../../components/ui/Tabs.astro";
+import TabLink from "../../../components/ui/TabLink.astro";
+
+<div id="tabs-preview" class="not-content">
+    <Tabs aria-label="Project phases">
+        <Fragment slot="links">
+            <TabLink>Strategy</TabLink>
+            <TabLink>Design</TabLink>
+            <TabLink>Development</TabLink>
+        </Fragment>
+        <p>Define the goals and agree on how to measure them.</p>
+        <p>Sketch the workflow and validate it with readers.</p>
+        <p>Build, test, and release the work.</p>
+    </Tabs>
+</div>
+
+Tabs pairs each TabLink in `links` with the panel in the same position in its default slot. Put each panel in one root element and supply the same number of links and panels.
+
+## Usage
+
+```astro
+---
+import Tabs from "../components/ui/Tabs.astro";
+import TabLink from "../components/ui/TabLink.astro";
+---
+
+<Tabs aria-label="Project phases">
+    <Fragment slot="links">
+        <TabLink>Strategy</TabLink>
+        <TabLink>Design</TabLink>
+        <TabLink>Development</TabLink>
+    </Fragment>
+    <p>Define the goals.</p>
+    <p>Sketch the workflow.</p>
+    <p>Build and release the work.</p>
+</Tabs>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"horizontal" \| "side"` | `"horizontal"` | Row above the panels or column beside them. |
+| `playback` | `"manual" \| "auto"` | `"manual"` | Wait for a tab selection or advance every six seconds. |
+| `class` | `string` | Omitted | Classes merged with `ui-tabs`. |
+
+Native wrapper attributes are forwarded. Use `aria-label` to name the tab strip.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| `links` | One [TabLink](/docs/components/tab-link) per panel. |
+| Default | One element per panel, in the same order as the links. |
+
+## Automatic playback
+
+<div id="tabs-auto-preview" class="not-content">
+    <Tabs aria-label="Work stages" variant="side" playback="auto">
+        <Fragment slot="links">
+            <TabLink>Plan</TabLink>
+            <TabLink>Build</TabLink>
+            <TabLink>Review</TabLink>
+        </Fragment>
+        <p>Agree on the next step.</p>
+        <p>Make the change.</p>
+        <p>Check the result together.</p>
+    </Tabs>
+</div>
+
+Autoplay pauses on hover and stops when focus enters a tab or panel. Use the playback button to restart it. With reduced motion enabled, autoplay starts paused.
+
+## Accessibility and styling
+
+Left and Right Arrow move through a horizontal set. Up and Down Arrow move through a side set. Home and End select the first and last enabled tabs. Tab moves from the selected tab into its panel.
+
+With JavaScript disabled or unequal link and panel counts, all panels remain visible. Target `data-component="tabs"`, `data-variant`, `data-playback`, or the `links`, `panels`, and `toggle` slot hooks. Use `--spacing-tabs` to adjust gaps.

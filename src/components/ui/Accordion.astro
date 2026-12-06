@@ -1,0 +1,52 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+    single?: boolean;
+    openFirst?: boolean;
+}
+
+const {
+    single = true,
+    openFirst = false,
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const group = single ? ` name="accordion-${crypto.randomUUID()}"` : "";
+const content = (await Astro.slots.render("default")) ?? "";
+let first = true;
+let opened = false;
+
+// AccordionItem emits its grouping marker before its native open and name attributes.
+const items = content.replace(
+    /<details data-accordion-pending="(open|closed)"(?: open(?=[\s>]))?(?: name="[^"]*")?/g,
+    (_, initial: string) => {
+        const open = (initial === "open" || (first && openFirst)) && (!single || !opened);
+        first = false;
+        opened ||= open;
+        return `<details${group}${open ? " open" : ""}`;
+    },
+);
+---
+
+<div
+    {...attributes}
+    data-component="accordion"
+    data-single={single || undefined}
+    data-open-first={openFirst || undefined}
+    class:list={["ui-accordion", className]}
+>
+    <Fragment set:html={items} />
+</div>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-accordion {
+            display: grid;
+            gap: var(--spacing-accordion, 0.25rem);
+        }
+    }
+</style>

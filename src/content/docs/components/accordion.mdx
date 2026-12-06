@@ -1,0 +1,67 @@
+---
+title: Accordion
+slug: docs/components/accordion
+description: Group native disclosures that can open exclusively or independently.
+---
+
+import Accordion from "../../../components/ui/Accordion.astro";
+import AccordionItem from "../../../components/ui/AccordionItem.astro";
+import Paragraph from "../../../components/ui/Paragraph.astro";
+
+<div id="accordion-preview" class="not-content">
+    <Accordion openFirst>
+        <AccordionItem heading="How long does it take?">
+            <Paragraph>Usually four to six weeks.</Paragraph>
+        </AccordionItem>
+        <AccordionItem heading="What do you need from me?">
+            <Paragraph>Draft content, images, and a point of contact.</Paragraph>
+        </AccordionItem>
+    </Accordion>
+</div>
+
+Accordion groups its [AccordionItem](/docs/components/accordion-item) children using native `details` names. Each single-open Accordion gets a unique group name, so it works independently of other Accordion instances on the page.
+
+## Usage
+
+```astro
+---
+import Accordion from "../components/ui/Accordion.astro";
+import AccordionItem from "../components/ui/AccordionItem.astro";
+---
+
+<Accordion openFirst>
+    <AccordionItem heading="How long does it take?">
+        <p>Usually four to six weeks.</p>
+    </AccordionItem>
+    <AccordionItem heading="What do you need from me?">
+        <p>Draft content, images, and a point of contact.</p>
+    </AccordionItem>
+</Accordion>
+```
+
+## Independent items
+
+<div id="accordion-independent-preview" class="not-content">
+    <Accordion single={false} openFirst>
+        <AccordionItem heading="Before you begin">
+            <p>Gather your draft content and images.</p>
+        </AccordionItem>
+        <AccordionItem heading="After the first review">
+            <p>Collect feedback in one place.</p>
+        </AccordionItem>
+    </Accordion>
+</div>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `single` | `boolean` | `true` | Allows at most one open item. Use `false` for independent items. |
+| `openFirst` | `boolean` | `false` | Opens the first item initially. Explicitly open items also work. In a single-open group, the first eligible item wins. |
+| `class` | `string` | Omitted | Classes merged with `ui-accordion`. |
+
+Pass items directly in the default slot. Native wrapper attributes are forwarded. Target `data-component="accordion"`, `data-single`, or `data-open-first`, and set `--spacing-accordion` to change the gap.
+
+## Accessibility
+
+Enter and Space toggle a focused item. Accordion works before JavaScript loads. Browsers that support searching closed native disclosures can reveal matching content with Find on Page.
