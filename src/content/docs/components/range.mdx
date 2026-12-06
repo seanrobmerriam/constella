@@ -35,11 +35,11 @@ import Range from "../components/ui/Range.astro";
 | `max` | `number` | `100` | Upper bound. |
 | `step` | `number \| "any"` | `1` | Value interval. Use `"any"` to allow any value inside the bounds. |
 | `unit` | `string` | Omitted | Suffix for the readout and spoken value. |
-| `name` | `string` | Omitted | Form submission key. |
+| `name` | `string` | Slug of the label | Form submission key. |
 | `required` | `boolean` | `false` | Displays the required marker. Native range inputs always have a value. |
 | `class` | `string` | Omitted | Classes merged with `ui-range` on the wrapper. |
 
-Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded. The form submits the numeric value without the unit.
+Pass `name=""` to omit a value from form submission. Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded. The form submits the numeric value without the unit.
 
 ## Styling and accessibility
 

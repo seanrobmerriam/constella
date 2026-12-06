@@ -39,7 +39,7 @@ import Fieldset from "../components/ui/Fieldset.astro";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `type` | `"checkbox" \| "radio"` | `"checkbox"` | Native input type. |
-| `name` | `string` | Omitted | Form submission key. Give radios in the same group a shared name. |
+| `name` | `string` | Slug of the label | Form submission key. Give radios in the same group a shared name. |
 | `label` | `string` | `"Option"` | Visible and accessible label. |
 | `value` | `string` | `"on"` (browser default) | Submitted value when checked. |
 | `variant` | `"default" \| "toggle" \| "chip"` | `"default"` | Native indicator, switch-shaped indicator, or outlined pill. |
@@ -47,7 +47,7 @@ import Fieldset from "../components/ui/Fieldset.astro";
 | `required` | `boolean` | `false` | Requires a checked checkbox or one selected radio in the group. |
 | `class` | `string` | Omitted | Classes merged with `ui-choice` on the label wrapper. |
 
-Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded.
+Pass the same explicit `name` to every radio in a group. Pass `name=""` to omit a value from form submission. Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded.
 
 ## Styling and accessibility
 

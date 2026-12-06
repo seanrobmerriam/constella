@@ -1,9 +1,25 @@
 @layer theme, base, components, utilities;
 
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./typography.css";
 
-@theme {
-    --color-primary: oklch(0.22 0 0);
-    --color-primary-foreground: oklch(0.98 0 0);
-    --radius-button: 0.25rem;
+@layer base {
+    html[data-layout="base"] > body {
+        font-family: var(--text-main-font-family);
+        font-size: var(--text-main);
+        font-weight: var(--text-main--font-weight);
+        line-height: var(--text-main--line-height);
+        letter-spacing: var(--text-main--letter-spacing);
+    }
+
+    html[data-layout="base"] :focus-visible {
+        outline: var(--focus-width) solid var(--color-focus);
+        outline-offset: var(--focus-offset);
+    }
+
+    html[data-layout="base"] ::selection {
+        background-color: var(--color-selection-background);
+        color: var(--color-selection-foreground);
+    }
 }

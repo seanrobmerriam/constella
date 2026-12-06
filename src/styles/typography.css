@@ -1,0 +1,163 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+    :where(.text-style-display,
+        .ui-rich-text[data-variant="display"],
+        .ui-header[data-variant="display"]) {
+        font-family: var(--text-display-font-family, inherit);
+        font-size: var(--text-display, 2.5rem);
+        line-height: var(--text-display--line-height, 1.2);
+        font-weight: var(--text-display--font-weight, 600);
+        letter-spacing: var(--text-display--letter-spacing, normal);
+        text-transform: var(--text-display-text-transform, none);
+        text-wrap: var(--text-display-text-wrap, balance);
+        --type-margin-top: var(--text-display-margin-top);
+        --type-margin-bottom: var(--text-display-margin-bottom);
+    }
+
+    :where(.text-style-h1,
+        .ui-rich-text[data-variant="h1"],
+        .ui-header[data-variant="h1"],
+        .ui-rich-text h1:not([data-component]),
+        html[data-layout="base"] h1:not([data-component])) {
+        font-family: var(--text-h1-font-family, inherit);
+        font-size: var(--text-h1, 2rem);
+        line-height: var(--text-h1--line-height, 1.2);
+        font-weight: var(--text-h1--font-weight, 600);
+        letter-spacing: var(--text-h1--letter-spacing, normal);
+        text-transform: var(--text-h1-text-transform, none);
+        text-wrap: var(--text-h1-text-wrap, balance);
+        --type-margin-top: var(--text-h1-margin-top);
+        --type-margin-bottom: var(--text-h1-margin-bottom);
+    }
+
+    :where(.text-style-h2,
+        .ui-rich-text[data-variant="h2"],
+        .ui-header[data-variant="h2"],
+        .ui-rich-text h2:not([data-component]),
+        html[data-layout="base"] h2:not([data-component])) {
+        font-family: var(--text-h2-font-family, inherit);
+        font-size: var(--text-h2, 1.5rem);
+        line-height: var(--text-h2--line-height, 1.2);
+        font-weight: var(--text-h2--font-weight, 600);
+        letter-spacing: var(--text-h2--letter-spacing, normal);
+        text-transform: var(--text-h2-text-transform, none);
+        text-wrap: var(--text-h2-text-wrap, balance);
+        --type-margin-top: var(--text-h2-margin-top);
+        --type-margin-bottom: var(--text-h2-margin-bottom);
+    }
+
+    :where(.text-style-h3,
+        .ui-rich-text[data-variant="h3"],
+        .ui-header[data-variant="h3"],
+        .ui-rich-text h3:not([data-component]),
+        html[data-layout="base"] h3:not([data-component])) {
+        font-family: var(--text-h3-font-family, inherit);
+        font-size: var(--text-h3, 1.25rem);
+        line-height: var(--text-h3--line-height, 1.2);
+        font-weight: var(--text-h3--font-weight, 600);
+        letter-spacing: var(--text-h3--letter-spacing, normal);
+        text-transform: var(--text-h3-text-transform, none);
+        text-wrap: var(--text-h3-text-wrap, balance);
+        --type-margin-top: var(--text-h3-margin-top);
+        --type-margin-bottom: var(--text-h3-margin-bottom);
+    }
+
+    :where(.text-style-h4,
+        .ui-rich-text[data-variant="h4"],
+        .ui-header[data-variant="h4"],
+        .ui-rich-text h4:not([data-component]),
+        html[data-layout="base"] h4:not([data-component])) {
+        font-family: var(--text-h4-font-family, inherit);
+        font-size: var(--text-h4, 1.125rem);
+        line-height: var(--text-h4--line-height, 1.2);
+        font-weight: var(--text-h4--font-weight, 600);
+        letter-spacing: var(--text-h4--letter-spacing, normal);
+        text-transform: var(--text-h4-text-transform, none);
+        text-wrap: var(--text-h4-text-wrap, balance);
+        --type-margin-top: var(--text-h4-margin-top);
+        --type-margin-bottom: var(--text-h4-margin-bottom);
+    }
+
+    :where(.text-style-h5,
+        .ui-rich-text[data-variant="h5"],
+        .ui-header[data-variant="h5"],
+        .ui-rich-text h5:not([data-component]),
+        html[data-layout="base"] h5:not([data-component])) {
+        font-family: var(--text-h5-font-family, inherit);
+        font-size: var(--text-h5, 1rem);
+        line-height: var(--text-h5--line-height, 1.2);
+        font-weight: var(--text-h5--font-weight, 600);
+        letter-spacing: var(--text-h5--letter-spacing, normal);
+        text-transform: var(--text-h5-text-transform, none);
+        text-wrap: var(--text-h5-text-wrap, balance);
+        --type-margin-top: var(--text-h5-margin-top);
+        --type-margin-bottom: var(--text-h5-margin-bottom);
+    }
+
+    :where(.text-style-h6,
+        .ui-rich-text[data-variant="h6"],
+        .ui-header[data-variant="h6"],
+        .ui-rich-text h6:not([data-component]),
+        html[data-layout="base"] h6:not([data-component])) {
+        font-family: var(--text-h6-font-family, inherit);
+        font-size: var(--text-h6, 0.875rem);
+        line-height: var(--text-h6--line-height, 1.2);
+        font-weight: var(--text-h6--font-weight, 600);
+        letter-spacing: var(--text-h6--letter-spacing, normal);
+        text-transform: var(--text-h6-text-transform, none);
+        text-wrap: var(--text-h6-text-wrap, balance);
+        --type-margin-top: var(--text-h6-margin-top);
+        --type-margin-bottom: var(--text-h6-margin-bottom);
+    }
+
+    :where(.text-style-small,
+        .ui-rich-text[data-variant="small"],
+        .ui-paragraph[data-variant="small"],
+        .ui-eyebrow) {
+        font-family: var(--text-small-font-family, inherit);
+        font-size: var(--text-small, 0.875rem);
+        line-height: var(--text-small--line-height, 1.6);
+        font-weight: var(--text-small--font-weight, 400);
+        letter-spacing: var(--text-small--letter-spacing, normal);
+        text-transform: var(--text-small-text-transform, none);
+        text-wrap: var(--text-small-text-wrap, pretty);
+        --type-margin-top: var(--text-small-margin-top);
+        --type-margin-bottom: var(--text-small-margin-bottom);
+    }
+
+    :where(.text-style-main,
+        .ui-rich-text[data-variant="main"],
+        .ui-paragraph[data-variant="main"]) {
+        font-family: var(--text-main-font-family, inherit);
+        font-size: var(--text-main, 1rem);
+        line-height: var(--text-main--line-height, 1.6);
+        font-weight: var(--text-main--font-weight, 400);
+        letter-spacing: var(--text-main--letter-spacing, normal);
+        text-transform: var(--text-main-text-transform, none);
+        text-wrap: var(--text-main-text-wrap, pretty);
+        --type-margin-top: var(--text-main-margin-top);
+        --type-margin-bottom: var(--text-main-margin-bottom);
+    }
+
+    :where(.text-style-large,
+        .ui-rich-text[data-variant="large"],
+        .ui-paragraph[data-variant="large"]) {
+        font-family: var(--text-large-font-family, inherit);
+        font-size: var(--text-large, 1.125rem);
+        line-height: var(--text-large--line-height, 1.6);
+        font-weight: var(--text-large--font-weight, 400);
+        letter-spacing: var(--text-large--letter-spacing, normal);
+        text-transform: var(--text-large-text-transform, none);
+        text-wrap: var(--text-large-text-wrap, pretty);
+        --type-margin-top: var(--text-large-margin-top);
+        --type-margin-bottom: var(--text-large-margin-bottom);
+    }
+
+    :where(.ui-header[data-variant="p"]) {
+        font-family: var(--text-main-font-family, inherit);
+        font-size: inherit;
+        font-weight: var(--font-weight-primary-medium, 600);
+        line-height: var(--text-main--line-height, 1.5);
+    }
+}

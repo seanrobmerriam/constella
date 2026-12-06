@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { uid } from "../../utils/unique-ids";
 
 interface Props extends HTMLAttributes<"div"> {
     variant?: "horizontal" | "side";
@@ -13,7 +14,7 @@ const {
     ...attributes
 } = Astro.props;
 
-const ids = `tabs-${crypto.randomUUID()}`;
+const ids = uid("tabs");
 ---
 
 <constella-tabs
@@ -166,13 +167,13 @@ const ids = `tabs-${crypto.randomUUID()}`;
     @layer components {
         .ui-tabs {
             display: grid;
-            gap: var(--spacing-tabs, 0.75rem);
+            gap: var(--spacing-tabs, var(--space-2, 0.75rem));
             min-inline-size: 0;
         }
 
         .ui-tabs > [data-slot="panels"] {
             display: grid;
-            gap: var(--spacing-tabs, 0.75rem);
+            gap: var(--spacing-tabs, var(--space-2, 0.75rem));
             min-inline-size: 0;
         }
 
@@ -199,9 +200,9 @@ const ids = `tabs-${crypto.randomUUID()}`;
         .ui-tabs > [data-slot="toggle"] {
             grid-column: 1 / -1;
             justify-self: start;
-            padding: 0.25rem 0.625rem;
-            border: 1px solid currentColor;
-            border-radius: 0.25rem;
+            padding: 0.25rem var(--space-2, 0.625rem);
+            border: var(--border-width, 1px) solid currentColor;
+            border-radius: var(--radius-small, var(--radius-small, 0.25rem));
             background: transparent;
             color: inherit;
             font: inherit;
@@ -210,8 +211,8 @@ const ids = `tabs-${crypto.randomUUID()}`;
 
         .ui-tabs > [data-slot="toggle"]:focus-visible,
         .ui-tabs > [data-slot="panels"] > [role="tabpanel"]:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
     }
 </style>

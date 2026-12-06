@@ -1,5 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
+import "../../styles/typography.css";
 
 type Tag = "span" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
@@ -14,6 +16,7 @@ const {
     class: className,
     ...attributes
 } = Astro.props;
+const content = await slotContent(Astro.slots);
 ---
 
 <Tag
@@ -22,7 +25,7 @@ const {
     data-variant={variant}
     class:list={["ui-eyebrow", className]}
 >
-    <slot />
+    <Fragment set:html={content} />
 </Tag>
 
 <style is:global>
@@ -34,15 +37,13 @@ const {
             align-items: center;
             gap: 0.5em;
             margin: 0;
-            font-size: 0.875rem;
-            font-weight: 500;
-            line-height: 1.4;
+            font-weight: var(--font-weight-primary-medium, 500);
             vertical-align: middle;
         }
 
         .ui-eyebrow[data-variant="default"]::before {
             flex: none;
-            inline-size: 1px;
+            inline-size: var(--border-width, 1px);
             block-size: 0.875em;
             background-color: var(--color-eyebrow-marker, currentColor);
             content: "";
@@ -50,8 +51,8 @@ const {
 
         .ui-eyebrow[data-variant="tag"] {
             padding: 0.125em 0.625em;
-            border-radius: 100vmax;
-            background-color: var(--color-eyebrow-tag, color-mix(in srgb, currentColor 12%, transparent));
+            border-radius: var(--radius-round, 100vmax);
+            background-color: var(--color-eyebrow-tag, var(--color-placeholder, color-mix(in srgb, currentColor 12%, transparent)));
         }
     }
 </style>

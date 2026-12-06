@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slug } from "../../utils/slug";
 
 interface Props extends Omit<HTMLAttributes<"textarea">, "rows" | "value"> {
     label?: string;
@@ -44,7 +45,7 @@ const initialText = "\n" + value;
     </span>
     <textarea
         {...attributes}
-        {name}
+        name={name ?? (slug(label) || undefined)}
         {placeholder}
         {required}
         rows={minimum}
@@ -59,39 +60,39 @@ const initialText = "\n" + value;
     @layer components {
         .ui-textarea {
             display: grid;
-            gap: 0.375rem;
+            gap: var(--space-1, 0.375rem);
             min-inline-size: 0;
         }
 
         .ui-textarea > [data-slot="label"] {
-            font-size: 0.875rem;
-            font-weight: 500;
+            font-size: var(--text-small, 0.875rem);
+            font-weight: var(--font-weight-primary-medium, 500);
         }
 
         .ui-textarea > [data-slot="control"] {
-            --textarea-padding-block: 0.375rem;
-            --textarea-border-width: 1px;
+            --textarea-padding-block: var(--space-1, 0.375rem);
+            --textarea-border-width: var(--border-width, 1px);
 
             box-sizing: border-box;
             inline-size: 100%;
             min-inline-size: 0;
             min-block-size: calc(var(--textarea-min-lines) * 1lh + 2 * (var(--textarea-padding-block) + var(--textarea-border-width)));
             max-block-size: calc(var(--textarea-max-lines) * 1lh + 2 * (var(--textarea-padding-block) + var(--textarea-border-width)));
-            padding: var(--textarea-padding-block) 0.625rem;
-            border: var(--textarea-border-width) solid var(--color-textarea-border, color-mix(in srgb, currentColor 45%, transparent));
-            border-radius: var(--radius-textarea, 0.25rem);
+            padding: var(--textarea-padding-block) var(--space-2, 0.625rem);
+            border: var(--textarea-border-width) solid var(--color-textarea-border, var(--color-control-border, color-mix(in srgb, currentColor 45%, transparent)));
+            border-radius: var(--radius-textarea, var(--radius-small, 0.25rem));
             background-color: var(--color-textarea-background, transparent);
             color: inherit;
             font: inherit;
-            line-height: 1.5;
+            line-height: var(--leading-huge, 1.5);
             field-sizing: content;
             resize: vertical;
             overflow: auto;
         }
 
         .ui-textarea > [data-slot="control"]:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: 2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
         }
 
         .ui-textarea > [data-slot="control"]:disabled {

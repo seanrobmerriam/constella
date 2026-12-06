@@ -20,9 +20,9 @@ const { class: className, ...attributes } = Astro.props;
 
     @layer components {
         .ui-tab-link {
-            padding: 0.5rem 0.75rem;
-            border: 1px solid transparent;
-            border-radius: 0.25rem;
+            padding: var(--space-1, 0.5rem) var(--space-2, 0.75rem);
+            border: var(--border-width, 1px) solid transparent;
+            border-radius: var(--radius-small, var(--radius-small, 0.25rem));
             background: transparent;
             color: inherit;
             font: inherit;
@@ -32,12 +32,12 @@ const { class: className, ...attributes } = Astro.props;
 
         .ui-tab-link[aria-selected="true"] {
             border-color: currentColor;
-            background-color: color-mix(in srgb, currentColor 8%, transparent);
+            background-color: var(--color-placeholder, color-mix(in srgb, currentColor 8%, transparent));
         }
 
         .ui-tab-link:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: -2px;
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset-inner, -2px);
         }
 
         .ui-tab-link:disabled {

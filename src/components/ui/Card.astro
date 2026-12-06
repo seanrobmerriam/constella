@@ -1,7 +1,9 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
 import Button from "./Button.astro";
+import Header from "./Header.astro";
 
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5";
 type HeadingSize = HeadingTag | "display" | "h6" | "p";
@@ -40,6 +42,9 @@ const imageAttributes = typeof image === "string"
     : { src: image?.src, alt: imageAlt, width: image?.width, height: image?.height };
 const hasImage = Boolean(imageAttributes.src) && variant !== "default";
 const imageAtBottom = variant === "stack" && imageSlot === "bottom";
+const headerContent = await slotContent(Astro.slots, "header");
+const bodyContent = await slotContent(Astro.slots);
+const footerContent = await slotContent(Astro.slots, "footer");
 ---
 
 <article
@@ -52,28 +57,28 @@ const imageAtBottom = variant === "stack" && imageSlot === "bottom";
     {hasImage && !imageAtBottom && (
         <img data-slot="image" {...imageAttributes} />
     )}
-    {(heading || Astro.slots.has("header")) && (
+    {(heading || headerContent) && (
         <header data-slot="header">
             {heading && (
-                <Heading data-slot="heading" data-size={headingSize ?? Heading}>{heading}</Heading>
+                <Header tag={Heading} variant={headingSize ?? Heading} data-slot="heading" data-size={headingSize ?? Heading}>{heading}</Header>
             )}
-            <slot name="header" />
+            <Fragment set:html={headerContent} />
         </header>
     )}
-    {(text || Astro.slots.has("default")) && (
+    {(text || bodyContent) && (
         <div data-slot="body">
             {text && <p data-slot="text">{text}</p>}
-            <slot />
+            <Fragment set:html={bodyContent} />
         </div>
     )}
-    {(buttonLabel || Astro.slots.has("footer")) && (
+    {(buttonLabel || footerContent) && (
         <footer data-slot="footer">
             {buttonLabel && (buttonHref ? (
                 <Button as="a" href={buttonHref}>{buttonLabel}</Button>
             ) : (
                 <Button>{buttonLabel}</Button>
             ))}
-            <slot name="footer" />
+            <Fragment set:html={footerContent} />
         </footer>
     )}
     {hasImage && imageAtBottom && (
@@ -88,27 +93,12 @@ const imageAtBottom = variant === "stack" && imageSlot === "bottom";
         .ui-card {
             display: flex;
             flex-direction: column;
-            gap: var(--spacing-card, 0.75rem);
+            gap: var(--spacing-card, var(--space-2, 0.75rem));
             min-inline-size: 0;
-            padding: var(--padding-card, 1rem);
-            border: 1px solid var(--color-card-border, color-mix(in srgb, currentColor 25%, transparent));
-            border-radius: var(--radius-card, 0.25rem);
+            padding: var(--padding-card, var(--space-3, 1rem));
+            border: var(--border-width, 1px) solid var(--color-card-border, var(--color-border, color-mix(in srgb, currentColor 25%, transparent)));
+            border-radius: var(--radius-card, var(--radius-small, 0.25rem));
         }
-
-        .ui-card > [data-slot="header"] > [data-slot="heading"] {
-            margin: 0;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
-        .ui-card [data-slot="heading"][data-size="display"] { font-size: 2.5rem; }
-        .ui-card [data-slot="heading"][data-size="h1"] { font-size: 2rem; }
-        .ui-card [data-slot="heading"][data-size="h2"] { font-size: 1.5rem; }
-        .ui-card [data-slot="heading"][data-size="h3"] { font-size: 1.25rem; }
-        .ui-card [data-slot="heading"][data-size="h4"] { font-size: 1.125rem; }
-        .ui-card [data-slot="heading"][data-size="h5"] { font-size: 1rem; }
-        .ui-card [data-slot="heading"][data-size="h6"] { font-size: 0.875rem; }
-        .ui-card [data-slot="heading"][data-size="p"] { font-size: 1em; }
 
         .ui-card > [data-slot="body"] > [data-slot="text"] {
             margin: 0;
@@ -130,8 +120,8 @@ const imageAtBottom = variant === "stack" && imageSlot === "bottom";
             isolation: isolate;
             min-block-size: var(--min-height-card-cover, 14rem);
             justify-content: end;
-            background-color: var(--color-card-cover-background, #171717);
-            color: var(--color-card-cover-foreground, #fff);
+            background-color: var(--color-card-cover-background, var(--color-dark-900, #171717));
+            color: var(--color-card-cover-foreground, var(--color-light-100, #fff));
         }
 
         .ui-card[data-variant="cover"] > [data-slot="image"] {

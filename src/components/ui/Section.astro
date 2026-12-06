@@ -1,5 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
+import { mergeStyle } from "../../utils/style";
 
 type FluidSpace = "small" | "medium" | "large";
 type Padding = "none" | "even" | FluidSpace | "navoverlap";
@@ -34,23 +36,22 @@ const { class: containerAttrsClass, ...innerAttributes } = containerAttrs;
 const spaces = {
     none: "0rem",
     even: "var(--section-site-margin)",
-    small: "var(--section-space-small)",
-    medium: "var(--section-space-medium)",
-    large: "var(--section-space-large)",
-    navoverlap: "var(--section-space-navoverlap)",
+    small: "var(--section-space-small, clamp(3rem, 2rem + 4vw, 5rem))",
+    medium: "var(--section-space-medium, clamp(4rem, 2.5rem + 6vw, 7rem))",
+    large: "var(--section-space-large, clamp(5.5rem, 3.25rem + 9vw, 10rem))",
+    navoverlap: "var(--section-space-nav-overlap, clamp(10rem, 8rem + 8vw, 14rem))",
 };
 const gapSize = gap === "small" || gap === "medium" || gap === "large"
     ? spaces[gap]
-    : `calc(${Number(gap)} * var(--spacing, 0.25rem))`;
+    : gap === "0" ? "0rem" : `var(--space-${gap}, calc(${Number(gap)} * 0.25rem))`;
 const layout = {
     "--section-padding-top": spaces[paddingTop],
     "--section-padding-bottom": spaces[paddingBottom],
     "--section-gap": gapSize,
     "--layout-align": align,
 };
-const mergedStyle = typeof style === "string"
-    ? Object.entries(layout).map(([key, value]) => `${key}: ${value}`).join("; ") + "; " + style
-    : { ...layout, ...style };
+const mergedStyle = mergeStyle(layout, style);
+const background = await slotContent(Astro.slots, "background");
 ---
 
 <section
@@ -62,9 +63,9 @@ const mergedStyle = typeof style === "string"
     data-full-height={fullHeight || undefined}
     class:list={["ui-section", className]}
 >
-    {Astro.slots.has("background") && (
+    {background && (
         <div data-slot="background" inert aria-hidden="true">
-            <slot name="background" />
+            <Fragment set:html={background} />
         </div>
     )}
     <div {...innerAttributes} data-slot="container" class:list={[containerClass, containerAttrsClass]}>
@@ -78,10 +79,6 @@ const mergedStyle = typeof style === "string"
     @layer components {
         .ui-section {
             --section-site-margin: var(--site-margin, clamp(1rem, 3vw, 3rem));
-            --section-space-small: clamp(3rem, 2rem + 4vw, 5rem);
-            --section-space-medium: clamp(4rem, 2.5rem + 6vw, 7rem);
-            --section-space-large: clamp(5.5rem, 3.25rem + 9vw, 10rem);
-            --section-space-navoverlap: clamp(10rem, 8rem + 8vw, 14rem);
 
             position: relative;
             isolation: isolate;
@@ -96,14 +93,14 @@ const mergedStyle = typeof style === "string"
 
         .ui-section[data-theme="light"] {
             color-scheme: light;
-            background-color: var(--color-section-light, #fff);
-            color: var(--color-section-light-foreground, #171717);
+            background-color: var(--color-section-light, var(--color-light-100, #fff));
+            color: var(--color-section-light-foreground, var(--color-dark-900, #171717));
         }
 
         .ui-section[data-theme="dark"] {
             color-scheme: dark;
-            background-color: var(--color-section-dark, #171717);
-            color: var(--color-section-dark-foreground, #fff);
+            background-color: var(--color-section-dark, var(--color-dark-900, #171717));
+            color: var(--color-section-dark-foreground, var(--color-light-100, #fff));
         }
 
         .ui-section[data-theme="brand"] {
@@ -112,7 +109,7 @@ const mergedStyle = typeof style === "string"
         }
 
         .ui-section > [data-slot="container"] {
-            --layout-edge-distance: max(var(--section-site-margin), (100cqi - var(--section-max-width, 72rem)) / 2);
+            --layout-edge-distance: max(var(--section-site-margin), (100cqi - var(--section-max-width, var(--max-width-main, 72rem))) / 2);
 
             position: relative;
             z-index: 1;
@@ -120,7 +117,7 @@ const mergedStyle = typeof style === "string"
             flex-direction: column;
             align-items: var(--layout-align, start);
             gap: var(--section-gap);
-            inline-size: min(calc(100% - 2 * var(--section-site-margin)), var(--section-max-width, 72rem));
+            inline-size: min(calc(100% - 2 * var(--section-site-margin)), var(--section-max-width, var(--max-width-main, 72rem)));
             min-inline-size: 0;
             margin-inline: auto;
             text-align: var(--layout-align, start);

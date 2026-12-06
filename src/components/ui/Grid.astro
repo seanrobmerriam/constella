@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { mergeStyle } from "../../utils/style";
 
 type Props = HTMLAttributes<"div"> & (
     | {
@@ -54,9 +55,7 @@ const layout = variant === "columns"
         "--grid-max-count": count(maxColumnCount, 12),
     };
 
-const mergedStyle = typeof style === "string"
-    ? Object.entries(layout).map(([key, value]) => `${key}: ${value}`).join("; ") + "; " + style
-    : { ...layout, ...style };
+const mergedStyle = mergeStyle(layout, style);
 ---
 
 <div

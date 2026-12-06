@@ -1,5 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
+import { uid } from "../../utils/unique-ids";
 
 interface Props extends HTMLAttributes<"div"> {
     single?: boolean;
@@ -13,8 +15,8 @@ const {
     ...attributes
 } = Astro.props;
 
-const group = single ? ` name="accordion-${crypto.randomUUID()}"` : "";
-const content = (await Astro.slots.render("default")) ?? "";
+const group = single ? ` name="${uid("accordion")}"` : "";
+const content = await slotContent(Astro.slots);
 let first = true;
 let opened = false;
 

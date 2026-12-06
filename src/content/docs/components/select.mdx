@@ -54,13 +54,13 @@ import Select from "../components/ui/Select.astro";
 | `to` | `number` | Current render year | Latest year for `year` only. |
 | `label` | `string` | Variant label | Visible and accessible field label. |
 | `value` | `string \| number \| string[]` | Omitted | Initial selection. Use a string array with native `multiple`. |
-| `name` | `string` | Omitted | Form submission key. |
+| `name` | `string` | Slug of the label | Form submission key. |
 | `placeholder` | `string` | `"Select an option"` | Empty option for dropdowns without a custom empty option. |
 | `required` | `boolean` | `false` | Requires a selection using native validation. |
 | `labelHidden` | `boolean` | `false` | Visually hides the label while preserving its accessible name. |
 | `class` | `string` | Omitted | Classes merged with `ui-select` on the label wrapper. |
 
-Native attributes such as `id`, `multiple`, `disabled`, and `aria-describedby` are forwarded to the select. Required dropdowns disable the generated empty option, and optional dropdowns let users select it to clear a choice.
+Pass `name=""` to omit a value from form submission. Native attributes such as `id`, `multiple`, `disabled`, and `aria-describedby` are forwarded to the select. Required dropdowns disable the generated empty option, and optional dropdowns let users select it to clear a choice.
 
 ## Styling
 

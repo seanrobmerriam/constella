@@ -535,8 +535,10 @@ Avoid imposing:
 
 Use semantic CSS custom properties for shared visual values.
 
-Define Tailwind-compatible design tokens using `@theme` in
-`src/styles/global.css`.
+Define shared Tailwind-compatible design tokens using `@theme static` in
+`src/styles/tokens.css`. The app imports them through `global.css`.
+Starlight imports them through `docs-tokens.css`, which leaves out Tailwind
+Preflight. Use `typography.css` for the shared text styles.
 
 ```css
 @layer theme, base, components, utilities;

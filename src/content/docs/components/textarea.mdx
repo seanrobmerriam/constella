@@ -43,7 +43,7 @@ import Textarea from "../components/ui/Textarea.astro";
 | --- | --- | --- | --- |
 | `label` | `string` | `"Message"` | Visible and accessible field label. |
 | `value` | `string` | `""` | Initial text. Newlines are preserved. |
-| `name` | `string` | Omitted | Key used when submitting the form. |
+| `name` | `string` | Slug of the label | Key used when submitting the form. |
 | `placeholder` | `string` | Omitted | Hint displayed when the field is empty. |
 | `minLines` | `number` | `3` | Minimum visible lines. An omitted minimum follows a smaller maximum. |
 | `maxLines` | `number` | `12` | Maximum visible lines before the field scrolls. |
@@ -52,7 +52,7 @@ import Textarea from "../components/ui/Textarea.astro";
 
 Use positive whole numbers for the line limits. If an explicit minimum exceeds the maximum, the minimum takes precedence. The limits control field height. Use `maxlength` to limit submitted text length.
 
-Native attributes such as `id`, `disabled`, `readonly`, `maxlength`, and `aria-describedby` are forwarded to the textarea. The component sets `rows` from `minLines`.
+Pass `name=""` to omit a value from form submission. Native attributes such as `id`, `disabled`, `readonly`, `maxlength`, and `aria-describedby` are forwarded to the textarea. The component sets `rows` from `minLines`.
 
 ## Styling and accessibility
 

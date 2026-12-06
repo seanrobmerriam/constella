@@ -1,5 +1,8 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { slotContent } from "../../utils/slots";
+import "../../styles/typography.css";
+import { mergeStyle } from "../../utils/style";
 
 type TextTag = "p" | "span" | "div";
 type Variant = "small" | "main" | "large";
@@ -22,11 +25,8 @@ const {
 const measure = maxWidth !== undefined && Number.isFinite(maxWidth) && maxWidth > 0
     ? `${maxWidth}ch`
     : undefined;
-const mergedStyle = measure === undefined
-    ? style
-    : typeof style === "string"
-        ? `--paragraph-max-width: ${measure}; ${style}`
-        : { "--paragraph-max-width": measure, ...style };
+const mergedStyle = mergeStyle(measure !== undefined && { "--paragraph-max-width": measure }, style);
+const content = await slotContent(Astro.slots);
 ---
 
 <Tag
@@ -37,7 +37,7 @@ const mergedStyle = measure === undefined
     data-max-width={measure ? true : undefined}
     class:list={["ui-paragraph", className]}
 >
-    <slot />
+    <Fragment set:html={content} />
 </Tag>
 
 <style is:global>
@@ -46,12 +46,9 @@ const mergedStyle = measure === undefined
     @layer components {
         .ui-paragraph {
             margin: 0;
-            line-height: 1.6;
         }
 
-        .ui-paragraph[data-variant="small"] { font-size: 0.875rem; }
-        .ui-paragraph[data-variant="main"] { font-size: 1rem; }
-        .ui-paragraph[data-variant="large"] { font-size: 1.125rem; }
+        .ui-paragraph[data-variant="main"] { font-size: var(--text-main, 1rem); }
 
         .ui-paragraph[data-max-width] {
             max-inline-size: var(--paragraph-max-width);

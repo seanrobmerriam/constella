@@ -63,13 +63,13 @@ ZIP codes use text to preserve leading zeros and request a numeric keyboard. For
 | `variant` | `"text" \| "first-name" \| "last-name" \| "email" \| "phone" \| "url" \| "number" \| "date" \| "zip-code" \| "search" \| "password"` | `"text"` | Field type and autocomplete preset. |
 | `label` | `string` | Variant label | Visible label and accessible name. |
 | `value` | `HTMLAttributes<"input">["value"]` | Omitted | Initial value. Use `YYYY-MM-DD` for dates. |
-| `name` | `string` | Omitted | Key used when submitting the form. |
+| `name` | `string` | Slug of the label | Key used when submitting the form. |
 | `placeholder` | `string` | Omitted | Empty-field hint for native types that support it. |
 | `required` | `boolean` | `false` | Enables native required validation and adds a visible asterisk. |
 | `labelHidden` | `boolean` | `false` | Visually hides the label while preserving its accessible name. |
 | `class` | `string` | Omitted | Classes merged with `ui-input` on the label wrapper. |
 
-Native attributes such as `id`, `disabled`, `min`, `max`, `autocomplete`, and `aria-describedby` are forwarded to the input. Set `variant` to choose the native type.
+Pass `name=""` to omit a value from form submission. Native attributes such as `id`, `disabled`, `min`, `max`, `autocomplete`, and `aria-describedby` are forwarded to the input. Set `variant` to choose the native type.
 
 ## Styling and accessibility
 

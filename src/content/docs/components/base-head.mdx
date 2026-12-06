@@ -59,6 +59,6 @@ A schema array supplies the full set of entries. Pages marked noindex omit JSON-
 
 ## Canonical URLs and sitemap
 
-Set the `SITE_URL` environment variable to the deployed origin when building. Astro uses it as `site` to generate absolute canonical and social URLs and write the sitemap. Local rendering uses the request origin when `site` is unset.
+Astro uses `SITE_URL` from `src/consts.ts` as the default canonical origin. Set the `SITE_URL` environment variable when building for a different origin. The same configured origin is used for canonical URLs, social metadata, and the sitemap.
 
 `NOINDEX_ROUTES` in `src/consts.ts` supplies default search exclusions for BaseLayout and Starlight pages. The sitemap respects the robots tags on prerendered pages, including BaseHead overrides. To add custom head tags, use the BaseLayout `head` slot.
