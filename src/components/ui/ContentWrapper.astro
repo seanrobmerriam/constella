@@ -111,8 +111,8 @@ const mergedStyle = mergeStyle(variant === "card" && { "--content-media-opacity"
             overflow: clip;
             border-radius: var(--radius-content-card, var(--radius-small, 0.25rem));
             color-scheme: dark;
-            background: var(--color-section-dark, var(--color-dark-900, #171717));
-            color: var(--color-section-dark-foreground, var(--color-light-100, #fff));
+            background: var(--color-section-dark, var(--color-dark-900, oklch(0.2046265 0 0)));
+            color: var(--color-section-dark-foreground, var(--color-light-100, oklch(1 0 0)));
         }
 
         .ui-content-wrapper[data-variant="card"] > [data-slot="column2"] {

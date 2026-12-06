@@ -144,7 +144,7 @@ if (import.meta.env.DEV && !hasId) {
         }
 
         .ui-modal::backdrop {
-            background: var(--color-modal-backdrop, rgb(0 0 0 / 50%));
+            background: var(--color-modal-backdrop, oklch(0 0 0 / 50%));
         }
 
         .ui-modal[data-variant="side-panel"] {
@@ -177,7 +177,7 @@ if (import.meta.env.DEV && !hasId) {
         .ui-modal:not([open]):target:not([data-modal-ready]) {
             display: block;
             z-index: 100;
-            box-shadow: 0 0 0 100vmax var(--color-modal-backdrop, rgb(0 0 0 / 50%));
+            box-shadow: 0 0 0 100vmax var(--color-modal-backdrop, oklch(0 0 0 / 50%));
         }
 
         .ui-modal:not([open]):target:not([data-modal-ready]) > [data-slot="close"] {

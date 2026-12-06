@@ -33,7 +33,7 @@ const mergedStyle = mergeStyle({ "--overlay-strength": `${amount}%` }, style);
 
     @layer components {
         .ui-overlay {
-            --overlay-color: color-mix(in srgb, var(--color-overlay-tint, #000) var(--overlay-strength, 50%), transparent);
+            --overlay-color: color-mix(in srgb, var(--color-overlay-tint, oklch(0 0 0)) var(--overlay-strength, 50%), transparent);
 
             position: absolute;
             inset: 0;

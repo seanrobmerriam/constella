@@ -557,7 +557,7 @@ Preflight. Use `typography.css` for the shared text styles.
 
 @layer theme {
     @theme static {
-        --color-brand-500: #c6fb50;
+        --color-brand-500: oklch(0.8618 0.1653 105.88);
         --radius-small: 0.5rem;
         --radius-button: var(--radius-small);
     }
@@ -568,8 +568,8 @@ Components should consume tokens with reasonable fallback values.
 
 ```css
 .ui-button {
-    background-color: var(--color-primary, #262626);
-    color: var(--color-primary-foreground, #ffffff);
+    background-color: var(--color-primary, oklch(0.2686183 0 0));
+    color: var(--color-primary-foreground, oklch(1 0 0));
     border-radius: var(--radius-button, 0.25rem);
 }
 ```
@@ -686,7 +686,7 @@ Consumers can modify global semantic tokens.
 ```css
 @theme {
     --color-primary: oklch(0.55 0.2 250);
-    --color-primary-foreground: white;
+    --color-primary-foreground: oklch(1 0 0);
     --radius-button: 0.5rem;
 }
 ```
