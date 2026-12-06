@@ -1,0 +1,48 @@
+---
+import type { HTMLAttributes, SvgComponent } from "astro/types";
+
+interface Props extends HTMLAttributes<"svg"> {
+    src?: SvgComponent;
+    variant?: "small" | "medium" | "large" | "full-width";
+}
+
+const {
+    src: Svg,
+    variant = "medium",
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const labelled = Boolean(attributes["aria-label"] || attributes["aria-labelledby"]);
+---
+
+{Svg && (
+    <Svg
+        {...attributes}
+        role={attributes.role ?? (labelled ? "img" : undefined)}
+        aria-hidden={attributes["aria-hidden"] ?? (labelled ? undefined : "true")}
+        data-component="icon"
+        data-variant={variant}
+        class:list={["ui-icon", className]}
+    />
+)}
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-icon {
+            display: inline-block;
+            flex: none;
+            inline-size: 1.5em;
+            block-size: auto;
+            max-inline-size: 100%;
+            vertical-align: middle;
+        }
+
+        .ui-icon:not([fill]) { fill: currentColor; }
+        .ui-icon[data-variant="small"] { inline-size: 1em; }
+        .ui-icon[data-variant="large"] { inline-size: 2em; }
+        .ui-icon[data-variant="full-width"] { inline-size: 100%; }
+    }
+</style>
