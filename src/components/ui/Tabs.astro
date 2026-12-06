@@ -3,11 +3,15 @@ import type { HTMLAttributes } from "astro/types";
 import { uid } from "../../utils/unique-ids";
 
 interface Props extends HTMLAttributes<"div"> {
+    /** Accessible name of the tab list. */
+    label?: string;
     variant?: "horizontal" | "side";
     playback?: "manual" | "auto";
 }
 
 const {
+    label,
+    "aria-label": ariaLabel,
     variant = "horizontal",
     playback = "manual",
     class: className,
@@ -15,6 +19,8 @@ const {
 } = Astro.props;
 
 const ids = uid(Astro.locals, "tabs");
+// The name belongs to the tab list, not the wrapper. A consumer's aria-label is moved there.
+const tablistLabel = label ?? ariaLabel ?? "Tabs";
 ---
 
 <constella-tabs
@@ -25,7 +31,7 @@ const ids = uid(Astro.locals, "tabs");
     data-id-prefix={ids}
     class:list={["ui-tabs", className]}
 >
-    <div data-slot="links" hidden><slot name="links" /></div>
+    <div data-slot="links" aria-label={tablistLabel} hidden><slot name="links" /></div>
     <div data-slot="panels"><slot /></div>
     {playback === "auto" && <button type="button" data-slot="toggle" hidden>Pause autoplay</button>}
 </constella-tabs>
@@ -65,7 +71,6 @@ const ids = uid(Astro.locals, "tabs");
             let selected = enabled[0];
 
             tablist.setAttribute("role", "tablist");
-            tablist.setAttribute("aria-label", this.getAttribute("aria-label") ?? "Tabs");
             tablist.setAttribute("aria-orientation", side ? "vertical" : "horizontal");
 
             links.forEach((link, index) => {

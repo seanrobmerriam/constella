@@ -1,43 +1,85 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import Button from "./Button.astro";
+import { slotContent } from "../../utils/slots";
 
-interface Props extends Omit<HTMLAttributes<"dialog">, "open"> {
-    id?: string;
+type Placement = "center" | "side" | "full";
+type Size = "sm" | "md" | "lg";
+type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+
+interface Props extends Omit<HTMLAttributes<"dialog">, "open" | "id" | "title"> {
+    /** Target for data-modal-open, #fragment links, and ?modal= URLs. */
+    id: string;
+    title?: string;
+    titleTag?: HeadingTag;
     label?: string;
-    variant?: "small" | "side-panel" | "full-screen";
+    closeLabel?: string;
+    dismissible?: boolean;
+    placement?: Placement;
+    size?: Size;
 }
 
 const {
     id,
+    title,
+    titleTag: TitleTag = "h2",
     label,
-    variant = "small",
+    closeLabel = "Close",
+    dismissible = true,
+    placement = "center",
+    size = "md",
     class: className,
     ...attributes
 } = Astro.props;
 
-const hasId = Boolean(id?.trim());
-if (import.meta.env.DEV && !hasId) {
-    console.warn("[Constella] Modal needs an id to render.");
+const titleContent = await slotContent(Astro.slots, "title");
+const closeContent = await slotContent(Astro.slots, "close");
+const footerContent = await slotContent(Astro.slots, "footer");
+const hasTitle = Boolean(title || titleContent);
+const titleId = `${id}-title`;
+const consumerLabelledBy = attributes["aria-labelledby"];
+
+if (import.meta.env.DEV && !hasTitle && !label && !attributes["aria-label"] && !consumerLabelledBy) {
+    console.warn(`[Constella] Modal "${id}" has no title or label, so its accessible name falls back to "Dialog".`);
 }
+
+const naming = hasTitle
+    ? { "aria-labelledby": consumerLabelledBy ?? titleId }
+    : consumerLabelledBy
+      ? {}
+      : { "aria-label": label ?? attributes["aria-label"] ?? "Dialog" };
+// closedby="any" lets the browser close the dialog on a backdrop click as well as Escape.
+const dismissal = dismissible ? { closedby: "any", "data-dismissible": "" } : {};
 ---
 
-{hasId && (
-    <dialog
-        {...attributes}
-        {id}
-        aria-label={label ?? attributes["aria-label"] ?? "Dialog"}
-        data-component="modal"
-        data-variant={variant}
-        class:list={["ui-modal", className]}
-    >
+<dialog
+    {...attributes}
+    {...naming}
+    {...dismissal}
+    {id}
+    data-component="modal"
+    data-placement={placement}
+    data-size={size}
+    class:list={["ui-modal", className]}
+>
+    <div data-slot="header">
+        {hasTitle && (
+            <TitleTag id={titleId} data-slot="title">
+                {titleContent ? <Fragment set:html={titleContent} /> : title}
+            </TitleTag>
+        )}
         <form method="dialog" data-slot="close">
-            <Button type="submit" variant="outline">Close</Button>
+            <Button type="submit" variant="outline" aria-label={closeContent ? closeLabel : undefined}>
+                {closeContent ? <Fragment set:html={closeContent} /> : closeLabel}
+            </Button>
         </form>
-        <a href="#" data-slot="fallback-close">Close</a>
-        <div data-slot="content"><slot /></div>
-    </dialog>
-)}
+        <a href="#" data-slot="fallback-close">{closeLabel}</a>
+    </div>
+    <div data-slot="content"><slot /></div>
+    {footerContent && (
+        <div data-slot="footer"><Fragment set:html={footerContent} /></div>
+    )}
+</dialog>
 
 <script>
     const triggers = new WeakMap<HTMLDialogElement, HTMLElement>();
@@ -69,7 +111,7 @@ if (import.meta.env.DEV && !hasId) {
 
     function initializeModals() {
         for (const dialog of document.querySelectorAll<HTMLElement>('dialog[data-component="modal"]')) {
-            dialog.dataset.modalReady = "";
+            dialog.toggleAttribute("data-modal-ready", true);
         }
         openFromLocation();
     }
@@ -100,6 +142,20 @@ if (import.meta.env.DEV && !hasId) {
         openModal(dialog, trigger);
     });
 
+    // Browsers without closedby support: close a dismissible dialog when a click lands on its
+    // backdrop. Clicks on the dialog's own padding also target the dialog, so compare the
+    // click position with the dialog's box.
+    const supportsClosedBy = "closedBy" in HTMLDialogElement.prototype;
+    document.addEventListener("click", (event) => {
+        const dialog = event.target;
+        if (supportsClosedBy || !(dialog instanceof HTMLDialogElement) || !dialog.open
+            || dialog.dataset.component !== "modal" || !dialog.hasAttribute("data-dismissible")) return;
+        const box = dialog.getBoundingClientRect();
+        const inside = event.clientX >= box.left && event.clientX <= box.right
+            && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) dialog.close();
+    });
+
     document.addEventListener("close", (event) => {
         const dialog = event.target;
         if (!(dialog instanceof HTMLDialogElement) || dialog.dataset.component !== "modal") return;
@@ -126,11 +182,15 @@ if (import.meta.env.DEV && !hasId) {
     @layer theme, base, components, utilities;
 
     @layer components {
+        /* Base */
+
         .ui-modal {
+            --modal-inline-size: 32rem;
+
             position: fixed;
             inset: 0;
             box-sizing: border-box;
-            inline-size: min(32rem, calc(100% - 2rem));
+            inline-size: min(var(--modal-inline-size), calc(100% - 2rem));
             max-inline-size: none;
             max-block-size: calc(100dvh - 2rem);
             margin: auto;
@@ -147,7 +207,26 @@ if (import.meta.env.DEV && !hasId) {
             background: var(--color-modal-backdrop, oklch(0 0 0 / 50%));
         }
 
-        .ui-modal[data-variant="side-panel"] {
+        /* Focus */
+
+        .ui-modal [data-slot="fallback-close"]:focus-visible {
+            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
+            outline-offset: var(--focus-offset, 2px);
+        }
+
+        /* Sizes (center placement) */
+
+        .ui-modal[data-size="sm"] {
+            --modal-inline-size: 24rem;
+        }
+
+        .ui-modal[data-size="lg"] {
+            --modal-inline-size: 48rem;
+        }
+
+        /* Placements */
+
+        .ui-modal[data-placement="side"] {
             inset-inline-start: auto;
             inline-size: min(28rem, 100%);
             block-size: 100dvh;
@@ -156,7 +235,7 @@ if (import.meta.env.DEV && !hasId) {
             border-radius: 0;
         }
 
-        .ui-modal[data-variant="full-screen"] {
+        .ui-modal[data-placement="full"] {
             inline-size: 100%;
             block-size: 100dvh;
             max-block-size: none;
@@ -164,15 +243,40 @@ if (import.meta.env.DEV && !hasId) {
             border-radius: 0;
         }
 
-        .ui-modal > [data-slot="close"] {
+        /* Slots */
+
+        .ui-modal > [data-slot="header"] {
             display: flex;
-            justify-content: flex-end;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-2, 0.75rem);
             margin-block-end: var(--space-2, 0.75rem);
         }
 
-        .ui-modal > [data-slot="fallback-close"] {
+        .ui-modal [data-slot="title"] {
+            margin: 0;
+            font-size: var(--text-large, 1.125rem);
+            line-height: var(--leading-medium, 1.3);
+        }
+
+        .ui-modal [data-slot="close"] {
+            display: flex;
+            margin-inline-start: auto;
+        }
+
+        .ui-modal [data-slot="fallback-close"] {
             display: none;
         }
+
+        .ui-modal > [data-slot="footer"] {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: var(--space-2, 0.75rem);
+            margin-block-start: var(--space-3, 1rem);
+        }
+
+        /* No-JavaScript fragment fallback */
 
         .ui-modal:not([open]):target:not([data-modal-ready]) {
             display: block;
@@ -180,13 +284,13 @@ if (import.meta.env.DEV && !hasId) {
             box-shadow: 0 0 0 100vmax var(--color-modal-backdrop, oklch(0 0 0 / 50%));
         }
 
-        .ui-modal:not([open]):target:not([data-modal-ready]) > [data-slot="close"] {
+        .ui-modal:not([open]):target:not([data-modal-ready]) [data-slot="close"] {
             display: none;
         }
 
-        .ui-modal:not([open]):target:not([data-modal-ready]) > [data-slot="fallback-close"] {
+        .ui-modal:not([open]):target:not([data-modal-ready]) [data-slot="fallback-close"] {
             display: inline-block;
-            margin-block-end: var(--space-2, 0.75rem);
+            margin-inline-start: auto;
             text-decoration: underline;
         }
     }

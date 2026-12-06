@@ -8,7 +8,7 @@ interface Props extends HTMLAttributes<"header"> {
 }
 
 const {
-    logoHref = "/",
+    logoHref = import.meta.env.BASE_URL,
     navigationLabel = "Main",
     class: className,
     ...attributes
@@ -53,6 +53,14 @@ const panelId = uid(Astro.locals, "nav-panel");
 
             toggle.addEventListener("click", () => {
                 setExpanded(toggle.getAttribute("aria-expanded") !== "true");
+            });
+
+            // Following a link inside the open panel closes it, so a same-page link or a
+            // client-side navigation does not leave the panel covering the content.
+            panel.addEventListener("click", (event) => {
+                if (header.dataset.navOpen !== "true" || toggle.getClientRects().length === 0
+                    || !(event.target instanceof Element) || !event.target.closest("a[href]")) return;
+                setExpanded(false);
             });
 
             header.addEventListener("keydown", (event) => {

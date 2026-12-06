@@ -10,7 +10,6 @@ interface Props extends Omit<HTMLAttributes<"input">, "type" | "value" | "min" |
     max?: number;
     step?: number | "any";
     unit?: string;
-    required?: boolean;
 }
 
 const {
@@ -21,7 +20,6 @@ const {
     step = 1,
     unit,
     name,
-    required = false,
     id,
     class: className,
     ...attributes
@@ -30,10 +28,9 @@ const {
 const inputId = id ?? uid(Astro.locals, "range");
 ---
 
-<div data-component="range" data-required={required || undefined} class:list={["ui-range", className]}>
+<div data-component="range" class:list={["ui-range", className]}>
     <label for={inputId} data-slot="label">
         {label}
-        {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
     </label>
     <input
         {...attributes}

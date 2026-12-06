@@ -40,9 +40,9 @@ import Fieldset from "../components/ui/Fieldset.astro";
 | --- | --- | --- | --- |
 | `type` | `"checkbox" \| "radio"` | `"checkbox"` | Native input type. |
 | `name` | `string` | Slug of the label | Form submission key. Give radios in the same group a shared name. |
-| `label` | `string` | `"Option"` | Visible and accessible label. |
+| `label` | `string` | Required | Visible and accessible label. |
 | `value` | `string` | `"on"` (browser default) | Submitted value when checked. |
-| `variant` | `"default" \| "toggle" \| "chip"` | `"default"` | Native indicator, switch-shaped indicator, or outlined pill. |
+| `variant` | `"default" \| "toggle" \| "chip"` | `"default"` | Native indicator, on/off switch, or outlined pill. `toggle` is available only when `type` is `"checkbox"`. |
 | `checked` | `boolean` | `false` | Initial selection. |
 | `required` | `boolean` | `false` | Requires a checked checkbox or one selected radio in the group. |
 | `class` | `string` | Omitted | Classes merged with `ui-choice` on the label wrapper. |
@@ -53,4 +53,6 @@ Pass the same explicit `name` to every radio in a group. Pass `name=""` to omit 
 
 Style the wrapper with `.ui-choice`, `[data-component="choice"]`, `[data-variant]`, or `[data-required]`. The input and label text expose `data-slot="control"` and `data-slot="label"`. Toggles also expose an `indicator` slot hook, and required choices expose `required-indicator`. Set `--color-choice-accent` to change the accent color of visible native indicators.
 
-Choice supports native keyboard selection and visible focus in every variant. Use a [Fieldset](/docs/components/fieldset) with a legend when the options share a question.
+Choice supports native keyboard selection and visible focus in every variant.
+
+A `toggle` renders `role="switch"` on its checkbox, so assistive technologies announce it as a switch that is on or off rather than a checkbox that is checked. Space changes its state, as with any checkbox. Radios cannot be toggles, because a radio cannot be switched off by itself. Use a [Fieldset](/docs/components/fieldset) with a legend when the options share a question.

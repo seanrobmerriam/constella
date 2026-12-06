@@ -37,7 +37,7 @@ import Card from "../components/ui/Card.astro";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | Omitted | Names the slider region. |
+| `label` | `string` | `"Slides"` | Accessible name of the scrollable track, which has `role="group"`. |
 | `variant` | `"bleed" \| "crop-start" \| "contained"` | `"contained"` | Controls how the track extends beyond its container. |
 | `xsmall` | `number` | `1` | Slides in view below `30rem`. |
 | `small` | `number` | Inherits `xsmall` | Slides in view from `30rem`. |
@@ -53,4 +53,22 @@ Slide counts must be finite numbers greater than zero. Invalid counts fall back 
 - `bleed` extends to both viewport edges from a centered page container.
 - `crop-start` keeps the container's inline start edge and extends to the opposite viewport edge.
 
-Use a centered parent without overflow clipping for the viewport-edge layouts. Native section attributes are forwarded. Target `data-component="slider"`, `data-variant`, or `data-slot="track"` for styling. Set `--spacing-slider` to change the gap.
+Use a centered parent without overflow clipping for the edge-to-edge layouts. They extend to the edges of the nearest ancestor with `container-type: inline-size`. Give a full-width ancestor, such as `body`, that container type:
+
+```css
+body {
+    container-type: inline-size;
+}
+```
+
+Without a container, the layouts extend to the viewport edges. On systems with classic scrollbars the viewport is wider than the page by the scrollbar's width, so the page can scroll sideways by that amount.
+
+## Accessibility
+
+The track is focusable so keyboard users can scroll it with the arrow keys. It has `role="group"` and takes its accessible name from `label`, which defaults to `"Slides"`. Pass a `label` that describes the content, such as `"Recent work"`.
+
+Native section attributes, such as `aria-labelledby`, are forwarded to the root `<section>`.
+
+## Styling
+
+Target `data-component="slider"`, `data-variant`, or `data-slot="track"` for styling. Set `--spacing-slider` to change the gap.
