@@ -1,0 +1,90 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Variant = "stack" | "columns" | "thirds" | "inline";
+type LegendStyle = "heading" | "label" | "hidden";
+
+interface Props extends HTMLAttributes<"fieldset"> {
+    variant?: Variant;
+    legend?: string;
+    legendStyle?: LegendStyle;
+}
+
+const {
+    variant = "stack",
+    legend,
+    legendStyle = "heading",
+    class: className,
+    ...attributes
+} = Astro.props;
+---
+
+<fieldset
+    {...attributes}
+    data-component="fieldset"
+    data-variant={variant}
+    data-legend-style={legendStyle}
+    class:list={["ui-fieldset", className]}
+>
+    {legend && <legend data-slot="legend">{legend}</legend>}
+    <div data-slot="fields"><slot /></div>
+</fieldset>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-fieldset {
+            min-inline-size: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .ui-fieldset > [data-slot="legend"] {
+            margin-block-end: 0.5rem;
+            padding: 0;
+        }
+
+        .ui-fieldset[data-legend-style="heading"] > [data-slot="legend"] {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .ui-fieldset[data-legend-style="label"] > [data-slot="legend"] {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .ui-fieldset[data-legend-style="hidden"] > [data-slot="legend"] {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .ui-fieldset > [data-slot="fields"] {
+            display: grid;
+            gap: var(--spacing-fieldset, 0.75rem);
+        }
+
+        @media (width >= 48rem) {
+            .ui-fieldset[data-variant="columns"] > [data-slot="fields"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .ui-fieldset[data-variant="thirds"] > [data-slot="fields"] {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .ui-fieldset[data-variant="inline"] > [data-slot="fields"] {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: end;
+            }
+        }
+    }
+</style>

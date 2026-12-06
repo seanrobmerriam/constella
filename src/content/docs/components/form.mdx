@@ -1,0 +1,60 @@
+---
+title: Form
+slug: docs/components/form
+description: Post native form fields to an endpoint and show inline submission feedback.
+---
+
+Form posts the fields in its default slot to the URL supplied in `action`. A successful HTTP response replaces the fields with a confirmation. A failed response or network error shows an error below the fields and preserves the entered values so the user can retry.
+
+## Usage
+
+```astro
+---
+import Form from "../components/ui/Form.astro";
+import Fieldset from "../components/ui/Fieldset.astro";
+import Input from "../components/ui/Input.astro";
+import Textarea from "../components/ui/Textarea.astro";
+import Button from "../components/ui/Button.astro";
+---
+
+<Form
+    name="contact"
+    action="/api/contact"
+    successMessage="Thanks. We received your message."
+    errorMessage="We could not send your message. Please try again."
+>
+    <Fieldset legend="Contact details" variant="columns">
+        <Input variant="first-name" name="firstName" required />
+        <Input variant="email" name="email" required />
+    </Fieldset>
+    <Textarea label="Message" name="message" required />
+    <Button type="submit">Send message</Button>
+</Form>
+```
+
+Replace `/api/contact` with your POST endpoint. Return a successful HTTP status after accepting a submission and an error status when the submission should be retried or corrected.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | Omitted | Native form name. |
+| `action` | `string` | Current page URL | POST destination. |
+| `successMessage` | `string` | “Thanks. Your submission was sent.” | Confirmation shown in place of the fields. |
+| `errorMessage` | `string` | “This could not be sent. Please try again.” | Message shown below the fields on failure. |
+| `class` | `string` | Omitted | Classes merged with `ui-form`. |
+
+The default slot contains the fields and submit controls. Native form attributes such as `id`, `autocomplete`, `enctype`, and `novalidate` are forwarded. For file uploads, set `enctype="multipart/form-data"`.
+
+## Submission behavior
+
+- Native validation runs before the form submits.
+- Form sends URL-encoded fields by default. It also supports the native multipart and plain-text encodings.
+- Cross-origin endpoints need to allow the page's origin through CORS for Form to read the response.
+- With JavaScript disabled, the browser posts directly to the endpoint and displays its response. Other browsing targets and submit controls using GET or dialog mode also use native submission.
+
+## Styling and accessibility
+
+The root exposes `data-component="form"` and `data-state` values `idle`, `sending`, `success`, and `error`. Target `data-slot="fields"`, `"success"`, or `"error"` to style each region. `--spacing-form` controls spacing between fields and beneath them when an error appears.
+
+The confirmation is announced as a status update, and errors use an alert region. When a successful submission hides a focused control, focus moves to the confirmation.
