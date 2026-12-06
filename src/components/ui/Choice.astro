@@ -1,0 +1,122 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"input">, "type" | "value" | "checked" | "required"> {
+    type?: "checkbox" | "radio";
+    label?: string;
+    value?: string;
+    variant?: "default" | "toggle" | "chip";
+    checked?: boolean;
+    required?: boolean;
+}
+
+const {
+    type = "checkbox",
+    name,
+    label = "Option",
+    value,
+    variant = "default",
+    checked = false,
+    required = false,
+    class: className,
+    ...attributes
+} = Astro.props;
+---
+
+<label
+    data-component="choice"
+    data-variant={variant}
+    data-required={required || undefined}
+    class:list={["ui-choice", className]}
+>
+    <input {...attributes} {type} {name} {value} {checked} {required} data-slot="control" />
+    {variant === "toggle" && <span data-slot="indicator" aria-hidden="true"></span>}
+    <span data-slot="label">
+        {label}
+        {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
+    </span>
+</label>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-choice {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-block-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .ui-choice > [data-slot="control"] {
+            flex: none;
+            inline-size: 1rem;
+            block-size: 1rem;
+            margin: 0;
+            accent-color: var(--color-choice-accent, auto);
+            cursor: inherit;
+        }
+
+        .ui-choice:has(> [data-slot="control"]:disabled) {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .ui-choice:has(> [data-slot="control"]:focus-visible) {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-choice[data-variant="toggle"] {
+            position: relative;
+        }
+
+        .ui-choice[data-variant="toggle"] > [data-slot="control"] {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            opacity: 0;
+        }
+
+        .ui-choice > [data-slot="indicator"] {
+            position: relative;
+            box-sizing: border-box;
+            flex: none;
+            inline-size: 2rem;
+            block-size: 1.125rem;
+            border: 1px solid currentColor;
+            border-radius: 1rem;
+        }
+
+        .ui-choice > [data-slot="indicator"]::after {
+            position: absolute;
+            inset-block-start: 0.125rem;
+            inset-inline-start: 0.125rem;
+            inline-size: 0.75rem;
+            block-size: 0.75rem;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .ui-choice > [data-slot="control"]:checked + [data-slot="indicator"] {
+            background: color-mix(in srgb, currentColor 20%, transparent);
+        }
+
+        .ui-choice > [data-slot="control"]:checked + [data-slot="indicator"]::after {
+            inset-inline-start: calc(100% - 0.875rem);
+        }
+
+        .ui-choice[data-variant="chip"] {
+            padding: 0.25rem 0.625rem;
+            border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+            border-radius: 1rem;
+        }
+
+        .ui-choice[data-variant="chip"]:has(> [data-slot="control"]:checked) {
+            border-color: currentColor;
+            background: color-mix(in srgb, currentColor 12%, transparent);
+        }
+    }
+</style>

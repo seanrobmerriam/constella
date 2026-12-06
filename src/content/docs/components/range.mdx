@@ -1,0 +1,48 @@
+---
+title: Range
+slug: docs/components/range
+description: A native slider with configurable bounds, step, and a live value readout.
+---
+
+import Range from "../../../components/ui/Range.astro";
+import "../../../styles/docs-examples.css";
+
+<form id="range-preview" class="not-content mx-auto grid max-w-xl gap-6 px-6 py-12" aria-label="Range examples">
+    <Range label="Volume" name="volume" value={60} step={5} unit="%" />
+    <Range label="Distance" name="distance" min={1} max={10} step={0.5} value={3.5} unit="km" />
+    <button type="reset" class="justify-self-start rounded border px-3 py-1">Reset sliders</button>
+</form>
+
+Range renders a native slider. Its readout follows changes from the keyboard or pointer and updates when the surrounding form is reset.
+
+## Usage
+
+```astro
+---
+import Range from "../components/ui/Range.astro";
+---
+
+<Range label="Volume" name="volume" min={0} max={100} step={5} value={60} unit="%" />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Value"` | Visible and accessible field label. |
+| `value` | `number` | Browser midpoint | Initial slider value, normalized by the browser to the bounds and step. |
+| `min` | `number` | `0` | Lower bound. |
+| `max` | `number` | `100` | Upper bound. |
+| `step` | `number \| "any"` | `1` | Value interval. Use `"any"` to allow any value inside the bounds. |
+| `unit` | `string` | Omitted | Suffix for the readout and spoken value. |
+| `name` | `string` | Omitted | Form submission key. |
+| `required` | `boolean` | `false` | Displays the required marker. Native range inputs always have a value. |
+| `class` | `string` | Omitted | Classes merged with `ui-range` on the wrapper. |
+
+Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded. The form submits the numeric value without the unit.
+
+## Styling and accessibility
+
+Target `.ui-range`, `[data-component="range"]`, or `[data-required]` on the wrapper. The label, input, and readout expose `data-slot="label"`, `"control"`, and `"output"`. Required markers expose `data-slot="required-indicator"`. Set `--color-range-accent` to change the native accent color.
+
+The slider keeps native keyboard and focus behavior. With JavaScript disabled, the slider remains usable and the readout stays hidden.

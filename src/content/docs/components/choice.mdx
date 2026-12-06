@@ -1,0 +1,56 @@
+---
+title: Choice
+slug: docs/components/choice
+description: A native checkbox or radio styled as a default control, toggle, or chip.
+---
+
+import Choice from "../../../components/ui/Choice.astro";
+import Fieldset from "../../../components/ui/Fieldset.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="choice-variants-preview" class="not-content grid gap-6 px-6 py-12" aria-label="Choice examples">
+    <Choice label="Email me a receipt" name="receipt" checked />
+    <Choice variant="toggle" label="Enable reminders" name="reminders" />
+    <Fieldset legend="Delivery frequency" variant="inline" legendStyle="label">
+        <Choice type="radio" variant="chip" label="Weekly" name="frequency" value="weekly" checked />
+        <Choice type="radio" variant="chip" label="Monthly" name="frequency" value="monthly" />
+    </Fieldset>
+</section>
+
+Choice renders a native checkbox or radio inside its label. The variant controls how the choice is displayed.
+
+## Usage
+
+```astro
+---
+import Choice from "../components/ui/Choice.astro";
+import Fieldset from "../components/ui/Fieldset.astro";
+---
+
+<Choice variant="toggle" label="Enable reminders" name="reminders" />
+<Fieldset legend="Delivery frequency" variant="inline">
+    <Choice type="radio" variant="chip" label="Weekly" name="frequency" value="weekly" checked />
+    <Choice type="radio" variant="chip" label="Monthly" name="frequency" value="monthly" />
+</Fieldset>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | `"checkbox" \| "radio"` | `"checkbox"` | Native input type. |
+| `name` | `string` | Omitted | Form submission key. Give radios in the same group a shared name. |
+| `label` | `string` | `"Option"` | Visible and accessible label. |
+| `value` | `string` | `"on"` (browser default) | Submitted value when checked. |
+| `variant` | `"default" \| "toggle" \| "chip"` | `"default"` | Native indicator, switch-shaped indicator, or outlined pill. |
+| `checked` | `boolean` | `false` | Initial selection. |
+| `required` | `boolean` | `false` | Requires a checked checkbox or one selected radio in the group. |
+| `class` | `string` | Omitted | Classes merged with `ui-choice` on the label wrapper. |
+
+Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded.
+
+## Styling and accessibility
+
+Style the wrapper with `.ui-choice`, `[data-component="choice"]`, `[data-variant]`, or `[data-required]`. The input and label text expose `data-slot="control"` and `data-slot="label"`. Toggles also expose an `indicator` slot hook, and required choices expose `required-indicator`. Set `--color-choice-accent` to change the accent color of visible native indicators.
+
+Choice supports native keyboard selection and visible focus in every variant. Use a [Fieldset](/docs/components/fieldset) with a legend when the options share a question.

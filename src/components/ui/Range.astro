@@ -1,0 +1,119 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"input">, "type" | "value" | "min" | "max" | "step" | "required"> {
+    label?: string;
+    value?: number;
+    min?: number;
+    max?: number;
+    step?: number | "any";
+    unit?: string;
+    required?: boolean;
+}
+
+const {
+    label = "Value",
+    value,
+    min = 0,
+    max = 100,
+    step = 1,
+    unit,
+    name,
+    required = false,
+    id,
+    class: className,
+    ...attributes
+} = Astro.props;
+
+const inputId = id ?? `range-${crypto.randomUUID()}`;
+---
+
+<div data-component="range" data-required={required || undefined} class:list={["ui-range", className]}>
+    <label for={inputId} data-slot="label">
+        {label}
+        {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
+    </label>
+    <input
+        {...attributes}
+        id={inputId}
+        type="range"
+        {name}
+        {min}
+        {max}
+        {step}
+        {value}
+        data-slot="control"
+    />
+    <output for={inputId} data-slot="output" data-unit={unit} aria-hidden="true" hidden></output>
+</div>
+
+<script>
+    function initializeRanges() {
+        for (const range of document.querySelectorAll<HTMLElement>('[data-component="range"]')) {
+            const input = range.querySelector<HTMLInputElement>(':scope > [data-slot="control"]');
+            const output = range.querySelector<HTMLOutputElement>(':scope > [data-slot="output"]');
+            if (!input || !output || !output.hidden) continue;
+
+            const unit = output.dataset.unit;
+            const update = () => {
+                const valueText = unit ? `${input.value} ${unit}` : input.value;
+                output.value = valueText;
+                if (unit) input.setAttribute("aria-valuetext", valueText);
+            };
+
+            update();
+            output.hidden = false;
+            input.addEventListener("input", update);
+            input.addEventListener("change", update);
+            input.form?.addEventListener("reset", () => setTimeout(update, 0));
+        }
+    }
+
+    initializeRanges();
+    document.addEventListener("astro:page-load", initializeRanges);
+</script>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-range {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 0.375rem 0.75rem;
+            min-inline-size: 0;
+        }
+
+        .ui-range > [data-slot="label"] {
+            grid-column: 1 / -1;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .ui-range > [data-slot="control"] {
+            inline-size: 100%;
+            min-inline-size: 0;
+            min-block-size: 1.5rem;
+            margin: 0;
+            accent-color: var(--color-range-accent, auto);
+            cursor: pointer;
+        }
+
+        .ui-range > [data-slot="control"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-range > [data-slot="control"]:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .ui-range > [data-slot="output"] {
+            font-size: 0.875rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+</style>
