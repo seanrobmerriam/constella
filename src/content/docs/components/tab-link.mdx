@@ -1,0 +1,37 @@
+---
+title: TabLink
+slug: docs/components/tab-link
+description: A native button that selects the corresponding panel in Tabs.
+---
+
+Place TabLink in the `links` slot of [Tabs](/docs/components/tabs). The enclosing Tabs pairs it with a panel by position and supplies the accessibility state and keyboard navigation.
+
+## Usage
+
+```astro
+---
+import Tabs from "../components/ui/Tabs.astro";
+import TabLink from "../components/ui/TabLink.astro";
+---
+
+<Tabs aria-label="Project phases">
+    <Fragment slot="links">
+        <TabLink>Strategy</TabLink>
+        <TabLink>Design</TabLink>
+    </Fragment>
+    <p>Define the goals.</p>
+    <p>Sketch the workflow.</p>
+</Tabs>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `class` | `string` | Omitted | Classes merged with `ui-tab-link`. |
+
+The default slot supplies the tab label. Native button attributes such as `disabled` and `aria-label` are forwarded. TabLink renders with `type="button"`.
+
+## Styling and accessibility
+
+Target `.ui-tab-link` or `data-component="tab-link"`. Tabs sets `aria-selected` and moves focus among enabled tabs. Give each control a descriptive name.

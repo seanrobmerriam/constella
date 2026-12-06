@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Header from "./Header.astro";
+
+interface Props extends HTMLAttributes<"details"> {
+    heading?: string;
+    headingTag?: "h2" | "h3" | "h4" | "h5" | "h6";
+    open?: boolean;
+}
+
+const {
+    heading = "Details",
+    headingTag = "h3",
+    open = false,
+    name,
+    class: className,
+    ...attributes
+} = Astro.props;
+---
+
+<details
+    data-accordion-pending={open ? "open" : "closed"}
+    {open}
+    {name}
+    {...attributes}
+    data-component="accordion-item"
+    class:list={["ui-accordion-item", className]}
+>
+    <summary data-slot="trigger">
+        <Header tag={headingTag} variant="h5">{heading}</Header>
+    </summary>
+    <div data-slot="content"><slot /></div>
+</details>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-accordion-item {
+            border-block-end: 1px solid var(--color-accordion-border, color-mix(in srgb, currentColor 25%, transparent));
+        }
+
+        .ui-accordion-item > [data-slot="trigger"] {
+            display: list-item;
+            padding-block: 0.625rem;
+            cursor: pointer;
+        }
+
+        .ui-accordion-item > [data-slot="trigger"] > .ui-header {
+            display: inline;
+        }
+
+        .ui-accordion-item > [data-slot="trigger"]:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        .ui-accordion-item > [data-slot="content"] {
+            padding-block-end: 0.75rem;
+        }
+    }
+</style>

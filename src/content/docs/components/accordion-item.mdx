@@ -1,0 +1,42 @@
+---
+title: AccordionItem
+slug: docs/components/accordion-item
+description: A native disclosure with a heading and a content panel.
+---
+
+import AccordionItem from "../../../components/ui/AccordionItem.astro";
+
+<div id="accordion-item-preview" class="not-content">
+    <AccordionItem heading="What do you need from me?" headingTag="h3" open>
+        <p>Draft content, images, and a point of contact.</p>
+    </AccordionItem>
+</div>
+
+AccordionItem renders a `details` element with a `summary` containing the heading. Place it inside an [Accordion](/docs/components/accordion) to control how it opens alongside its siblings.
+
+## Usage
+
+```astro
+---
+import AccordionItem from "../components/ui/AccordionItem.astro";
+---
+
+<AccordionItem heading="What do you need from me?" headingTag="h3">
+    <p>Draft content, images, and a point of contact.</p>
+</AccordionItem>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `heading` | `string` | `"Details"` | Text of the disclosure heading. |
+| `headingTag` | `"h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"h3"` | Heading level. |
+| `open` | `boolean` | `false` | Opens the item initially, subject to its Accordion's settings. |
+| `class` | `string` | Omitted | Classes merged with `ui-accordion-item`. |
+
+The default slot contains the panel content. Native details attributes are forwarded. A parent Accordion supplies the group name for single-open behavior.
+
+## Styling and accessibility
+
+Target `data-component="accordion-item"`, `data-slot="trigger"`, or `data-slot="content"`. Set `--color-accordion-border` to adjust the divider. Choose a heading level that fits the page structure.
