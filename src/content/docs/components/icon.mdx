@@ -1,0 +1,44 @@
+---
+title: Icon
+slug: docs/components/icon
+description: Render an imported SVG inline at a size relative to surrounding text.
+---
+
+import Icon from "../../../components/ui/Icon.astro";
+import arrow from "../../../assets/icons/arrow-right.svg";
+import "../../../styles/docs-examples.css";
+
+<div id="icon-preview" class="not-content flex flex-wrap items-center gap-6 px-6 py-12">
+    <p><Icon src={arrow} variant="small" /> Small</p>
+    <p><Icon src={arrow} /> Medium</p>
+    <p><Icon src={arrow} variant="large" /> Large</p>
+    <p class="w-12"><Icon src={arrow} variant="full-width" aria-label="Right arrow" /></p>
+</div>
+
+Icon renders an imported SVG inline, so it can respond to the surrounding text color and font size. Use `currentColor` for strokes or fills that should track the text color.
+
+## Usage
+
+```astro
+---
+import Icon from "../components/ui/Icon.astro";
+import arrow from "../assets/icons/arrow-right.svg";
+---
+
+<Icon src={arrow} variant="small" />
+<Icon src={arrow} aria-label="Right arrow" />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `SvgComponent` | Omitted | An SVG imported as an Astro component. Omit it to render nothing. |
+| `variant` | `"small" \| "medium" \| "large" \| "full-width"` | `"medium"` | Width of `1em`, `1.5em`, `2em`, or the container's full width. Height follows the artwork. |
+| `class` | `string` | Omitted | Classes merged with `ui-icon`. |
+
+Native SVG attributes are forwarded. Target `data-component="icon"` or `data-variant` to customize the SVG.
+
+## Accessibility
+
+Icons are decorative by default. Use `aria-label` or `aria-labelledby` for a meaningful icon. When the icon accompanies visible link or button text, let that text name the control.

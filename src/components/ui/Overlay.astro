@@ -1,0 +1,51 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+    variant?: "solid" | "gradient";
+    strength?: number;
+}
+
+const {
+    variant = "solid",
+    strength = 50,
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const amount = Number.isFinite(strength) ? Math.min(100, Math.max(0, strength)) : 50;
+const mergedStyle = typeof style === "string"
+    ? `--overlay-strength: ${amount}%; ${style}`
+    : { "--overlay-strength": `${amount}%`, ...style };
+---
+
+<div
+    {...attributes}
+    aria-hidden="true"
+    style={mergedStyle}
+    data-component="overlay"
+    data-variant={variant}
+    class:list={["ui-overlay", className]}
+></div>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-overlay {
+            --overlay-color: color-mix(in srgb, var(--color-overlay-tint, #000) var(--overlay-strength, 50%), transparent);
+
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background-color: var(--overlay-color);
+        }
+
+        .ui-overlay[data-variant="gradient"] {
+            background-color: transparent;
+            background-image: linear-gradient(to bottom, transparent, var(--overlay-color));
+        }
+    }
+</style>

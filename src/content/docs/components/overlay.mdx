@@ -1,0 +1,53 @@
+---
+title: Overlay
+slug: docs/components/overlay
+description: Add a solid or gradient tint between media and overlaid text.
+---
+
+import Overlay from "../../../components/ui/Overlay.astro";
+import Img from "../../../components/ui/Img.astro";
+import Header from "../../../components/ui/Header.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="overlay-preview" class="not-content grid gap-4 sm:grid-cols-2" aria-label="Overlay examples">
+    <figure class="relative isolate">
+        <Img src="/docs/media/video-preview.jpg" width={480} height={270} />
+        <Overlay variant="solid" strength={65} />
+        <Header tag="h2" variant="h4" class="absolute inset-x-4 bottom-4 text-white">Solid tint</Header>
+    </figure>
+    <figure class="relative isolate">
+        <Img src="/docs/media/video-preview.jpg" width={480} height={270} />
+        <Overlay variant="gradient" strength={80} />
+        <Header tag="h2" variant="h4" class="absolute inset-x-4 bottom-4 text-white">Gradient tint</Header>
+    </figure>
+</section>
+
+Overlay covers its positioned container. Render it after the media and before the positioned content you want above it. It stays out of the accessibility tree and lets pointer events pass through.
+
+## Usage
+
+```astro
+---
+import Img from "../components/ui/Img.astro";
+import Overlay from "../components/ui/Overlay.astro";
+import Header from "../components/ui/Header.astro";
+---
+
+<figure class="relative isolate">
+    <Img src="/showreel-still.jpg" alt="" />
+    <Overlay variant="gradient" strength={70} />
+    <Header tag="h3" class="absolute inset-x-4 bottom-4 text-white">Text over media</Header>
+</figure>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"solid" \| "gradient"` | `"solid"` | Even tint or a tint that darkens from the visual top to the bottom. |
+| `strength` | `number` | `50` | Opacity from `0` to `100` at the tint's darkest point. Out-of-range values are clamped. |
+| `class` | `string` | Omitted | Classes merged with `ui-overlay`. |
+
+Native wrapper attributes are forwarded. Target `data-component="overlay"` or `data-variant`. Set `--color-overlay-tint` to use a color other than the default black.
+
+Use a solid tint when text spans the image, or a gradient when text sits near the bottom. Check contrast against the underlying image.

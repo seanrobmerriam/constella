@@ -1,0 +1,59 @@
+---
+title: Video
+slug: docs/components/video
+description: A native video player that can reserve its aspect ratio before loading.
+---
+
+import Video from "../../../components/ui/Video.astro";
+import "../../../styles/docs-examples.css";
+
+<figure id="video-preview" class="not-content mx-auto max-w-xl">
+    <Video src="/docs/media/video-preview.mp4" thumbnail="/docs/media/video-preview.jpg" aria-label="Animated gradient" preload="none" />
+</figure>
+
+Video reserves the frame's height before media metadata arrives. It uses native playback controls by default.
+
+## Usage
+
+```astro
+---
+import Video from "../components/ui/Video.astro";
+---
+
+<Video src="/showreel.mp4" thumbnail="/showreel-still.jpg" variant="16-9" />
+<Video src="/showreel.mp4" variant="custom" ratio="21 / 9" />
+```
+
+## Aspect ratios
+
+| Variant | Frame |
+| --- | --- |
+| `2-1`, `16-9`, `3-2`, `5-4` | Landscape. |
+| `1-1` | Square. |
+| `4-5`, `2-3` | Portrait. |
+| `custom` | Uses the CSS ratio supplied in `ratio`. |
+| `auto` | Uses the native ratio. Supply native `width` and `height` up front to reserve space before loading. |
+
+<figure id="video-custom-preview" class="not-content mx-auto max-w-xl">
+    <Video src="/docs/media/video-preview.mp4" poster="/docs/media/video-preview.jpg" variant="custom" ratio="21 / 9" transparent preload="none" aria-label="Animated gradient in a wide frame" />
+</figure>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | Omitted | Video URL. You can also provide native source elements in the default slot. |
+| `thumbnail` | `string \| ImageMetadata` | Omitted | Poster URL or imported image. Takes precedence over the native `poster` attribute. |
+| `variant` | `"2-1" \| "16-9" \| "3-2" \| "5-4" \| "1-1" \| "4-5" \| "2-3" \| "custom" \| "auto"` | `"16-9"` | Frame aspect ratio. |
+| `ratio` | `string` | `"16 / 9"` for custom | CSS aspect ratio for `custom` only. |
+| `loop` | `boolean` | `false` | Restarts playback at the end. |
+| `autoplay` | `boolean` | `false` | Requests automatic playback, subject to browser policy. |
+| `muted` | `boolean` | `false` | Starts with audio muted. |
+| `transparent` | `boolean` | `false` | Fits the whole source inside the frame and removes the placeholder tint. |
+| `class` | `string` | Omitted | Classes merged with `ui-video`. |
+
+Native video attributes are forwarded, including `poster`, `preload`, and `controls`. The default slot accepts `source`, caption `track`, and fallback content. The component renders when it has a URL or default slot content.
+
+## Styling and accessibility
+
+Target `data-component="video"`, `data-variant`, or `data-transparent`. Set `--color-video-placeholder` to change the default tint. Keep controls available for viewer-controlled playback and provide captions when the audio conveys information.

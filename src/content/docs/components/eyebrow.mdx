@@ -1,0 +1,41 @@
+---
+title: Eyebrow
+slug: docs/components/eyebrow
+description: A compact label with a marker or filled pill.
+---
+
+import Eyebrow from "../../../components/ui/Eyebrow.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="eyebrow-preview" class="not-content flex flex-wrap items-center gap-6 px-6 py-12">
+    <Eyebrow>Default marker</Eyebrow>
+    <Eyebrow variant="tag" tag="span">Filled pill</Eyebrow>
+</div>
+
+Eyebrow adds a short label above a heading or beside text. Its type size stays the same across semantic tags.
+
+## Usage
+
+```astro
+---
+import Eyebrow from "../components/ui/Eyebrow.astro";
+---
+
+<Eyebrow>Case study</Eyebrow>
+<Eyebrow variant="tag" tag="span">New</Eyebrow>
+<Eyebrow tag="h2">Project notes</Eyebrow>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "tag"` | `"default"` | Adds a marker beside the text or places it in a filled pill. |
+| `tag` | `"span" \| "p" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"p"` | Native element for the label. |
+| `class` | `string` | Omitted | Classes merged with `ui-eyebrow`. |
+
+The default slot supplies the label content. Native attributes for the chosen element are forwarded.
+
+## Styling and accessibility
+
+Target `data-component="eyebrow"` or `data-variant` to style the label. Set `--color-eyebrow-marker` or `--color-eyebrow-tag` to change the marker or pill fill. Use a heading tag when the label introduces a section in the page outline.
