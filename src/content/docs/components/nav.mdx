@@ -1,0 +1,62 @@
+---
+title: Nav
+slug: docs/components/nav
+description: A site header with a logo, navigation links, and a collapsible panel on narrow screens.
+---
+
+import Nav from "../../../components/ui/Nav.astro";
+import NavLink from "../../../components/ui/NavLink.astro";
+
+<section id="nav-preview" class="not-content" aria-label="Navigation example">
+    <Nav navigationLabel="Example navigation">
+        <strong slot="logo">Constella</strong>
+        <li><NavLink href="/docs/components/button">Button</NavLink></li>
+        <li><NavLink href="/docs/components/card">Card</NavLink></li>
+        <li><NavLink href="/docs/components/nav" aria-current="page">Nav</NavLink></li>
+    </Nav>
+</section>
+
+Nav renders a site header with a linked logo and a navigation list. Below `40rem`, the Menu button opens and closes the list as an inline panel.
+
+## Usage
+
+```astro
+---
+import Nav from "../components/ui/Nav.astro";
+import NavLink from "../components/ui/NavLink.astro";
+---
+
+<Nav>
+    <strong slot="logo">Constella</strong>
+    <li><NavLink href="/docs/components/button">Button</NavLink></li>
+    <li><NavLink href="/docs/components/card">Card</NavLink></li>
+</Nav>
+```
+
+Keep each [NavLink](/docs/components/nav-link) inside an `<li>` to preserve the list structure.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `logoHref` | `string` | `"/"` | Destination for the logo link. |
+| `navigationLabel` | `string` | `"Main"` | Accessible name for the navigation landmark. |
+| `class` | `string` | Omitted | Classes merged with `ui-nav`. |
+
+Native header attributes are forwarded to the root.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | Navigation items, rendered inside a `ul`. |
+| `logo` | Text or an image with useful alt text. Defaults to “Home”. |
+| `toggle` | Menu button contents. Defaults to “Menu”. Provide an accessible name if using an icon alone. |
+
+## Styling
+
+The root exposes `data-component="nav"`. Target `data-slot="logo"`, `"toggle"`, `"panel"`, or `"links"` to style a region. Override `--spacing-nav`, `--padding-nav`, or `--color-nav-border` to adjust the layout and dividers.
+
+## Accessibility
+
+Activate Menu to show or hide the narrow-screen panel. Press Escape while inside the open navigation to close it and return focus to Menu. On wider screens the links stay visible. Without JavaScript the list remains visible at every width.

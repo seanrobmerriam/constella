@@ -1,0 +1,44 @@
+---
+title: NavLink
+slug: docs/components/nav-link
+description: A native anchor for navigation lists with text supplied through its default slot.
+---
+
+import NavLink from "../../../components/ui/NavLink.astro";
+
+<p id="nav-link-preview" class="not-content">
+    <NavLink href="/docs/components/nav">View the Nav documentation</NavLink>
+</p>
+
+NavLink renders an anchor with the supplied destination and slot content.
+
+## Usage
+
+```astro
+---
+import NavLink from "../components/ui/NavLink.astro";
+---
+
+<li>
+    <NavLink href="/docs/components/nav" aria-current="page">Nav</NavLink>
+</li>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `href` | `string` | Omitted | Link destination. Without it, the anchor is a non-interactive placeholder. |
+| `class` | `string` | Omitted | Classes merged with `ui-nav-link`. |
+
+Native anchor attributes such as `id`, `target`, `rel`, and `aria-current` are forwarded.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | Visible link text. |
+
+## Styling and accessibility
+
+Use `.ui-nav-link` or `[data-component="nav-link"]` to customize the anchor. Use descriptive link text and set `aria-current="page"` for the link to the current page. The component underlines that link and provides a visible keyboard focus outline.
