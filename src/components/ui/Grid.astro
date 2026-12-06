@@ -1,0 +1,114 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"div"> & (
+    | {
+        variant?: "columns";
+        xsmall?: number;
+        small?: number;
+        medium?: number;
+        large?: number;
+        minColumnWidth?: never;
+        maxColumnCount?: never;
+    }
+    | {
+        variant: "autofit" | "autofill";
+        minColumnWidth?: number;
+        maxColumnCount?: number;
+        xsmall?: never;
+        small?: never;
+        medium?: never;
+        large?: never;
+    }
+);
+
+const {
+    variant = "columns",
+    xsmall,
+    small,
+    medium,
+    large,
+    minColumnWidth = 12,
+    maxColumnCount,
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const count = (value: number | undefined, fallback: number) =>
+    value !== undefined && Number.isInteger(value) && value >= 1 && value <= 12 ? value : fallback;
+const base = count(xsmall, 1);
+const smallColumns = count(small, base);
+const mediumColumns = count(medium, smallColumns);
+const minimum = Number.isFinite(minColumnWidth) && minColumnWidth > 0 ? minColumnWidth : 12;
+
+const layout = variant === "columns"
+    ? {
+        "--grid-xsmall": base,
+        "--grid-small": smallColumns,
+        "--grid-medium": mediumColumns,
+        "--grid-large": count(large, mediumColumns),
+    }
+    : {
+        "--grid-min-column": `${minimum}rem`,
+        "--grid-max-count": count(maxColumnCount, 12),
+    };
+
+const mergedStyle = typeof style === "string"
+    ? Object.entries(layout).map(([key, value]) => `${key}: ${value}`).join("; ") + "; " + style
+    : { ...layout, ...style };
+---
+
+<div
+    {...attributes}
+    style={mergedStyle}
+    data-component="grid"
+    data-variant={variant}
+    class:list={["ui-grid", className]}
+>
+    <slot />
+</div>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-grid {
+            --grid-gap: var(--site-gutter, 1rem);
+
+            display: grid;
+            gap: var(--grid-gap);
+            inline-size: 100%;
+            min-inline-size: 0;
+        }
+
+        .ui-grid[data-variant="columns"] {
+            --grid-count: var(--grid-xsmall);
+
+            grid-template-columns: repeat(var(--grid-count), minmax(0, 1fr));
+        }
+
+        .ui-grid:is([data-variant="autofit"], [data-variant="autofill"]) {
+            --grid-cap-width: calc((100% - (var(--grid-max-count) - 1) * var(--grid-gap)) / var(--grid-max-count));
+            --grid-cap-zero-gap: calc(100% / (var(--grid-max-count) + 1) + 0.1px);
+            --grid-track-width: min(100%, max(var(--grid-min-column), var(--grid-cap-width), var(--grid-cap-zero-gap)));
+
+            grid-template-columns: repeat(var(--grid-repeat), minmax(var(--grid-track-width), 1fr));
+        }
+
+        .ui-grid[data-variant="autofit"] { --grid-repeat: auto-fit; }
+        .ui-grid[data-variant="autofill"] { --grid-repeat: auto-fill; }
+
+        @media (width >= 30rem) {
+            .ui-grid[data-variant="columns"] { --grid-count: var(--grid-small); }
+        }
+
+        @media (width >= 48rem) {
+            .ui-grid[data-variant="columns"] { --grid-count: var(--grid-medium); }
+        }
+
+        @media (width >= 64rem) {
+            .ui-grid[data-variant="columns"] { --grid-count: var(--grid-large); }
+        }
+    }
+</style>

@@ -1,0 +1,93 @@
+---
+title: ContentWrapper
+slug: docs/components/content-wrapper
+description: Arrange content into stacks, columns, breakouts, sticky layouts, or a media card.
+---
+
+import ContentWrapper from "../../../components/ui/ContentWrapper.astro";
+import Section from "../../../components/ui/Section.astro";
+import Header from "../../../components/ui/Header.astro";
+import Paragraph from "../../../components/ui/Paragraph.astro";
+import Img from "../../../components/ui/Img.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="content-wrapper-preview" class="not-content grid gap-8">
+    <ContentWrapper id="content-columns-demo" variant="columns" reverse>
+        <Header tag="h2">Two columns</Header>
+        <Paragraph>The first column holds the default slot.</Paragraph>
+        <Paragraph slot="column2">The second slot comes first in this reversed layout.</Paragraph>
+    </ContentWrapper>
+    <Section paddingTop="even" paddingBottom="even" theme="light">
+        <ContentWrapper id="content-breakout-demo" variant="breakout">
+            <Header tag="h2">Breakout</Header>
+            <Paragraph>The visual reaches beyond the centered container.</Paragraph>
+            <Img slot="column2" src="/docs/media/video-preview.jpg" width={480} height={270} />
+        </ContentWrapper>
+    </Section>
+    <ContentWrapper id="content-sticky-demo" variant="sticky">
+        <Header tag="h2">Sticky content</Header>
+        <Paragraph>The first column stays in view on wider screens.</Paragraph>
+        <Paragraph slot="column2">The second column scrolls normally.</Paragraph>
+    </ContentWrapper>
+    <ContentWrapper id="content-card-demo" variant="card" mediaOpacity={35}>
+        <Header tag="h2">Media card</Header>
+        <Paragraph>The visual sits behind the content.</Paragraph>
+        <Img slot="column2" src="/docs/media/video-preview.jpg" width={480} height={270} />
+    </ContentWrapper>
+</div>
+
+Use ContentWrapper inside a section to change how its content is arranged. The two-column layouts stack below `64rem`.
+
+## Usage
+
+```astro
+---
+import ContentWrapper from "../components/ui/ContentWrapper.astro";
+import Header from "../components/ui/Header.astro";
+import Paragraph from "../components/ui/Paragraph.astro";
+---
+
+<ContentWrapper variant="columns" reverse>
+    <Header tag="h2">Project brief</Header>
+    <Paragraph slot="column2">The second slot appears first in reading order.</Paragraph>
+</ContentWrapper>
+```
+
+## Layouts
+
+| Variant | Arrangement |
+| --- | --- |
+| `stack` | One column. Set `centered` to center its content. |
+| `auto-width` | Fits the wrapper to its content. |
+| `columns` | Two equal columns with a wider gap at desktop widths. |
+| `breakout` | The second column extends to the outer edge of its Section on desktop. |
+| `contain` | Two equal columns held inside the container with the site gutter between them. |
+| `sticky` | The first column stays in view while the second scrolls past on desktop. |
+| `card` | The second slot becomes a decorative media layer behind text on a dark surface. |
+
+When only one column is supplied, two-column variants use the available width for it.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"stack" \| "auto-width" \| "columns" \| "breakout" \| "contain" \| "sticky" \| "card"` | `"stack"` | Layout. |
+| `centered` | `boolean` | `false` | Centers content. Available on `stack`. |
+| `reverse` | `boolean` | `false` | Puts the second slot first at all widths. Available on `columns`, `breakout`, `contain`, and `sticky`. |
+| `mediaOpacity` | `number` | `70` | Opacity of the decorative visual from 0 to 100. Available on `card`. Invalid values fall back to 70. |
+| `column1Class` | `string` | Omitted | Classes for the default-slot wrapper. |
+| `column2Class` | `string` | Omitted | Classes for the second-column wrapper. |
+| `class` | `string` | Omitted | Classes merged with `ui-content-wrapper`. |
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | Primary content. |
+| `column2` | Secondary content for the two-column layouts, or decorative media for `card`. |
+
+## Styling and accessibility
+
+Native wrapper attributes are forwarded. Target `data-component="content-wrapper"`, `data-variant`, or the `column1` and `column2` slot hooks. The root also exposes `data-centered`, `data-reverse`, `data-two-columns`, and `data-media` when those states apply.
+
+Use `--spacing-content` for the gap inside a column, `--site-gutter` between columns, and `--content-sticky-offset` for the sticky column's top inset. Set `--padding-content-card` or `--radius-content-card` to customize the card. Check foreground contrast when choosing card media and opacity.

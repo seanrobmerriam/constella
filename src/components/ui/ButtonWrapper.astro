@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+    marginTop?: "default" | `${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}` | "auto";
+}
+
+const { marginTop = "default", class: className, style, ...attributes } = Astro.props;
+const margin = marginTop === "default" ? undefined
+    : marginTop === "auto" ? "auto"
+    : `calc(${Number(marginTop)} * var(--spacing, 0.25rem))`;
+const mergedStyle = margin === undefined ? style
+    : typeof style === "string" ? `--button-wrapper-margin: ${margin}; ${style}`
+    : { "--button-wrapper-margin": margin, ...style };
+---
+
+<div
+    {...attributes}
+    style={mergedStyle}
+    data-component="button-wrapper"
+    data-margin-top={marginTop}
+    class:list={["ui-button-wrapper", className]}
+>
+    <slot />
+</div>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-button-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: var(--layout-align, start);
+            gap: var(--spacing-button-wrapper, 0.5rem);
+            margin-block-start: var(--button-wrapper-margin, 0.75rem);
+        }
+    }
+</style>

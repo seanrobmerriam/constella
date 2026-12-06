@@ -1,0 +1,72 @@
+---
+title: Grid
+slug: docs/components/grid
+description: Arrange repeated items in responsive, fixed-count or automatically sized columns.
+---
+
+import Grid from "../../../components/ui/Grid.astro";
+import Card from "../../../components/ui/Card.astro";
+import "../../../styles/docs-examples.css";
+
+<div id="grid-preview" class="not-content">
+    <Grid id="grid-columns-demo" xsmall={2} medium={4} class="gap-2">
+        <Card heading="Northwind" />
+        <Card heading="Lantern" />
+        <Card heading="Fieldnote" />
+        <Card heading="Mosaic" />
+    </Grid>
+</div>
+
+Grid arranges each direct child in its own track. Set counts per breakpoint or let the available width determine the count.
+
+## Usage
+
+```astro
+---
+import Grid from "../components/ui/Grid.astro";
+import Card from "../components/ui/Card.astro";
+---
+
+<Grid xsmall={2} medium={4} class="gap-2">
+    <Card heading="Northwind" />
+    <Card heading="Lantern" />
+    <Card heading="Fieldnote" />
+    <Card heading="Mosaic" />
+</Grid>
+```
+
+## Auto-fit and auto-fill
+
+Auto-fit expands the items to occupy available columns. Auto-fill reserves empty tracks when space permits.
+
+<div id="grid-auto-preview" class="not-content">
+    <p>Auto-fit</p>
+    <Grid id="grid-autofit-demo" variant="autofit" minColumnWidth={10} maxColumnCount={3}>
+        <Card heading="Northwind" />
+        <Card heading="Lantern" />
+    </Grid>
+    <p>Auto-fill</p>
+    <Grid id="grid-autofill-demo" variant="autofill" minColumnWidth={10} maxColumnCount={3}>
+        <Card heading="Northwind" />
+        <Card heading="Lantern" />
+    </Grid>
+</div>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"columns" \| "autofit" \| "autofill"` | `"columns"` | How the number of tracks is determined. |
+| `xsmall` | `number` (integer 1–12) | `1` | Fixed count below `30rem`. |
+| `small` | `number` (integer 1–12) | Inherits `xsmall` | Fixed count from `30rem` up. |
+| `medium` | `number` (integer 1–12) | Inherits `small` | Fixed count from `48rem` up. |
+| `large` | `number` (integer 1–12) | Inherits `medium` | Fixed count from `64rem` up. |
+| `minColumnWidth` | `number` (positive rem) | `12` | Minimum desired track width for automatic modes. A smaller container uses one shrinking track. |
+| `maxColumnCount` | `number` (integer 1–12) | `12` | Track count cap for automatic modes. |
+| `class` | `string` | Omitted | Classes merged with `ui-grid`. |
+
+The default slot holds the grid items. Fixed counts apply to `columns` only. An invalid count falls back as if it were omitted.
+
+## Styling
+
+Native wrapper attributes are forwarded. Target `data-component="grid"` or `data-variant`. The default gap uses `--site-gutter` with a `1rem` fallback. A Tailwind `gap-*` utility can override it on one instance.

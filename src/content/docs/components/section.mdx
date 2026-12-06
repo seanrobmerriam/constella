@@ -1,0 +1,87 @@
+---
+title: Section
+slug: docs/components/section
+description: A themed page band with fluid vertical padding and a centered content container.
+---
+
+import Section from "../../../components/ui/Section.astro";
+import Header from "../../../components/ui/Header.astro";
+import Paragraph from "../../../components/ui/Paragraph.astro";
+import Img from "../../../components/ui/Img.astro";
+import Overlay from "../../../components/ui/Overlay.astro";
+
+<div id="section-preview" class="not-content">
+    <Section id="section-band-demo" theme="dark" paddingTop="small" paddingBottom="small" gap="4" align="center" containerAttrs={{ id: "section-container-demo" }}>
+        <Img slot="background" src="/docs/media/video-preview.jpg" width={480} height={270} />
+        <Overlay slot="background" variant="gradient" strength={85} />
+        <Header tag="h2" variant="h1">A page band with its own rhythm</Header>
+        <Paragraph>Background media fills the band. The content stays centered inside it.</Paragraph>
+    </Section>
+</div>
+
+Section renders a native section and centers its content in a capped container. Use it for page bands with their own theme, spacing, or background.
+
+## Usage
+
+```astro
+---
+import Section from "../components/ui/Section.astro";
+import Header from "../components/ui/Header.astro";
+import Paragraph from "../components/ui/Paragraph.astro";
+---
+
+<Section theme="dark" paddingTop="large" align="center">
+    <Header tag="h2">A centered section</Header>
+    <Paragraph>The container controls the space between its children.</Paragraph>
+</Section>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | `"inherit" \| "light" \| "dark" \| "brand"` | `"inherit"` | Band colors. Brand uses `--color-brand` and `--color-brand-foreground`. |
+| `paddingTop` | `"none" \| "even" \| "small" \| "medium" \| "large" \| "navoverlap"` | `"medium"` | Space above the content. |
+| `paddingBottom` | Same as `paddingTop` | `"medium"` | Space below the content. |
+| `gap` | `"0"`–`"8"`, `"small"`, `"medium"`, or `"large"` | `"8"` | Gap between direct children. Numeric steps follow the Tailwind spacing scale. |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Inline alignment for content and nested layout wrappers. |
+| `fullHeight` | `boolean` | `false` | Gives the band a minimum height of one viewport. |
+| `containerClass` | `string` | Omitted | Classes for the inner container. |
+| `containerAttrs` | `HTMLAttributes<"div">` | Omitted | Attributes for the inner container. Its `class` merges with `containerClass`. |
+| `class` | `string` | Omitted | Classes merged with `ui-section`. |
+
+Native section attributes, including `id`, `data-*`, and `aria-*`, are forwarded to the outer band.
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| Default | Content inside the centered container. |
+| `background` | Decorative layers that fill the band in slot order, behind the content. The layers ignore pointer and keyboard interaction. |
+
+```astro
+<Section theme="dark">
+    <Img slot="background" src="/showreel-still.jpg" alt="" />
+    <Overlay slot="background" variant="gradient" strength={80} />
+    <Header tag="h2" variant="display">Text over media</Header>
+</Section>
+```
+
+Import `Img` and `Overlay` from `src/components/ui` when using them in the background slot.
+
+## Spacing
+
+| Name | Range at the default root font size |
+| --- | --- |
+| `small` | 48–80px |
+| `medium` | 64–112px |
+| `large` | 88–160px |
+| `navoverlap` | 160–224px |
+| `even` | The horizontal site margin |
+| `none` | Zero |
+
+Use `paddingTop="navoverlap"` when a fixed navigation bar overlaps the first band.
+
+## Styling hooks
+
+Target `data-component="section"`, `data-theme`, `data-align`, or `data-full-height`. The inner elements expose `data-slot="container"` and `data-slot="background"`. Set `--site-margin` for the horizontal gutter and `--section-max-width` for the content cap, which defaults to `72rem`.

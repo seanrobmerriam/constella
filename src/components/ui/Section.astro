@@ -1,0 +1,148 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type FluidSpace = "small" | "medium" | "large";
+type Padding = "none" | "even" | FluidSpace | "navoverlap";
+type Gap = `${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}` | FluidSpace;
+
+interface Props extends HTMLAttributes<"section"> {
+    theme?: "inherit" | "light" | "dark" | "brand";
+    paddingTop?: Padding;
+    paddingBottom?: Padding;
+    gap?: Gap;
+    align?: "start" | "center" | "end";
+    fullHeight?: boolean;
+    containerClass?: string;
+    containerAttrs?: HTMLAttributes<"div">;
+}
+
+const {
+    theme = "inherit",
+    paddingTop = "medium",
+    paddingBottom = "medium",
+    gap = "8",
+    align = "start",
+    fullHeight = false,
+    containerClass,
+    containerAttrs = {},
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const { class: containerAttrsClass, ...innerAttributes } = containerAttrs;
+const spaces = {
+    none: "0rem",
+    even: "var(--section-site-margin)",
+    small: "var(--section-space-small)",
+    medium: "var(--section-space-medium)",
+    large: "var(--section-space-large)",
+    navoverlap: "var(--section-space-navoverlap)",
+};
+const gapSize = gap === "small" || gap === "medium" || gap === "large"
+    ? spaces[gap]
+    : `calc(${Number(gap)} * var(--spacing, 0.25rem))`;
+const layout = {
+    "--section-padding-top": spaces[paddingTop],
+    "--section-padding-bottom": spaces[paddingBottom],
+    "--section-gap": gapSize,
+    "--layout-align": align,
+};
+const mergedStyle = typeof style === "string"
+    ? Object.entries(layout).map(([key, value]) => `${key}: ${value}`).join("; ") + "; " + style
+    : { ...layout, ...style };
+---
+
+<section
+    {...attributes}
+    style={mergedStyle}
+    data-component="section"
+    data-theme={theme}
+    data-align={align}
+    data-full-height={fullHeight || undefined}
+    class:list={["ui-section", className]}
+>
+    {Astro.slots.has("background") && (
+        <div data-slot="background" inert aria-hidden="true">
+            <slot name="background" />
+        </div>
+    )}
+    <div {...innerAttributes} data-slot="container" class:list={[containerClass, containerAttrsClass]}>
+        <slot />
+    </div>
+</section>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-section {
+            --section-site-margin: var(--site-margin, clamp(1rem, 3vw, 3rem));
+            --section-space-small: clamp(3rem, 2rem + 4vw, 5rem);
+            --section-space-medium: clamp(4rem, 2.5rem + 6vw, 7rem);
+            --section-space-large: clamp(5.5rem, 3.25rem + 9vw, 10rem);
+            --section-space-navoverlap: clamp(10rem, 8rem + 8vw, 14rem);
+
+            position: relative;
+            isolation: isolate;
+            container-type: inline-size;
+            box-sizing: border-box;
+            padding-block: var(--section-padding-top) var(--section-padding-bottom);
+        }
+
+        .ui-section[data-full-height] {
+            min-block-size: 100dvh;
+        }
+
+        .ui-section[data-theme="light"] {
+            color-scheme: light;
+            background-color: var(--color-section-light, #fff);
+            color: var(--color-section-light-foreground, #171717);
+        }
+
+        .ui-section[data-theme="dark"] {
+            color-scheme: dark;
+            background-color: var(--color-section-dark, #171717);
+            color: var(--color-section-dark-foreground, #fff);
+        }
+
+        .ui-section[data-theme="brand"] {
+            background-color: var(--color-brand, #262626);
+            color: var(--color-brand-foreground, #fff);
+        }
+
+        .ui-section > [data-slot="container"] {
+            --layout-edge-distance: max(var(--section-site-margin), (100cqi - var(--section-max-width, 72rem)) / 2);
+
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: var(--layout-align, start);
+            gap: var(--section-gap);
+            inline-size: min(calc(100% - 2 * var(--section-site-margin)), var(--section-max-width, 72rem));
+            min-inline-size: 0;
+            margin-inline: auto;
+            text-align: var(--layout-align, start);
+        }
+
+        .ui-section > [data-slot="background"] {
+            position: absolute;
+            inset: 0;
+            overflow: clip;
+            pointer-events: none;
+        }
+
+        .ui-section > [data-slot="background"] > :where(*) {
+            position: absolute;
+            inset: 0;
+            inline-size: 100%;
+            block-size: 100%;
+            max-inline-size: none;
+        }
+
+        .ui-section > [data-slot="background"] > :where(img, video):not([data-transparent]) {
+            object-fit: cover;
+        }
+    }
+</style>

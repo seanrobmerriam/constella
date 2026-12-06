@@ -1,0 +1,160 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type ColumnVariant = "columns" | "breakout" | "contain" | "sticky";
+type Props = HTMLAttributes<"div"> & {
+    column1Class?: string;
+    column2Class?: string;
+} & (
+    | { variant?: "stack"; centered?: boolean; reverse?: never; mediaOpacity?: never }
+    | { variant: "auto-width"; centered?: never; reverse?: never; mediaOpacity?: never }
+    | { variant: ColumnVariant; centered?: never; reverse?: boolean; mediaOpacity?: never }
+    | { variant: "card"; centered?: never; reverse?: never; mediaOpacity?: number }
+);
+
+const {
+    variant = "stack",
+    centered = false,
+    reverse = false,
+    mediaOpacity = 70,
+    column1Class,
+    column2Class,
+    class: className,
+    style,
+    ...attributes
+} = Astro.props;
+
+const twoColumn = variant === "columns" || variant === "breakout" || variant === "contain" || variant === "sticky";
+const hasColumn1 = Astro.slots.has("default");
+const hasColumn2 = Astro.slots.has("column2") && (twoColumn || variant === "card");
+const reversed = twoColumn && reverse && hasColumn1 && hasColumn2;
+const validOpacity = Number.isFinite(mediaOpacity) && mediaOpacity >= 0 && mediaOpacity <= 100;
+
+if (variant === "card" && !validOpacity && import.meta.env.DEV) {
+    console.warn("[Constella] ContentWrapper mediaOpacity must be between 0 and 100. Using 70.");
+}
+
+const opacity = (validOpacity ? mediaOpacity : 70) / 100;
+const mergedStyle = variant !== "card" ? style
+    : typeof style === "string" ? `--content-media-opacity: ${opacity}; ${style}`
+    : { "--content-media-opacity": opacity, ...style };
+---
+
+<div
+    {...attributes}
+    style={mergedStyle}
+    data-component="content-wrapper"
+    data-variant={variant}
+    data-centered={(variant === "stack" && centered) || undefined}
+    data-reverse={reversed || undefined}
+    data-two-columns={(twoColumn && hasColumn1 && hasColumn2) || undefined}
+    data-media={(variant === "card" && hasColumn2) || undefined}
+    class:list={["ui-content-wrapper", className]}
+>
+    {reversed && <div data-slot="column2" class:list={[column2Class]}><slot name="column2" /></div>}
+    {hasColumn1 && <div data-slot="column1" class:list={[column1Class]}><slot /></div>}
+    {hasColumn2 && !reversed && (
+        <div
+            data-slot="column2"
+            class:list={[column2Class]}
+            inert={variant === "card" || undefined}
+            aria-hidden={variant === "card" ? "true" : undefined}
+        >
+            <slot name="column2" />
+        </div>
+    )}
+</div>
+
+<style is:global>
+    @layer theme, base, components, utilities;
+
+    @layer components {
+        .ui-content-wrapper {
+            display: grid;
+            gap: var(--site-gutter, 1rem);
+            inline-size: 100%;
+            min-inline-size: 0;
+        }
+
+        .ui-content-wrapper > :is([data-slot="column1"], [data-slot="column2"]) {
+            display: flex;
+            flex-direction: column;
+            align-items: var(--layout-align, start);
+            gap: var(--spacing-content, 0.75rem);
+            min-inline-size: 0;
+            text-align: var(--layout-align, start);
+        }
+
+        .ui-content-wrapper[data-centered] {
+            --layout-align: center;
+        }
+
+        .ui-content-wrapper[data-variant="auto-width"] {
+            inline-size: fit-content;
+            max-inline-size: 100%;
+        }
+
+        .ui-content-wrapper[data-variant="contain"] {
+            align-items: start;
+            column-gap: var(--site-gutter, 1rem);
+        }
+
+        .ui-content-wrapper[data-variant="card"] {
+            position: relative;
+            isolation: isolate;
+            box-sizing: border-box;
+            align-content: center;
+            min-block-size: 16rem;
+            padding: var(--padding-content-card, clamp(1rem, 5vw, 3rem));
+            overflow: clip;
+            border-radius: var(--radius-content-card, 0.25rem);
+            color-scheme: dark;
+            background: var(--color-section-dark, #171717);
+            color: var(--color-section-dark-foreground, #fff);
+        }
+
+        .ui-content-wrapper[data-variant="card"] > [data-slot="column2"] {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            opacity: var(--content-media-opacity, 0.7);
+            pointer-events: none;
+        }
+
+        .ui-content-wrapper[data-variant="card"] > [data-slot="column2"] > :where(*) {
+            position: absolute;
+            inset: 0;
+            inline-size: 100%;
+            block-size: 100%;
+            max-inline-size: none;
+        }
+
+        .ui-content-wrapper[data-variant="card"] > [data-slot="column2"] > :where(img, video):not([data-transparent]) {
+            object-fit: cover;
+        }
+
+        @media (width >= 64rem) {
+            .ui-content-wrapper[data-two-columns] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .ui-content-wrapper[data-variant="columns"] {
+                column-gap: var(--section-space-small, clamp(3rem, 2rem + 4vw, 5rem));
+            }
+
+            .ui-content-wrapper[data-variant="breakout"][data-two-columns] > [data-slot="column2"] {
+                inline-size: calc(100% + var(--layout-edge-distance, 0px));
+            }
+
+            .ui-content-wrapper[data-variant="breakout"][data-reverse] > [data-slot="column2"] {
+                justify-self: end;
+            }
+
+            .ui-content-wrapper[data-variant="sticky"][data-two-columns] > [data-slot="column1"] {
+                position: sticky;
+                inset-block-start: var(--content-sticky-offset, var(--section-site-margin, 1rem));
+                align-self: start;
+            }
+        }
+    }
+</style>
