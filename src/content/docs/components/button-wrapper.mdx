@@ -1,0 +1,51 @@
+---
+title: ButtonWrapper
+slug: docs/components/button-wrapper
+description: Group buttons in a wrapping row that follows its layout alignment.
+---
+
+import ButtonWrapper from "../../../components/ui/ButtonWrapper.astro";
+import Button from "../../../components/ui/Button.astro";
+import Section from "../../../components/ui/Section.astro";
+import Paragraph from "../../../components/ui/Paragraph.astro";
+
+<div id="button-wrapper-preview" class="not-content">
+    <Section paddingTop="even" paddingBottom="even" gap="0" align="center">
+        <Paragraph>Choose how you want to continue.</Paragraph>
+        <ButtonWrapper id="button-wrapper-centered-demo" marginTop="6">
+            <Button>Continue</Button>
+            <Button variant="outline">Back</Button>
+            <Button as="a" variant="link" href="#usage">View example</Button>
+        </ButtonWrapper>
+    </Section>
+</div>
+
+ButtonWrapper lays out actions in a row that wraps on narrow screens. It follows the alignment inherited from Section or ContentWrapper.
+
+## Usage
+
+```astro
+---
+import Button from "../components/ui/Button.astro";
+import ButtonWrapper from "../components/ui/ButtonWrapper.astro";
+---
+
+<ButtonWrapper>
+    <Button>Continue</Button>
+    <Button variant="outline">Back</Button>
+    <Button as="a" variant="link" href="/guides">Guides</Button>
+</ButtonWrapper>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `marginTop` | `"default"`, `"0"`–`"8"`, or `"auto"` | `"default"` | Uses the built-in `0.75rem`, a Tailwind spacing step, or auto margin. In a flex column with available space, auto pushes the row to the bottom. |
+| `class` | `string` | Omitted | Classes merged with `ui-button-wrapper`. |
+
+Native wrapper attributes are forwarded. The default slot contains the actions.
+
+## Styling
+
+Target `data-component="button-wrapper"` or `data-margin-top`. Use `--spacing-button-wrapper` to change the gap and `--layout-align` or a Tailwind justify utility to set alignment.
