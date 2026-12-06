@@ -2,7 +2,7 @@
 import { SITE_DESCRIPTION, SITE_NAME } from "../../consts";
 import type { SeoProps } from "../../types";
 import { isNoindexRoute } from "../../utils/seo";
-import siteMark from "../../assets/icons/constella-mark.svg";
+import { favicon, siteIconLinks } from "../../utils/site-icons";
 
 type Props = SeoProps;
 
@@ -49,7 +49,8 @@ const structuredData = schema === false || excluded ? []
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical.href} data-component="base-head" />
-<link rel="icon" type="image/svg+xml" href={siteMark.src} />
+<link rel="icon" href={favicon(base)} sizes="any" />
+{siteIconLinks(base).map((attrs) => <link {...attrs} />)}
 {Astro.site && <link rel="sitemap" type="application/xml" href={sitemapHref} />}
 {excluded && <meta name="robots" content="noindex" />}
 
