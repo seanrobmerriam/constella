@@ -1,0 +1,69 @@
+---
+title: Select
+slug: docs/components/select
+description: A native select with custom options and presets for months, days, states, and years.
+---
+
+import Select from "../../../components/ui/Select.astro";
+import "../../../styles/docs-examples.css";
+
+<section id="select-variants-preview" class="not-content grid gap-4 px-6 py-12 sm:grid-cols-2" aria-label="Select examples">
+    <Select label="Delivery method" name="delivery" options={["Pickup", { value: "ship", label: "Ship to me" }]} required />
+    <Select variant="month" name="month" value="03" />
+    <Select variant="day" name="day" />
+    <Select variant="state" name="state" value="CA" />
+    <Select variant="year" name="year" from={2020} to={2026} />
+</section>
+
+Select pairs a native dropdown with a label. Supply your own list or choose a preset.
+
+## Usage
+
+```astro
+---
+import Select from "../components/ui/Select.astro";
+---
+
+<Select
+    label="Delivery method"
+    name="delivery"
+    placeholder="Choose a delivery method"
+    options={["Pickup", { value: "ship", label: "Ship to me" }]}
+    required
+/>
+<Select variant="year" name="year" from={2020} to={2026} value="2025" />
+```
+
+## Variants
+
+| Variant | Submitted values |
+| --- | --- |
+| `list` | Each string or the `value` of an option object. |
+| `month` | `01` through `12`, with English month names as labels. |
+| `day` | `01` through `31`. |
+| `state` | Postal abbreviations for the 50 U.S. states. |
+| `year` | Years from `to` down to `from`, inclusive. |
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"list" \| "month" \| "day" \| "state" \| "year"` | `"list"` | Option source. |
+| `options` | `(string \| { value: string; label: string })[]` | `[]` | Options for `list` only. A string supplies both the label and the submitted value. |
+| `from` | `number` | `to - 100` | Earliest year for `year` only. |
+| `to` | `number` | Current render year | Latest year for `year` only. |
+| `label` | `string` | Variant label | Visible and accessible field label. |
+| `value` | `string \| number \| string[]` | Omitted | Initial selection. Use a string array with native `multiple`. |
+| `name` | `string` | Omitted | Form submission key. |
+| `placeholder` | `string` | `"Select an option"` | Empty option for dropdowns without a custom empty option. |
+| `required` | `boolean` | `false` | Requires a selection using native validation. |
+| `labelHidden` | `boolean` | `false` | Visually hides the label while preserving its accessible name. |
+| `class` | `string` | Omitted | Classes merged with `ui-select` on the label wrapper. |
+
+Native attributes such as `id`, `multiple`, `disabled`, and `aria-describedby` are forwarded to the select. Required dropdowns disable the generated empty option, and optional dropdowns let users select it to clear a choice.
+
+## Styling
+
+Target `.ui-select`, `[data-component="select"]`, or `[data-variant]` on the wrapper. It also exposes `data-required` and `data-label-hidden` when enabled. The label, asterisk, and select use `data-slot="label"`, `"required-indicator"`, and `"control"`.
+
+Set `--color-select-border`, `--color-select-background`, or `--radius-select` to adjust the control.
