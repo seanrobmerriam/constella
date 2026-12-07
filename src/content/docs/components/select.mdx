@@ -1,69 +1,372 @@
 ---
 title: Select
 slug: docs/components/select
-description: A native select with custom options and presets for months, days, states, and years.
+description: A labeled native select with your own options or presets for months, days, U.S. states, and years.
 ---
+
+{/* docs-check: omit Sizes — Select has no size prop yet; sizes are planned for a later release, and `size` is the native visible-rows attribute for now */}
 
 import Select from "../../../components/ui/Select.astro";
 import "../../../styles/docs-examples.css";
 
-<section id="select-variants-preview" class="not-content grid gap-4 px-6 py-12 sm:grid-cols-2" aria-label="Select examples">
+<div id="select-preview" class="not-content mb-4 grid gap-4 px-6 py-12 sm:grid-cols-2 sm:px-12">
     <Select label="Delivery method" name="delivery" options={["Pickup", { value: "ship", label: "Ship to me" }]} required />
-    <Select variant="month" name="month" value="03" />
-    <Select variant="day" name="day" />
-    <Select variant="state" name="state" value="CA" />
-    <Select variant="year" name="year" from={2020} to={2026} />
-</section>
+    <Select variant="state" label="State" name="state" value="CA" description="Where the order ships." />
+</div>
 
-Select pairs a native dropdown with a label. Supply your own list or choose a preset.
+Select renders a native `<select>` with a visible `<label>`, optional help text, and an
+optional error message. Pass your own options, or choose a preset that generates months,
+days, U.S. states, or a range of years.
 
-## Usage
+The root is a `<div>` with the classes `ui-select` and `ui-field`. Customize it with design
+tokens, Tailwind utilities on `class`, or CSS selectors on its data attributes.
+
+## Import
 
 ```astro
 ---
 import Select from "../components/ui/Select.astro";
 ---
-
-<Select
-    label="Delivery method"
-    name="delivery"
-    placeholder="Choose a delivery method"
-    options={["Pickup", { value: "ship", label: "Ship to me" }]}
-    required
-/>
-<Select variant="year" name="year" from={2020} to={2026} value="2025" />
 ```
+
+Adjust the import path according to the location of your file.
+
+## Basic Usage
+
+<div id="select-basic-preview" class="not-content mb-4 max-w-md">
+    <Select label="Size" name="size-choice" options={["Small", "Medium", "Large"]} />
+</div>
+
+```astro
+<Select label="Size" name="size-choice" options={["Small", "Medium", "Large"]} />
+```
+
+`label` is required. A string option is both the label and the submitted value. Use an
+object to submit a different value: `{ value: "ship", label: "Ship to me" }`.
+
+Unless one of your options has an empty value, Select adds an empty first option with the
+`placeholder` text, `"Select an option"` by default. It is selected when nothing else is.
 
 ## Variants
 
-| Variant | Submitted values |
-| --- | --- |
-| `list` | Each string or the `value` of an option object. |
-| `month` | `01` through `12`, with English month names as labels. |
-| `day` | `01` through `31`. |
-| `state` | Postal abbreviations for the 50 U.S. states. |
-| `year` | Years from `to` down to `from`, inclusive. |
+`variant` chooses where the options come from.
+
+<div id="select-variants-preview" class="not-content mb-4 grid gap-4 sm:grid-cols-2">
+    <Select label="Color" name="color" options={["Red", "Green", "Blue"]} />
+    <Select variant="month" label="Month" name="month" value="03" />
+    <Select variant="day" label="Day" name="day" />
+    <Select variant="state" label="State" name="state" />
+    <Select variant="year" label="Year" name="year" from={2020} to={2026} />
+</div>
+
+```astro
+<Select label="Color" name="color" options={["Red", "Green", "Blue"]} />
+<Select variant="month" label="Month" name="month" value="03" />
+<Select variant="day" label="Day" name="day" />
+<Select variant="state" label="State" name="state" />
+<Select variant="year" label="Year" name="year" from={2020} to={2026} />
+```
+
+### Variant Reference
+
+| Variant | Options | Submitted values |
+| --- | --- | --- |
+| `list` | From `options`. | Each string, or each object's `value`. |
+| `month` | English month names. | `01` to `12`. |
+| `day` | `01` to `31`. | `01` to `31`. |
+| `state` | The 50 U.S. states. | Postal abbreviations, such as `CA`. |
+| `year` | Years from `to` down to `from`. | The year. |
+
+`options` is accepted only with `list`, and `from` and `to` only with `year`. Without `to`,
+the latest year is the year the page was built, so a static site shows the build year until
+it is rebuilt.
+
+## States
+
+<div id="select-states-preview" class="not-content mb-4 grid gap-4 sm:grid-cols-2">
+    <Select label="Required" name="required-choice" options={["One", "Two"]} required />
+    <Select label="Disabled" name="disabled-choice" options={["One", "Two"]} value="One" disabled />
+    <Select label="Invalid" name="invalid-choice" options={["One", "Two"]} error="Choose one of the options." />
+</div>
+
+### Required
+
+`required` turns on native required validation and adds an asterisk after the label. The
+empty first option is disabled, so it can't be chosen again once something is selected.
+
+### Disabled
+
+`disabled` disables the native select. It can't be focused or changed and isn't submitted.
+The control is dimmed with `--opacity-disabled` and the root gets `data-disabled`.
+
+### Invalid
+
+`error` shows a message under the control, sets `aria-invalid="true"` on it, and adds
+`data-invalid` to the root. `invalid` does the same without a message.
+
+```astro
+<Select label="Plan" name="plan" options={["Basic", "Pro"]} error="Choose a plan to continue." />
+```
+
+## Layout
+
+The root is a one-column grid: label, control, description, then error. The control fills
+the root's width.
+
+### Multiple Selection
+
+Pass the native `multiple` attribute and an array `value`. Select leaves out the empty
+option for `multiple` and for a `size` above 1.
+
+<div id="select-multiple-preview" class="not-content mb-4 max-w-md">
+    <Select label="Toppings" name="toppings" options={["Cheese", "Olives", "Peppers", "Onions"]} value={["Cheese", "Olives"]} multiple size={4} />
+</div>
+
+```astro
+<Select label="Toppings" name="toppings" options={["Cheese", "Olives", "Peppers", "Onions"]} value={["Cheese", "Olives"]} multiple size={4} />
+```
+
+### Hidden Label
+
+`labelHidden` hides the label visually and keeps it as the accessible name.
+
+```astro
+<Select label="Sort by" name="sort" options={["Newest", "Oldest"]} labelHidden />
+```
+
+## Slots
+
+| Slot | Required | Description |
+| --- | --- | --- |
+| `description` | No | Help text below the control. Replaces the `description` prop. |
+| `error` | No | Error message below the description. Replaces the `error` prop and marks the field invalid. |
+
+Their wrappers render only when the slot or the matching prop has content.
+
+```astro
+<Select variant="state" label="State" name="state">
+    <span slot="description">We ship to the 50 states. <a href="/shipping">Shipping rates</a></span>
+</Select>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"list" \| "month" \| "day" \| "state" \| "year"` | `"list"` | Option source. |
-| `options` | `(string \| { value: string; label: string })[]` | `[]` | Options for `list` only. A string supplies both the label and the submitted value. |
-| `from` | `number` | `to - 100` | Earliest year for `year` only. |
-| `to` | `number` | Current render year | Latest year for `year` only. |
-| `label` | `string` | Variant label | Visible and accessible field label. |
-| `value` | `string \| number \| string[]` | Omitted | Initial selection. Use a string array with native `multiple`. |
-| `name` | `string` | Slug of the label | Form submission key. |
-| `placeholder` | `string` | `"Select an option"` | Empty option for dropdowns without a custom empty option. |
-| `required` | `boolean` | `false` | Requires a selection using native validation. |
-| `labelHidden` | `boolean` | `false` | Visually hides the label while preserving its accessible name. |
-| `class` | `string` | Omitted | Classes merged with `ui-select` on the label wrapper. |
+| `label` | `string` | — (required) | Visible label and accessible name. |
+| `variant` | `"list"` \| `"month"` \| `"day"` \| `"state"` \| `"year"` | `"list"` | Where the options come from. |
+| `options` | `(string \| { value: string; label: string })[]` | `[]` | Options for `list`. |
+| `from` | `number` | `to - 100` | Earliest year for `year`. |
+| `to` | `number` | The build year | Latest year for `year`. |
+| `placeholder` | `string` | `"Select an option"` | Text of the empty first option. |
+| `labelHidden` | `boolean` | `false` | Hides the label visually. It stays the accessible name. |
+| `description` | `string` | — | Help text below the control. |
+| `error` | `string` | — | Error message. Sets `aria-invalid` and `data-invalid`. |
+| `invalid` | `boolean` | `false` | Marks the field invalid without a message. |
+| `wrapperAttrs` | `HTMLAttributes<"div">` | `{}` | Attributes for the root `<div>`. Its `class` is merged with the root classes. |
+| `class` | `string` | — | Classes merged with `ui-select ui-field` on the root. |
 
-Pass `name=""` to omit a value from form submission. Native attributes such as `id`, `multiple`, `disabled`, and `aria-describedby` are forwarded to the select. Required dropdowns disable the generated empty option, and optional dropdowns let users select it to clear a choice.
+### Native HTML Attributes
+
+Every other attribute goes to the `<select>`: `name`, `value`, `required`, `disabled`,
+`multiple`, `size`, `autocomplete`, `form`, `aria-*`, and `data-*`.
+
+- `value` selects matching options. Pass an array with `multiple`.
+- `id` is used for the select. Without one, Select generates a stable ID such as
+  `ui-select-1`.
+- `name` defaults to a slug of the label. Pass `name=""` to leave the value out.
+- `aria-describedby` is kept, and the description and error IDs are added after yours.
+- `aria-invalid` is passed through unless `error` or `invalid` sets it to `"true"`.
 
 ## Styling
 
-Target `.ui-select`, `[data-component="select"]`, or `[data-variant]` on the wrapper. It also exposes `data-required` and `data-label-hidden` when enabled. The label, asterisk, and select use `data-slot="label"`, `"required-indicator"`, and `"control"`.
+Select's own styles are native CSS in the `components` cascade layer. The structure it
+shares with the other form fields lives in `src/styles/components/field.css`. Tailwind
+utilities override both.
 
-Set `--color-select-border`, `--color-select-background`, or `--radius-select` to adjust the control.
+```css
+@layer theme, base, components, utilities;
+```
+
+## Design Tokens
+
+| Token | Fallback | Description |
+| --- | --- | --- |
+| `--color-select-border` | `--color-control-border` | Border color of the select. |
+| `--color-select-background` | `transparent` | Background of the select. |
+| `--radius-select` | `--radius-small`, then `0.25rem` | Corner radius of the select. |
+| `--color-control-border` | `color-mix(in srgb, currentColor 45%, transparent)` | Border color shared by all form controls. |
+| `--radius-small` | `0.25rem` | Shared small radius. |
+| `--color-field-error` | `currentColor` | Color of the error message and the invalid border. |
+| `--color-focus` | `currentColor` | Focus outline color. |
+| `--opacity-disabled` | `0.5` | Opacity of a disabled select. |
+
+Shared scale tokens (`--space-*`, `--text-*`, `--font-weight-*`, `--border-width`,
+`--focus-*`) are described on the [design tokens](/docs/design-tokens) page.
+
+## Styling Hooks
+
+### Root Attributes
+
+| Attribute | Values |
+| --- | --- |
+| `data-component` | `select` |
+| `data-variant` | Current variant. |
+| `data-required` | Present when `required` is set. |
+| `data-disabled` | Present when `disabled` is set. |
+| `data-invalid` | Present when `error`, the `error` slot, or `invalid` is set. |
+| `data-label-hidden` | Present when `labelHidden` is set. |
+
+Boolean state attributes are present when active and omitted otherwise.
+
+### Internal Slots
+
+| Selector | Description |
+| --- | --- |
+| `[data-slot="label"]` | The `<label>`. |
+| `[data-slot="required-indicator"]` | The asterisk after a required label. |
+| `[data-slot="control"]` | The `<select>`. |
+| `[data-slot="description"]` | Help text wrapper. |
+| `[data-slot="error"]` | Error message wrapper. |
+
+## Customization
+
+### Tailwind Utilities
+
+<div id="select-custom-preview" class="not-content mb-4 grid gap-4 sm:grid-cols-2">
+    <Select label="Default" name="default-select" options={["One", "Two"]} />
+    <Select label="Customized" name="custom-select" options={["One", "Two"]} class="[&>select]:rounded-lg [&>select]:border-2 [&>select]:font-medium" />
+</div>
+
+```astro
+<Select label="Default" name="default-select" options={["One", "Two"]} />
+<Select label="Customized" name="custom-select" options={["One", "Two"]} class="[&>select]:rounded-lg [&>select]:border-2 [&>select]:font-medium" />
+```
+
+### Global Styling
+
+```css
+[data-component="select"] [data-slot="control"] {
+    cursor: pointer;
+}
+```
+
+### State Customization
+
+```css
+.ui-select[data-invalid] [data-slot="control"] {
+    background-color: oklch(0.97 0.02 27);
+}
+```
+
+### Slot Customization
+
+```css
+.ui-select [data-slot="label"] {
+    font-weight: 600;
+}
+```
+
+## Accessibility
+
+### Semantics
+
+The control is a native `<select>`, named by a `<label for>`. The description and error are
+outside the label, so they don't become part of the name.
+
+### Keyboard Interaction
+
+Select keeps the browser's behavior: arrow keys move between options, typing jumps to a
+matching option, and the platform's picker opens as usual.
+
+### Focus Indicators
+
+The select shows a `:focus-visible` outline using `--focus-width`, `--focus-offset`, and
+`--color-focus`.
+
+### Accessible Names
+
+The accessible name is the `label` text. With `labelHidden`, the label is hidden visually
+and still names the field. The empty first option isn't a label.
+
+### Descriptions and Errors
+
+The description and error are linked with `aria-describedby`. An error also sets
+`aria-invalid="true"` and adds an inner border line, so the state isn't shown by color
+alone.
+
+### Color Contrast
+
+When you set `--color-control-border` or `--color-field-error`, keep a contrast ratio of at
+least 3:1 against the background.
+
+## Behavioral Limitations
+
+- Option labels for `month` are English. Pass your own `options` for other languages.
+- Errors are rendered on the server. Select doesn't validate in the browser beyond native
+  constraint validation.
+- The year range is fixed at build time when `to` is omitted.
+
+## Examples
+
+### Date of Birth
+
+```astro
+---
+import Fieldset from "../components/ui/Fieldset.astro";
+import Select from "../components/ui/Select.astro";
+---
+
+<Fieldset legend="Date of birth" variant="thirds" legendStyle="label">
+    <Select variant="month" label="Month" name="birth-month" />
+    <Select variant="day" label="Day" name="birth-day" />
+    <Select variant="year" label="Year" name="birth-year" />
+</Fieldset>
+```
+
+### Options With Different Values
+
+```astro
+<Select
+    label="Delivery method"
+    name="delivery"
+    placeholder="Choose a delivery method"
+    options={[
+        { value: "pickup", label: "Pick up in store" },
+        { value: "ship", label: "Ship to me" },
+    ]}
+    required
+/>
+```
+
+## Troubleshooting
+
+### Styles Are Not Applied
+
+Check that the root layout imports the global stylesheet and that component styles are
+inside `@layer components`.
+
+### No Option Is Selected
+
+`value` must equal an option's value exactly. For `month` and `day`, values have two
+digits, such as `"03"`.
+
+### The Empty Option Is Missing
+
+Select leaves it out when an option already has an empty value, with `multiple`, and when
+`size` is above 1.
+
+## Implementation
+
+| Property | Value |
+| --- | --- |
+| Component | `Select.astro` |
+| Root class | `ui-select`, plus the shared `ui-field` |
+| CSS layer | `components` |
+| Shared stylesheets | `field.css`, `visually-hidden.css` |
+| Root element | `<div>` |
+| Control element | `<select>` |
+| Default variant | `list` |
+| Client-side JavaScript | None |
+| Additional dependencies | None |
+| Framework hydration | Not required |

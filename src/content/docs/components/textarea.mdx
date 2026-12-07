@@ -1,61 +1,343 @@
 ---
 title: Textarea
 slug: docs/components/textarea
-description: A labeled multiline field with configurable minimum and maximum heights.
+description: A labeled multiline field that grows with its content between a minimum and maximum number of lines.
 ---
+
+{/* docs-check: omit Sizes — Textarea has no size prop yet; use minLines and maxLines for height */}
+{/* docs-check: omit Variants — Textarea has one presentation */}
 
 import Textarea from "../../../components/ui/Textarea.astro";
 import "../../../styles/docs-examples.css";
 
-<section id="textarea-preview" class="not-content mx-auto grid max-w-xl gap-6 px-6 py-12" aria-label="Textarea examples">
-    <Textarea label="Feedback" name="feedback" placeholder="What would you like to share?" required />
-    <Textarea
-        label="Project notes"
-        name="notes"
-        value={"Prepare the draft.\nShare it with the team."}
-        minLines={2}
-        maxLines={4}
-    />
-</section>
+<div id="textarea-preview" class="not-content mx-auto mb-4 grid max-w-xl gap-6 px-6 py-12">
+    <Textarea label="Feedback" name="feedback" placeholder="What would you like to share?" description="We read every message." required />
+</div>
 
-Textarea renders a native multiline form control with an associated label. In browsers that support CSS content sizing, the field grows as you type up to its line limit. Additional content scrolls inside the field. Browsers without content sizing start at the minimum height and can use the native resize handle.
+Textarea renders a native `<textarea>` with a visible `<label>`, optional help text, and an
+optional error message. In browsers that support `field-sizing: content`, the field grows as
+the person types, up to `maxLines`, and then scrolls. Other browsers show `minLines` lines
+and the native resize handle.
 
-## Usage
+The root is a `<div>` with the classes `ui-textarea` and `ui-field`. Customize it with
+design tokens, Tailwind utilities on `class`, or CSS selectors on its data attributes.
+
+## Import
 
 ```astro
 ---
 import Textarea from "../components/ui/Textarea.astro";
 ---
+```
 
+Adjust the import path according to the location of your file.
+
+## Basic Usage
+
+<div id="textarea-basic-preview" class="not-content mb-4 max-w-xl">
+    <Textarea label="Message" name="message" />
+</div>
+
+```astro
+<Textarea label="Message" name="message" />
+```
+
+`label` is required. The field starts three lines tall and grows to twelve.
+
+## States
+
+<div id="textarea-states-preview" class="not-content mb-4 grid max-w-xl gap-4">
+    <Textarea label="Required" name="required-notes" required />
+    <Textarea label="Disabled" name="disabled-notes" value="Not editable" disabled />
+    <Textarea label="Invalid" name="invalid-notes" error="Tell us a little more, at least 20 characters." />
+</div>
+
+### Required
+
+`required` turns on native required validation and adds an asterisk after the label.
+
+### Disabled
+
+`disabled` disables the native textarea. It can't be focused or edited and isn't submitted.
+The control is dimmed with `--opacity-disabled` and the root gets `data-disabled`.
+
+### Invalid
+
+`error` shows a message under the control, sets `aria-invalid="true"` on it, and adds
+`data-invalid` to the root. `invalid` does the same without a message.
+
+```astro
+<Textarea label="Message" name="message" error="Enter a message before sending." />
+```
+
+## Layout
+
+### Height
+
+`minLines` sets the starting height and `maxLines` the height at which the field starts to
+scroll. Both count lines of text at the field's line height.
+
+<div id="textarea-lines-preview" class="not-content mb-4 max-w-xl">
+    <Textarea label="Project notes" name="notes" value={"Prepare the draft.\nShare it with the team."} minLines={2} maxLines={4} />
+</div>
+
+```astro
 <Textarea
     label="Project notes"
     name="notes"
-    placeholder="Add notes for the team"
+    value={"Prepare the draft.\nShare it with the team."}
     minLines={2}
-    maxLines={6}
-    required
+    maxLines={4}
 />
+```
+
+Use positive whole numbers. An invalid value falls back to the default. If `minLines` is
+larger than `maxLines`, `minLines` wins. Without `minLines`, the minimum is 3, or
+`maxLines` if that is smaller. The line limits control height only; use `maxlength` to
+limit how much text is accepted.
+
+### Width
+
+The control fills the root's width. Set a width on the root with `class`.
+
+### Hidden Label
+
+`labelHidden` hides the label visually and keeps it as the accessible name.
+
+```astro
+<Textarea label="Reply" name="reply" labelHidden />
+```
+
+## Slots
+
+| Slot | Required | Description |
+| --- | --- | --- |
+| `description` | No | Help text below the control. Replaces the `description` prop. |
+| `error` | No | Error message below the description. Replaces the `error` prop and marks the field invalid. |
+
+Their wrappers render only when the slot or the matching prop has content.
+
+```astro
+<Textarea label="Bio" name="bio" maxlength={280}>
+    <span slot="description">Up to 280 characters. <a href="/help/markdown">Formatting help</a></span>
+</Textarea>
 ```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | `"Message"` | Visible and accessible field label. |
-| `value` | `string` | `""` | Initial text. Newlines are preserved. |
-| `name` | `string` | Slug of the label | Key used when submitting the form. |
-| `placeholder` | `string` | Omitted | Hint displayed when the field is empty. |
-| `minLines` | `number` | `3` | Minimum visible lines. An omitted minimum follows a smaller maximum. |
-| `maxLines` | `number` | `12` | Maximum visible lines before the field scrolls. |
-| `required` | `boolean` | `false` | Enables native required validation and marks the label. |
-| `class` | `string` | Omitted | Classes merged with `ui-textarea` on the label wrapper. |
+| `label` | `string` | — (required) | Visible label and accessible name. |
+| `labelHidden` | `boolean` | `false` | Hides the label visually. It stays the accessible name. |
+| `value` | `string` | `""` | Initial text. Newlines are kept. |
+| `minLines` | `number` | `3` | Lines visible before the person types. |
+| `maxLines` | `number` | `12` | Lines the field grows to before it scrolls. |
+| `description` | `string` | — | Help text below the control. |
+| `error` | `string` | — | Error message. Sets `aria-invalid` and `data-invalid`. |
+| `invalid` | `boolean` | `false` | Marks the field invalid without a message. |
+| `wrapperAttrs` | `HTMLAttributes<"div">` | `{}` | Attributes for the root `<div>`. Its `class` is merged with the root classes, and its `style` comes after the line-count properties. |
+| `class` | `string` | — | Classes merged with `ui-textarea ui-field` on the root. |
 
-Use positive whole numbers for the line limits. If an explicit minimum exceeds the maximum, the minimum takes precedence. The limits control field height. Use `maxlength` to limit submitted text length.
+### Native HTML Attributes
 
-Pass `name=""` to omit a value from form submission. Native attributes such as `id`, `disabled`, `readonly`, `maxlength`, and `aria-describedby` are forwarded to the textarea. The component sets `rows` from `minLines`.
+Every other attribute goes to the `<textarea>`: `name`, `placeholder`, `required`,
+`disabled`, `readonly`, `maxlength`, `minlength`, `autocomplete`, `spellcheck`, `form`,
+`aria-*`, and `data-*`.
 
-## Styling and accessibility
+- `rows` is not accepted. Textarea sets it from `minLines`.
+- `id` is used for the textarea. Without one, Textarea generates a stable ID such as
+  `ui-textarea-1`.
+- `name` defaults to a slug of the label. Pass `name=""` to leave the value out.
+- `aria-describedby` is kept, and the description and error IDs are added after yours.
+- `aria-invalid` is passed through unless `error` or `invalid` sets it to `"true"`.
 
-The root exposes `data-component="textarea"` and adds `data-required` for required fields. Target `data-slot="label"`, `"required-indicator"`, and `"control"` to style individual elements.
+## Styling
 
-Set `--color-textarea-border`, `--color-textarea-background`, or `--radius-textarea` to adjust the field appearance. Use a descriptive label and keep the placeholder for an example or hint.
+Textarea's own styles are native CSS in the `components` cascade layer. The structure it
+shares with the other form fields lives in `src/styles/components/field.css`. Tailwind
+utilities override both.
+
+```css
+@layer theme, base, components, utilities;
+```
+
+## Design Tokens
+
+| Token | Fallback | Description |
+| --- | --- | --- |
+| `--color-textarea-border` | `--color-control-border` | Border color of the textarea. |
+| `--color-textarea-background` | `transparent` | Background of the textarea. |
+| `--radius-textarea` | `--radius-small`, then `0.25rem` | Corner radius of the textarea. |
+| `--color-control-border` | `color-mix(in srgb, currentColor 45%, transparent)` | Border color shared by all form controls. |
+| `--radius-small` | `0.25rem` | Shared small radius. |
+| `--color-field-error` | `currentColor` | Color of the error message and the invalid border. |
+| `--color-focus` | `currentColor` | Focus outline color. |
+| `--opacity-disabled` | `0.5` | Opacity of a disabled textarea. |
+
+Shared scale tokens (`--space-*`, `--text-*`, `--leading-*`, `--font-weight-*`,
+`--border-width`, `--focus-*`) are described on the [design tokens](/docs/design-tokens)
+page.
+
+### Component Properties
+
+Textarea sets these properties itself. Override them to change how heights are measured.
+
+| Property | Set on | Value |
+| --- | --- | --- |
+| `--textarea-min-lines` | Root, inline | `minLines` after validation. |
+| `--textarea-max-lines` | Root, inline | `maxLines` after validation. |
+| `--textarea-padding-block` | Control | `var(--space-1, 0.375rem)` |
+| `--textarea-border-width` | Control | `var(--border-width, 1px)` |
+
+## Styling Hooks
+
+### Root Attributes
+
+| Attribute | Values |
+| --- | --- |
+| `data-component` | `textarea` |
+| `data-required` | Present when `required` is set. |
+| `data-disabled` | Present when `disabled` is set. |
+| `data-invalid` | Present when `error`, the `error` slot, or `invalid` is set. |
+| `data-label-hidden` | Present when `labelHidden` is set. |
+
+Boolean state attributes are present when active and omitted otherwise.
+
+### Internal Slots
+
+| Selector | Description |
+| --- | --- |
+| `[data-slot="label"]` | The `<label>`. |
+| `[data-slot="required-indicator"]` | The asterisk after a required label. |
+| `[data-slot="control"]` | The `<textarea>`. |
+| `[data-slot="description"]` | Help text wrapper. |
+| `[data-slot="error"]` | Error message wrapper. |
+
+## Customization
+
+### Tailwind Utilities
+
+<div id="textarea-custom-preview" class="not-content mb-4 grid gap-4 sm:grid-cols-2">
+    <Textarea label="Default" name="default-notes" />
+    <Textarea label="Customized" name="custom-notes" class="[&>textarea]:resize-none [&>textarea]:rounded-lg [&>textarea]:border-2" />
+</div>
+
+```astro
+<Textarea label="Default" name="default-notes" />
+<Textarea label="Customized" name="custom-notes" class="[&>textarea]:resize-none [&>textarea]:rounded-lg [&>textarea]:border-2" />
+```
+
+### Global Styling
+
+```css
+[data-component="textarea"] [data-slot="control"] {
+    resize: none;
+}
+```
+
+### State Customization
+
+```css
+.ui-textarea[data-invalid] [data-slot="control"] {
+    background-color: oklch(0.97 0.02 27);
+}
+```
+
+### Slot Customization
+
+```css
+.ui-textarea [data-slot="description"] {
+    justify-self: end;
+}
+```
+
+## Accessibility
+
+### Semantics
+
+The control is a native `<textarea>`, named by a `<label for>`. The description and error
+are outside the label, so they don't become part of the name.
+
+### Keyboard Interaction
+
+Textarea keeps native behavior: Enter adds a new line and Tab moves focus out of the field.
+
+### Focus Indicators
+
+The textarea shows a `:focus-visible` outline using `--focus-width`, `--focus-offset`, and
+`--color-focus`.
+
+### Accessible Names
+
+The accessible name is the `label` text. Keep the placeholder for an example; it disappears
+as soon as the person types.
+
+### Descriptions and Errors
+
+The description and error are linked with `aria-describedby`. An error also sets
+`aria-invalid="true"` and adds an inner border line, so the state isn't shown by color
+alone.
+
+### Color Contrast
+
+When you set `--color-control-border` or `--color-field-error`, keep a contrast ratio of at
+least 3:1 against the background.
+
+## Behavioral Limitations
+
+- Automatic growth needs `field-sizing: content`. Where it isn't supported, the field stays
+  at `minLines` and can be resized by hand.
+- Errors are rendered on the server. Textarea doesn't count characters or validate as the
+  person types.
+
+## Examples
+
+### Contact Message
+
+```astro
+<Textarea
+    label="Message"
+    name="message"
+    placeholder="How can we help?"
+    maxlength={2000}
+    description="Up to 2,000 characters."
+    required
+/>
+```
+
+### Single Line That Grows
+
+```astro
+<Textarea label="Comment" name="comment" minLines={1} maxLines={6} />
+```
+
+## Troubleshooting
+
+### Styles Are Not Applied
+
+Check that the root layout imports the global stylesheet and that component styles are
+inside `@layer components`.
+
+### The Field Doesn't Grow
+
+The browser doesn't support `field-sizing: content`. The field keeps its minimum height and
+scrolls, and the resize handle still works.
+
+### The First Line of the Value Is Missing
+
+Textarea adds the newline that HTML strips after `<textarea>`, so pass `value` as is. Don't
+put the text in the default slot; Textarea doesn't render it.
+
+## Implementation
+
+| Property | Value |
+| --- | --- |
+| Component | `Textarea.astro` |
+| Root class | `ui-textarea`, plus the shared `ui-field` |
+| CSS layer | `components` |
+| Shared stylesheets | `field.css`, `visually-hidden.css` |
+| Root element | `<div>` |
+| Control element | `<textarea>` |
+| Client-side JavaScript | None |
+| Additional dependencies | None |
+| Framework hydration | Not required |

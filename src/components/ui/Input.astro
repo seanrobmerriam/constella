@@ -1,30 +1,26 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { fieldParts } from "../../utils/field";
 import { slug } from "../../utils/slug";
+import "../../styles/components/field.css";
 import "../../styles/components/visually-hidden.css";
 
 type NativeInput = HTMLAttributes<"input">;
 
 const variants = {
-    text: { type: "text", label: "Text" },
-    "first-name": { type: "text", label: "First name", autocomplete: "given-name" },
-    "last-name": { type: "text", label: "Last name", autocomplete: "family-name" },
-    email: { type: "email", label: "Email", autocomplete: "email" },
-    phone: { type: "tel", label: "Phone", autocomplete: "tel" },
-    url: { type: "url", label: "URL", autocomplete: "url" },
-    number: { type: "number", label: "Number" },
-    date: { type: "date", label: "Date" },
-    "zip-code": {
-        type: "text",
-        label: "ZIP code",
-        inputmode: "numeric",
-        autocomplete: "postal-code",
-    },
-    search: { type: "search", label: "Search" },
-    password: { type: "password", label: "Password", autocomplete: "current-password" },
+    text: { type: "text" },
+    "first-name": { type: "text", autocomplete: "given-name" },
+    "last-name": { type: "text", autocomplete: "family-name" },
+    email: { type: "email", autocomplete: "email" },
+    phone: { type: "tel", autocomplete: "tel" },
+    url: { type: "url", autocomplete: "url" },
+    number: { type: "number" },
+    date: { type: "date" },
+    "zip-code": { type: "text", inputmode: "numeric", autocomplete: "postal-code" },
+    search: { type: "search" },
+    password: { type: "password", autocomplete: "current-password" },
 } satisfies Record<string, {
     type: NativeInput["type"];
-    label: string;
     autocomplete?: NativeInput["autocomplete"];
     inputmode?: NativeInput["inputmode"];
 }>;
@@ -32,86 +28,91 @@ const variants = {
 type Variant = keyof typeof variants;
 
 interface Props extends Omit<NativeInput, "type"> {
+    /** Field type and autocomplete preset. */
     variant?: Variant;
-    label?: string;
+    /** Visible label and accessible name. */
+    label: string;
+    /** Hide the label visually and keep it for assistive technologies. */
     labelHidden?: boolean;
+    /** Help text below the control, linked with `aria-describedby`. */
+    description?: string;
+    /** Error message below the control. Marks the field invalid. */
+    error?: string;
+    /** Mark the field invalid without a message. */
+    invalid?: boolean;
+    /** Attributes for the root `<div>`. */
+    wrapperAttrs?: HTMLAttributes<"div">;
 }
 
 const {
     variant = "text",
     label,
     labelHidden = false,
-    value,
+    description,
+    error,
+    invalid = false,
+    wrapperAttrs = {},
+    id,
     name,
-    placeholder,
     required = false,
+    disabled = false,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid,
     class: className,
     ...attributes
 } = Astro.props;
 
-const preset = variants[variant];
-const { type, label: defaultLabel, ...defaults } = preset;
+const { type, ...defaults } = variants[variant];
+const { class: wrapperClass, ...wrapperAttributes } = wrapperAttrs;
+const field = await fieldParts(Astro, "input", { id, description, error, invalid, describedBy: ariaDescribedBy });
 ---
 
-<label
+<div
+    {...wrapperAttributes}
     data-component="input"
     data-variant={variant}
     data-label-hidden={labelHidden || undefined}
     data-required={required || undefined}
-    class:list={["ui-input", className]}
+    data-disabled={disabled || undefined}
+    data-invalid={field.invalid || undefined}
+    class:list={["ui-input", "ui-field", wrapperClass, className]}
 >
-    <span data-slot="label" class:list={[labelHidden && "ui-visually-hidden"]}>
-        {label ?? defaultLabel}
+    <label for={field.controlId} data-slot="label" class:list={[labelHidden && "ui-visually-hidden"]}>
+        {label}
         {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
-    </span>
+    </label>
     <input
         {...defaults}
         {...attributes}
+        id={field.controlId}
         {type}
-        {value}
-        name={name ?? (slug(label ?? defaultLabel) || undefined)}
-        {placeholder}
+        name={name ?? (slug(label) || undefined)}
         {required}
+        {disabled}
+        aria-describedby={field.describedBy}
+        aria-invalid={field.invalid ? "true" : ariaInvalid}
         data-slot="control"
     />
-</label>
+    {field.descriptionId && (
+        <div id={field.descriptionId} data-slot="description">
+            {field.descriptionHtml ? <Fragment set:html={field.descriptionHtml} /> : description}
+        </div>
+    )}
+    {field.errorId && (
+        <div id={field.errorId} data-slot="error">
+            {field.errorHtml ? <Fragment set:html={field.errorHtml} /> : error}
+        </div>
+    )}
+</div>
 
 <style is:global>
     @layer theme, base, components, utilities;
 
     @layer components {
         .ui-input {
-            display: grid;
-            gap: var(--space-1, 0.375rem);
-            min-inline-size: 0;
-        }
-
-        .ui-input > [data-slot="label"] {
-            font-size: var(--text-small, 0.875rem);
-            font-weight: var(--font-weight-primary-medium, 500);
-        }
-
-        .ui-input > [data-slot="control"] {
-            box-sizing: border-box;
-            inline-size: 100%;
-            min-inline-size: 0;
-            min-block-size: 2.5rem;
-            padding: var(--space-1, 0.375rem) var(--space-2, 0.625rem);
-            border: var(--border-width, 1px) solid var(--color-input-border, var(--color-control-border, color-mix(in srgb, currentColor 45%, transparent)));
-            border-radius: var(--radius-input, var(--radius-small, 0.25rem));
-            background-color: var(--color-input-background, transparent);
-            color: inherit;
-            font: inherit;
-        }
-
-        .ui-input > [data-slot="control"]:focus-visible {
-            outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
-            outline-offset: var(--focus-offset, 2px);
-        }
-
-        .ui-input > [data-slot="control"]:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
+            --_field-border-color: var(--color-input-border, var(--color-control-border, color-mix(in srgb, currentColor 45%, transparent)));
+            --_field-background: var(--color-input-background, transparent);
+            --_field-radius: var(--radius-input, var(--radius-small, 0.25rem));
         }
     }
 </style>

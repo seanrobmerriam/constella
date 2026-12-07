@@ -48,6 +48,8 @@ export default [
             assert.equal(await openState(tab, "full-example"), true, "fragment link opens");
             assert.ok(await tab.getByRole("dialog", { name: "Full-screen modal example" }).isVisible(), "label names it");
             await tab.keyboard.press("Escape");
+            // The dialog's close event, which clears the fragment, fires in a later task.
+            await tab.waitForFunction(() => location.hash === "", null, { timeout: 2000 }).catch(() => {});
             assert.equal(new URL(tab.url()).hash, "", "closing clears the fragment");
 
             await tab.goto(`${origin}${page}?modal=side-example`);

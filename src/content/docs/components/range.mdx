@@ -1,49 +1,307 @@
 ---
 title: Range
 slug: docs/components/range
-description: A native slider with configurable bounds, step, and a live value readout.
+description: A labeled native slider with bounds, a step, and a live readout of its value.
 ---
+
+{/* docs-check: omit Sizes — Range has no size prop yet; sizes are planned for a later release */}
+{/* docs-check: omit Variants — Range has one presentation */}
 
 import Range from "../../../components/ui/Range.astro";
 import "../../../styles/docs-examples.css";
 
-<form id="range-preview" class="not-content mx-auto grid max-w-xl gap-6 px-6 py-12" aria-label="Range examples">
+<form id="range-preview" class="not-content mx-auto mb-4 grid max-w-xl gap-6 px-6 py-12">
     <Range label="Volume" name="volume" value={60} step={5} unit="%" />
-    <Range label="Distance" name="distance" min={1} max={10} step={0.5} value={3.5} unit="km" />
+    <Range label="Distance" name="distance" min={1} max={10} step={0.5} value={3.5} unit="km" description="How far you're willing to travel." />
     <button type="reset" class="justify-self-start rounded border px-3 py-1">Reset sliders</button>
 </form>
 
-Range renders a native slider. Its readout follows changes from the keyboard or pointer and updates when the surrounding form is reset.
+Range renders a native `<input type="range">` with a visible `<label>` and a readout of the
+current value. The readout follows the keyboard and pointer, and resets with the form.
+Optional help text and an error message sit below the slider.
 
-## Usage
+The root is a `<div>` with the classes `ui-range` and `ui-field`. Customize it with design
+tokens, Tailwind utilities on `class`, or CSS selectors on its data attributes.
+
+## Import
 
 ```astro
 ---
 import Range from "../components/ui/Range.astro";
 ---
+```
 
-<Range label="Volume" name="volume" min={0} max={100} step={5} value={60} unit="%" />
+Adjust the import path according to the location of your file.
+
+## Basic Usage
+
+<div id="range-basic-preview" class="not-content mb-4 max-w-xl">
+    <Range label="Brightness" name="brightness" />
+</div>
+
+```astro
+<Range label="Brightness" name="brightness" />
+```
+
+`label` is required. The slider runs from 0 to 100 in steps of 1. Without `value`, the
+browser starts it at the midpoint.
+
+### Bounds and Units
+
+`min`, `max`, and `step` set the range. `unit` is shown after the value in the readout and
+announced with it; the form still submits the number alone.
+
+```astro
+<Range label="Distance" name="distance" min={1} max={10} step={0.5} value={3.5} unit="km" />
+```
+
+Use `step="any"` to allow any value between the bounds.
+
+## States
+
+<div id="range-states-preview" class="not-content mb-4 grid max-w-xl gap-4">
+    <Range label="Disabled" name="disabled-range" value={30} disabled />
+    <Range label="Invalid" name="invalid-range" value={95} error="Choose 90 or less for this plan." />
+</div>
+
+### Disabled
+
+`disabled` disables the native input. It can't be focused or changed and isn't submitted.
+The slider is dimmed with `--opacity-disabled` and the root gets `data-disabled`.
+
+### Invalid
+
+`error` shows a message under the slider, sets `aria-invalid="true"` on it, and adds
+`data-invalid` to the root. `invalid` does the same without a message.
+
+### Required
+
+Range has no `required` option. A range input always has a value, so a required marker
+would ask for something the person can't leave undone.
+
+## Layout
+
+The root is a two-column grid. The label, description, and error span both columns; the
+slider fills the first column and the readout sits in the second.
+
+### Hidden Label
+
+`labelHidden` hides the label visually and keeps it as the accessible name.
+
+```astro
+<Range label="Zoom" name="zoom" min={50} max={200} value={100} unit="%" labelHidden />
+```
+
+## Slots
+
+| Slot | Required | Description |
+| --- | --- | --- |
+| `description` | No | Help text below the slider. Replaces the `description` prop. |
+| `error` | No | Error message below the description. Replaces the `error` prop and marks the field invalid. |
+
+Their wrappers render only when the slot or the matching prop has content.
+
+```astro
+<Range label="Budget" name="budget" min={0} max={5000} step={100} unit="USD">
+    <span slot="description">Per month. <a href="/pricing">See pricing</a></span>
+</Range>
 ```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | `"Value"` | Visible and accessible field label. |
-| `value` | `number` | Browser midpoint | Initial slider value, normalized by the browser to the bounds and step. |
+| `label` | `string` | — (required) | Visible label and accessible name. |
+| `labelHidden` | `boolean` | `false` | Hides the label visually. It stays the accessible name. |
+| `value` | `number` | The midpoint | Initial value. The browser rounds it to the bounds and step. |
 | `min` | `number` | `0` | Lower bound. |
 | `max` | `number` | `100` | Upper bound. |
-| `step` | `number \| "any"` | `1` | Value interval. Use `"any"` to allow any value inside the bounds. |
-| `unit` | `string` | Omitted | Suffix for the readout and spoken value. |
-| `name` | `string` | Slug of the label | Form submission key. |
-| `class` | `string` | Omitted | Classes merged with `ui-range` on the wrapper. |
+| `step` | `number` \| `"any"` | `1` | Interval between values. |
+| `unit` | `string` | — | Text after the value in the readout and in the spoken value. |
+| `description` | `string` | — | Help text below the slider. |
+| `error` | `string` | — | Error message. Sets `aria-invalid` and `data-invalid`. |
+| `invalid` | `boolean` | `false` | Marks the field invalid without a message. |
+| `wrapperAttrs` | `HTMLAttributes<"div">` | `{}` | Attributes for the root `<div>`. Its `class` is merged with the root classes. |
+| `class` | `string` | — | Classes merged with `ui-range ui-field` on the root. |
 
-Pass `name=""` to omit a value from form submission. Native input attributes such as `id`, `disabled`, and `aria-describedby` are forwarded. The form submits the numeric value without the unit.
+### Native HTML Attributes
 
-## Styling and accessibility
+Every other attribute goes to the `<input>`: `name`, `disabled`, `list`, `form`,
+`aria-*`, and `data-*`.
 
-Target `.ui-range` or `[data-component="range"]` on the wrapper. The label, input, and readout expose `data-slot="label"`, `"control"`, and `"output"`. Set `--color-range-accent` to change the native accent color.
+- `type` and `required` are not accepted.
+- `id` is used for the input. Without one, Range generates a stable ID such as
+  `ui-range-1`.
+- `name` defaults to a slug of the label. Pass `name=""` to leave the value out.
+- `aria-describedby` is kept, and the description and error IDs are added after yours.
+- With `unit`, the script sets `aria-valuetext`, such as `"60 %"`, on every change.
 
-Range has no `required` option: a range input always has a value, so a required marker would suggest the person has to do something they do not.
+## Styling
 
-The slider keeps native keyboard and focus behavior. With JavaScript disabled, the slider remains usable and the readout stays hidden.
+Range's own styles are native CSS in the `components` cascade layer. The structure it
+shares with the other form fields lives in `src/styles/components/field.css`. Tailwind
+utilities override both.
+
+```css
+@layer theme, base, components, utilities;
+```
+
+## Design Tokens
+
+| Token | Fallback | Description |
+| --- | --- | --- |
+| `--color-range-accent` | `auto` | `accent-color` of the slider. |
+| `--color-field-error` | `currentColor` | Color of the error message. |
+| `--color-focus` | `currentColor` | Focus outline color. |
+| `--opacity-disabled` | `0.5` | Opacity of a disabled slider. |
+
+Shared scale tokens (`--space-*`, `--text-*`, `--font-weight-*`, `--focus-*`) are
+described on the [design tokens](/docs/design-tokens) page.
+
+```css
+@theme {
+    --color-range-accent: oklch(0.55 0.2 250);
+}
+```
+
+## Styling Hooks
+
+### Root Attributes
+
+| Attribute | Values |
+| --- | --- |
+| `data-component` | `range` |
+| `data-disabled` | Present when `disabled` is set. |
+| `data-invalid` | Present when `error`, the `error` slot, or `invalid` is set. |
+| `data-label-hidden` | Present when `labelHidden` is set. |
+
+Boolean state attributes are present when active and omitted otherwise.
+
+### Internal Slots
+
+| Selector | Description |
+| --- | --- |
+| `[data-slot="label"]` | The `<label>`. |
+| `[data-slot="control"]` | The `<input type="range">`. |
+| `[data-slot="output"]` | The readout. Its `data-unit` attribute holds the `unit`. |
+| `[data-slot="description"]` | Help text wrapper. |
+| `[data-slot="error"]` | Error message wrapper. |
+
+## Customization
+
+### Tailwind Utilities
+
+<div id="range-custom-preview" class="not-content mb-4 grid gap-4 sm:grid-cols-2">
+    <Range label="Default" name="default-range" value={40} />
+    <Range label="Customized" name="custom-range" value={40} class="[&>input]:accent-emerald-600 [&>output]:font-semibold" />
+</div>
+
+```astro
+<Range label="Default" name="default-range" value={40} />
+<Range label="Customized" name="custom-range" value={40} class="[&>input]:accent-emerald-600 [&>output]:font-semibold" />
+```
+
+### Global Styling
+
+```css
+[data-component="range"] [data-slot="output"] {
+    min-inline-size: 4ch;
+    text-align: end;
+}
+```
+
+### Slot Customization
+
+```css
+.ui-range [data-slot="output"][data-unit="%"] {
+    opacity: 0.8;
+}
+```
+
+## Accessibility
+
+### Semantics
+
+The control is a native range input, named by a `<label for>`. The readout is an `<output>`
+hidden from assistive technologies, because the slider already announces its value.
+
+### Keyboard Interaction
+
+Range keeps native behavior: arrow keys move by one step, Page Up and Page Down by larger
+amounts, and Home and End jump to the bounds.
+
+### Focus Indicators
+
+The slider shows a `:focus-visible` outline using `--focus-width`, `--focus-offset`, and
+`--color-focus`.
+
+### Accessible Names
+
+The accessible name is the `label` text. With `unit`, the spoken value includes the unit,
+for example "60 %".
+
+### Descriptions and Errors
+
+The description and error are linked with `aria-describedby`. An error also sets
+`aria-invalid="true"`.
+
+## Behavioral Limitations
+
+- The readout needs JavaScript. Without it, the readout stays hidden and the slider still
+  works.
+- The unit is appended after a space and isn't translated or formatted. Format values
+  yourself if you need locale-aware numbers.
+- Errors are rendered on the server.
+
+## Examples
+
+### Price Filter
+
+```astro
+<form method="get">
+    <Range label="Maximum price" name="max-price" min={0} max={500} step={10} value={200} unit="USD" />
+    <button type="submit">Apply</button>
+</form>
+```
+
+### Reset With the Form
+
+```astro
+<form>
+    <Range label="Volume" name="volume" value={60} unit="%" />
+    <button type="reset">Reset</button>
+</form>
+```
+
+The readout updates after the reset.
+
+## Troubleshooting
+
+### Styles Are Not Applied
+
+Check that the root layout imports the global stylesheet and that component styles are
+inside `@layer components`.
+
+### The Readout Is Empty
+
+The script hasn't run. Check for JavaScript errors on the page. With client-side
+navigation, the readout initializes on `astro:page-load`.
+
+### The Value Snaps to a Different Number
+
+The browser rounds `value` to the nearest step from `min`. Change `step`, or use
+`step="any"`.
+
+## Implementation
+
+| Property | Value |
+| --- | --- |
+| Component | `Range.astro` |
+| Root class | `ui-range`, plus the shared `ui-field` |
+| CSS layer | `components` |
+| Shared stylesheets | `field.css`, `visually-hidden.css` |
+| Root element | `<div>` |
+| Control element | `<input type="range">` |
+| Client-side JavaScript | A small script for the readout and `aria-valuetext` |
+| Additional dependencies | None |
+| Framework hydration | Not required |

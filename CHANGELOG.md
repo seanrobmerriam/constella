@@ -4,6 +4,24 @@ Changes that affect how components are used. Breaking changes are marked **Break
 
 ## Unreleased
 
+### Form fields: Input, Select, Textarea, Range and Choice
+
+- New `description` and `error` props and slots. They render below the control and are linked with `aria-describedby`, after any IDs you pass. An error sets `aria-invalid="true"` on the control and `data-invalid` on the root.
+- New `invalid` prop marks a field invalid without a message.
+- New `wrapperAttrs` prop passes attributes to the root.
+- `labelHidden` is available on all five components. Textarea, Range and Choice didn't have it.
+- The root mirrors `disabled` as `data-disabled`.
+- The control always has an `id`: yours, or a generated one such as `ui-input-1`.
+- Shared styles moved to `src/styles/components/field.css`, and every root also has the class `ui-field`. Disabled controls use `--opacity-disabled` (fallback `0.5`, was `0.55`). The new `--color-field-error` token colors error messages and invalid borders.
+- **Breaking:** the root is a `<div>` instead of a `<label>`, and the label is a `<label for>` inside it. Selectors such as `label.ui-input` or `.ui-input > span[data-slot="label"]` no longer match; use `.ui-input [data-slot="label"]`.
+- **Breaking:** `label` is required. The default labels are gone: Input's per-variant labels (`"Email"`, `"Text"`, …), Select's (`"Select"`, `"Month"`, …), Textarea's `"Message"` and Range's `"Value"`. Add `label` to each field. A field without `name` is still submitted under a slug of its label.
+- **Breaking (Choice):** a `<label data-slot="option">` inside the root now wraps the input and its text. The chip border and the focus outline are drawn on it instead of the root, so target `[data-slot="option"]` (in Tailwind, `[&>label]:…`) to restyle the chip. Radio buttons require `name`; in development, a radio button without one logs a warning.
+
+### Fieldset
+
+- New `legend` slot for legends with markup.
+- New `description` and `error` props and slots for the whole group, linked to the fieldset with `aria-describedby`. An error adds `data-invalid`.
+
 ### Accordion and AccordionItem
 
 - AccordionItem renders a stable `data-accordion-item` attribute. Accordion groups any `<details data-accordion-item>` at the top level of its content, whatever the attribute order, so items can also be written by hand. Items of a nested accordion keep their own grouping.

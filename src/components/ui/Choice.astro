@@ -1,64 +1,132 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { fieldParts } from "../../utils/field";
 import { slug } from "../../utils/slug";
+import "../../styles/components/field.css";
+import "../../styles/components/visually-hidden.css";
 
 type Common = Omit<HTMLAttributes<"input">, "type" | "value" | "checked" | "required"> & {
-    /** Visible and accessible label. */
+    /** Visible label and accessible name. */
     label: string;
+    /** Hide the label visually and keep it for assistive technologies. */
+    labelHidden?: boolean;
     value?: string;
     checked?: boolean;
     required?: boolean;
+    /** Help text below the option, linked with `aria-describedby`. */
+    description?: string;
+    /** Error message below the option. Marks the field invalid. */
+    error?: string;
+    /** Mark the field invalid without a message. */
+    invalid?: boolean;
+    /** Attributes for the root `<div>`. */
+    wrapperAttrs?: HTMLAttributes<"div">;
 };
 
-/** A toggle is an on/off switch, so it is only available for checkboxes. */
+/**
+ * A toggle is an on/off switch, so it is only available for checkboxes.
+ * Radio buttons need a shared `name` to form a group.
+ */
 type Props = Common &
     (
         | { type?: "checkbox"; variant?: "default" | "toggle" | "chip" }
-        | { type: "radio"; variant?: "default" | "chip" }
+        | { type: "radio"; name: string; variant?: "default" | "chip" }
     );
 
 const {
     type = "checkbox",
     name,
     label,
+    labelHidden = false,
     value,
     variant = "default",
     checked = false,
     required = false,
+    disabled = false,
+    description,
+    error,
+    invalid = false,
+    wrapperAttrs = {},
+    id,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid,
     class: className,
     ...attributes
 } = Astro.props;
 
+if (import.meta.env.DEV && type === "radio" && !name) {
+    console.warn(`[Choice] The radio button "${label}" has no name, so it is not grouped with other radio buttons.`);
+}
+
 const isSwitch = variant === "toggle" && type === "checkbox";
+const { class: wrapperClass, ...wrapperAttributes } = wrapperAttrs;
+const field = await fieldParts(Astro, "choice", { id, description, error, invalid, describedBy: ariaDescribedBy });
 ---
 
-<label
+<div
+    {...wrapperAttributes}
     data-component="choice"
     data-variant={variant}
+    data-label-hidden={labelHidden || undefined}
     data-required={required || undefined}
-    class:list={["ui-choice", className]}
+    data-disabled={disabled || undefined}
+    data-invalid={field.invalid || undefined}
+    class:list={["ui-choice", "ui-field", wrapperClass, className]}
 >
-    <input {...attributes} {type} name={name ?? (slug(label) || undefined)} {value} {checked} {required} role={isSwitch ? "switch" : undefined} data-slot="control" />
-    {variant === "toggle" && <span data-slot="indicator" aria-hidden="true"></span>}
-    <span data-slot="label">
-        {label}
-        {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
-    </span>
-</label>
+    <label data-slot="option">
+        <input
+            {...attributes}
+            id={field.controlId}
+            {type}
+            name={name ?? (slug(label) || undefined)}
+            {value}
+            {checked}
+            {required}
+            {disabled}
+            role={isSwitch ? "switch" : undefined}
+            aria-describedby={field.describedBy}
+            aria-invalid={field.invalid ? "true" : ariaInvalid}
+            data-slot="control"
+        />
+        {variant === "toggle" && <span data-slot="indicator" aria-hidden="true"></span>}
+        <span data-slot="label" class:list={[labelHidden && "ui-visually-hidden"]}>
+            {label}
+            {required && <span data-slot="required-indicator" aria-hidden="true"> *</span>}
+        </span>
+    </label>
+    {field.descriptionId && (
+        <div id={field.descriptionId} data-slot="description">
+            {field.descriptionHtml ? <Fragment set:html={field.descriptionHtml} /> : description}
+        </div>
+    )}
+    {field.errorId && (
+        <div id={field.errorId} data-slot="error">
+            {field.errorHtml ? <Fragment set:html={field.errorHtml} /> : error}
+        </div>
+    )}
+</div>
 
 <style is:global>
     @layer theme, base, components, utilities;
 
     @layer components {
+        /* Base */
+
         .ui-choice {
+            display: inline-grid;
+            justify-items: start;
+        }
+
+        .ui-choice > [data-slot="option"] {
+            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: var(--space-1, 0.5rem);
+            gap: var(--space-1, 0.375rem);
             min-block-size: 1.5rem;
             cursor: pointer;
         }
 
-        .ui-choice > [data-slot="control"] {
+        .ui-choice [data-slot="control"] {
             flex: none;
             inline-size: 1rem;
             block-size: 1rem;
@@ -67,28 +135,23 @@ const isSwitch = variant === "toggle" && type === "checkbox";
             cursor: inherit;
         }
 
-        .ui-choice:has(> [data-slot="control"]:disabled) {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
+        /* Focus */
 
-        .ui-choice:has(> [data-slot="control"]:focus-visible) {
+        .ui-choice > [data-slot="option"]:has([data-slot="control"]:focus-visible) {
             outline: var(--focus-width, 2px) solid var(--color-focus, currentColor);
             outline-offset: var(--focus-offset, 2px);
         }
 
-        .ui-choice[data-variant="toggle"] {
-            position: relative;
-        }
+        /* Variants */
 
-        .ui-choice[data-variant="toggle"] > [data-slot="control"] {
+        .ui-choice[data-variant="toggle"] [data-slot="control"] {
             position: absolute;
             inline-size: 1px;
             block-size: 1px;
             opacity: 0;
         }
 
-        .ui-choice > [data-slot="indicator"] {
+        .ui-choice [data-slot="indicator"] {
             position: relative;
             box-sizing: border-box;
             flex: none;
@@ -98,7 +161,7 @@ const isSwitch = variant === "toggle" && type === "checkbox";
             border-radius: var(--radius-round, 1rem);
         }
 
-        .ui-choice > [data-slot="indicator"]::after {
+        .ui-choice [data-slot="indicator"]::after {
             position: absolute;
             inset-block-start: 0.125rem;
             inset-inline-start: 0.125rem;
@@ -109,23 +172,41 @@ const isSwitch = variant === "toggle" && type === "checkbox";
             content: "";
         }
 
-        .ui-choice > [data-slot="control"]:checked + [data-slot="indicator"] {
+        .ui-choice [data-slot="control"]:checked + [data-slot="indicator"] {
             background: color-mix(in srgb, currentColor 20%, transparent);
         }
 
-        .ui-choice > [data-slot="control"]:checked + [data-slot="indicator"]::after {
+        .ui-choice [data-slot="control"]:checked + [data-slot="indicator"]::after {
             inset-inline-start: calc(100% - 0.875rem);
         }
 
-        .ui-choice[data-variant="chip"] {
+        .ui-choice[data-variant="chip"] > [data-slot="option"] {
             padding: 0.25rem var(--space-2, 0.625rem);
             border: var(--border-width, 1px) solid var(--color-control-border, color-mix(in srgb, currentColor 45%, transparent));
             border-radius: var(--radius-round, 1rem);
         }
 
-        .ui-choice[data-variant="chip"]:has(> [data-slot="control"]:checked) {
+        .ui-choice[data-variant="chip"] > [data-slot="option"]:has([data-slot="control"]:checked) {
             border-color: currentColor;
             background: color-mix(in srgb, currentColor 12%, transparent);
+        }
+
+        /* States */
+
+        .ui-choice > [data-slot="option"]:has([data-slot="control"]:disabled) {
+            opacity: var(--opacity-disabled, 0.5);
+            cursor: not-allowed;
+        }
+
+        .ui-choice[data-invalid] [data-slot="control"] {
+            outline: var(--border-width, 1px) solid var(--color-field-error, currentColor);
+            outline-offset: 1px;
+        }
+
+        .ui-choice[data-invalid][data-variant="toggle"] [data-slot="indicator"],
+        .ui-choice[data-invalid][data-variant="chip"] > [data-slot="option"] {
+            border-color: var(--color-field-error, currentColor);
+            box-shadow: inset 0 0 0 var(--border-width, 1px) var(--color-field-error, currentColor);
         }
     }
 </style>

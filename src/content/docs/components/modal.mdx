@@ -46,7 +46,7 @@ import Modal from "../components/ui/Modal.astro";
 
 <Modal id="enquire" title="Send an enquiry">
     <Form action="/api/contact">
-        <Input variant="email" name="email" required />
+        <Input variant="email" name="email" label="Email" required />
         <Button type="submit">Send</Button>
     </Form>
 </Modal>

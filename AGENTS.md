@@ -48,6 +48,7 @@ src/
 ├── styles/
 │   ├── components/
 │   │   ├── button.css
+│   │   ├── field.css
 │   │   └── visually-hidden.css
 │   ├── global.css
 │   ├── tokens.css
@@ -55,6 +56,7 @@ src/
 │   ├── docs-tokens.css
 │   └── docs-examples.css
 ├── utils/
+│   ├── field.ts
 │   └── unique-ids.ts
 ├── consts.ts
 └── types.ts
@@ -112,6 +114,13 @@ follows the same pattern.
 - Every selector uses a `ui-` class, such as `.ui-visually-hidden`.
 - Add a shared stylesheet only when two or more components need the
   same rules. Component-specific styles stay in the component.
+- Wrap selectors in `:where()` when components that import the
+  stylesheet need to override its rules. A `:where()` rule adds no
+  specificity, so the override doesn't depend on stylesheet order.
+- A shared stylesheet that needs per-component values reads private
+  custom properties whose names start with `--_`, such as
+  `--_field-radius`. Each component sets them from its own tokens.
+  `check:docs` doesn't ask for `--_` properties to be documented.
 - Do not depend on Tailwind utility classes for a component's default
   appearance. Utility generation depends on the consumer's source
   scanning, so a component that relies on it can render unstyled.
@@ -121,6 +130,7 @@ Current shared stylesheets:
 | File | Classes | Purpose |
 | --- | --- | --- |
 | `button.css` | `.ui-button` | All Button styles. Components that render a `.ui-button`, such as a dropdown trigger, import it instead of copying the rules. |
+| `field.css` | `.ui-field` | The form field anatomy: label, description, error, the bordered control of Input, Select and Textarea, focus, invalid and disabled states. Input, Select, Textarea, Range and Choice add `ui-field` to their root. |
 | `visually-hidden.css` | `.ui-visually-hidden`, `.ui-visually-hidden-focusable` | Hide content visually but keep it available to assistive technologies. The focusable form reappears when it or a descendant has focus. |
 
 ### Naming Conventions
@@ -502,36 +512,45 @@ messages, and fallback accessible names. Defaults are English.
 ## Form Fields
 
 Form controls (Input, Select, Textarea, Range, and Choice) share one
-structure and API.
+structure and API. The shared rules are in `field.css`, and
+`fieldParts()` in `src/utils/field.ts` works out the IDs and ARIA
+wiring.
 
 ```html
-<div class="ui-input" data-component="input" data-invalid>
+<div class="ui-input ui-field" data-component="input" data-invalid>
     <label for="ui-input-1" data-slot="label">
         Email
         <span data-slot="required-indicator" aria-hidden="true"> *</span>
     </label>
     <input id="ui-input-1" data-slot="control"
         aria-describedby="ui-input-1-description ui-input-1-error" aria-invalid="true" />
-    <span id="ui-input-1-description" data-slot="description">…</span>
-    <span id="ui-input-1-error" data-slot="error">…</span>
+    <div id="ui-input-1-description" data-slot="description">…</div>
+    <div id="ui-input-1-error" data-slot="error">…</div>
 </div>
 ```
 
 - The root is a `div`, not a wrapping `label`. Text inside a label
   becomes part of the control's accessible name, so the description
   and error must sit outside it.
+- Choice is the exception inside the root: a `label` with
+  `data-slot="option"` wraps the input and its text, so the whole
+  option is clickable. The description and error are siblings of
+  that label.
 - `label` is required. `labelHidden` hides it visually with
   `.ui-visually-hidden` and keeps it available to assistive
   technologies.
-- `description` and `error` are accepted as props or as slots. Their
-  wrappers render only when populated, and their IDs are added to the
-  control's `aria-describedby`, after any IDs the consumer passes.
+- `description` and `error` are accepted as props or as slots. The
+  slot wins. Their wrappers render only when populated, and their IDs
+  are added to the control's `aria-describedby`, after any IDs the
+  consumer passes.
 - `error`, or `invalid` without a message, sets `aria-invalid` on the
   control and `data-invalid` on the root.
 - `class` goes to the root. Other native attributes go to the
   control. `wrapperAttrs` passes attributes to the root.
 - The root mirrors the control's `required` and `disabled` states as
   `data-required` and `data-disabled`.
+- Fieldset accepts `description` and `error` for the whole group and
+  links them to the `fieldset` with `aria-describedby`.
 
 ## Styling Architecture
 

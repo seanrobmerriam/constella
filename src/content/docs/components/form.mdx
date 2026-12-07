@@ -11,7 +11,7 @@ import "../../../styles/docs-examples.css";
 
 <div id="form-preview" class="not-content grid gap-8 px-6 py-12">
     <Form id="form-enhanced-example" action="/docs/components/form/example-endpoint/">
-        <Input variant="email" name="email" required />
+        <Input variant="email" name="email" label="Email" required />
         <Button type="submit">Subscribe</Button>
         <div slot="success">
             <p>Thanks, you are subscribed.</p>
@@ -46,8 +46,8 @@ import Button from "../components/ui/Button.astro";
     errorMessage="We could not send your message. Please try again."
 >
     <Fieldset legend="Contact details" variant="columns">
-        <Input variant="first-name" name="firstName" required />
-        <Input variant="email" name="email" required />
+        <Input variant="first-name" name="firstName" label="First name" required />
+        <Input variant="email" name="email" label="Email" required />
     </Fieldset>
     <Textarea label="Message" name="message" required />
     <Button type="submit">Send message</Button>

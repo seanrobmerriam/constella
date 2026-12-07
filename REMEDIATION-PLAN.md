@@ -368,6 +368,32 @@ Conventions:
 
 ## P3 — Form-field foundation (PR-4)
 
+**Status: done.** Deviations from the plan below:
+
+- Choice's root is a `<div>` too, as AGENTS.md's Form Fields section
+  requires, rather than a `<label>` wrapped in `div.ui-choice-field` only
+  when a description is present. A `label[data-slot="option"]` inside the
+  root wraps the input, so the chip and focus styles moved to it. A root
+  whose element changes with its content would have made `class` and the
+  data attributes land on different elements.
+- `label` is required on all five components, as AGENTS.md says. The
+  variant default labels of Input and Select (`"Email"`, `"Select"`, …) and
+  the `"Message"` and `"Value"` defaults are gone.
+- Radio buttons require `name` in the types, and a missing one warns in
+  development.
+- `field.css` wraps its selectors in `:where()`, so each component overrides
+  them without depending on stylesheet order. Input, Select and Textarea keep
+  their own tokens and pass them to `field.css` through private `--_field-*`
+  properties. `check:docs` skips `--_` properties.
+- The description uses the text color at 75% instead of `--color-muted`,
+  which failed contrast on the docs site where Starlight's text color differs
+  from `--color-foreground`. Errors read a new `--color-field-error` token
+  (fallback `currentColor`); the invalid border adds an inner line so the
+  state isn't shown by color alone.
+- `check:docs`: `ignore` directives can now name hyphenated hooks such as
+  `data-form-ready`. The old pattern never matched them.
+- `size` and `htmlSize` stay in P5.1.
+
 ### P3.1 Field anatomy and API
 The same pattern applies to Input, Select, Textarea and Range. Choice gets the
 same props but its own layout.

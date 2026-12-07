@@ -1,36 +1,49 @@
 ---
 title: Fieldset
 slug: docs/components/fieldset
-description: Group related form fields under a native legend and arrange them in responsive layouts.
+description: Group related form fields under a native legend, with responsive layouts and group-level help and errors.
 ---
 
+{/* docs-check: omit Sizes — Fieldset has no size options */}
+{/* docs-check: omit States — Fieldset has no states of its own; native disabled is covered under Native HTML Attributes */}
+
+import Choice from "../../../components/ui/Choice.astro";
 import Fieldset from "../../../components/ui/Fieldset.astro";
 import Input from "../../../components/ui/Input.astro";
 import "../../../styles/docs-examples.css";
 
-<section id="fieldset-preview" class="not-content grid gap-6 px-6 py-12" aria-label="Fieldset examples">
-    <Fieldset legend="Stack">
-        <Input variant="first-name" />
-        <Input variant="last-name" />
+<div id="fieldset-preview" class="not-content mb-4 px-6 py-12 sm:px-12">
+    <Fieldset legend="Contact details" variant="columns" description="We only use these to reply to you.">
+        <Input variant="email" label="Email" name="email" />
+        <Input variant="phone" label="Phone" name="phone" />
     </Fieldset>
-    <Fieldset legend="Columns" variant="columns">
-        <Input variant="email" />
-        <Input variant="phone" />
-    </Fieldset>
-    <Fieldset legend="Thirds" variant="thirds">
-        <Input label="City" />
-        <Input label="State" />
-        <Input variant="zip-code" />
-    </Fieldset>
-    <Fieldset legend="Inline" variant="inline" legendStyle="label">
-        <Input variant="search" />
-        <Input variant="number" label="Results per page" />
-    </Fieldset>
-</section>
+</div>
 
-Fieldset uses a native `fieldset` and renders its `legend` as the first child when supplied. Its default slot holds the related controls.
+Fieldset renders a native `<fieldset>` with an optional `<legend>`, help text, and an error
+message for the whole group. Its default slot holds the fields, and `variant` arranges them
+in one, two, or three columns, or in a wrapping row.
 
-## Usage
+The root is the `<fieldset>`, with the class `ui-fieldset`. Customize it with design tokens,
+Tailwind utilities on `class`, or CSS selectors on its data attributes.
+
+## Import
+
+```astro
+---
+import Fieldset from "../components/ui/Fieldset.astro";
+---
+```
+
+Adjust the import path according to the location of your file.
+
+## Basic Usage
+
+<div id="fieldset-basic-preview" class="not-content mb-4 max-w-xl">
+    <Fieldset legend="Your name">
+        <Input variant="first-name" label="First name" name="first-name" />
+        <Input variant="last-name" label="Last name" name="last-name" />
+    </Fieldset>
+</div>
 
 ```astro
 ---
@@ -38,36 +51,294 @@ import Fieldset from "../components/ui/Fieldset.astro";
 import Input from "../components/ui/Input.astro";
 ---
 
-<Fieldset variant="columns" legend="Contact details">
-    <Input variant="email" name="email" required />
-    <Input variant="phone" name="phone" />
+<Fieldset legend="Your name">
+    <Input variant="first-name" label="First name" name="first-name" />
+    <Input variant="last-name" label="Last name" name="last-name" />
 </Fieldset>
 ```
 
-## Layouts
+The legend names the group, and the fields stack with `--spacing-fieldset` between them.
 
-| Variant | Layout at `48rem` and above |
+## Variants
+
+`legendStyle` changes how the legend looks.
+
+<div id="fieldset-variants-preview" class="not-content mb-4 grid gap-6 sm:grid-cols-3">
+    <Fieldset legend="Heading">
+        <Input label="Field" name="legend-heading" />
+    </Fieldset>
+    <Fieldset legend="Label" legendStyle="label">
+        <Input label="Field" name="legend-label" />
+    </Fieldset>
+    <Fieldset legend="Hidden" legendStyle="hidden">
+        <Input label="Field" name="legend-hidden" />
+    </Fieldset>
+</div>
+
+```astro
+<Fieldset legend="Shipping address">…</Fieldset>
+<Fieldset legend="Delivery frequency" legendStyle="label">…</Fieldset>
+<Fieldset legend="Search" legendStyle="hidden">…</Fieldset>
+```
+
+### Variant Reference
+
+| `legendStyle` | Description |
+| --- | --- |
+| `heading` | Large, medium-weight legend for a section of a form. |
+| `label` | Small, medium-weight legend that matches field labels. |
+| `hidden` | Visually hidden; still names the group for assistive technologies. |
+
+## Layout
+
+`variant` arranges the fields. From `48rem` up, the layouts below apply; narrower, every
+variant stacks. The breakpoint mirrors Tailwind's default `md`.
+
+<div id="fieldset-layout-preview" class="not-content mb-4 grid gap-6">
+    <Fieldset legend="Columns" variant="columns" legendStyle="label">
+        <Input variant="email" label="Email" name="layout-email" />
+        <Input variant="phone" label="Phone" name="layout-phone" />
+    </Fieldset>
+    <Fieldset legend="Thirds" variant="thirds" legendStyle="label">
+        <Input label="City" name="layout-city" />
+        <Input label="State" name="layout-state" />
+        <Input variant="zip-code" label="ZIP code" name="layout-zip" />
+    </Fieldset>
+    <Fieldset legend="Inline" variant="inline" legendStyle="label">
+        <Input variant="search" label="Search" name="layout-search" />
+        <Input variant="number" label="Results per page" name="layout-results" />
+    </Fieldset>
+</div>
+
+```astro
+<Fieldset legend="Address" variant="thirds">
+    <Input label="City" name="city" />
+    <Input label="State" name="state" />
+    <Input variant="zip-code" label="ZIP code" name="zip" />
+</Fieldset>
+```
+
+| Variant | From `48rem` |
 | --- | --- |
 | `stack` | One field per row. |
 | `columns` | Two equal columns. |
 | `thirds` | Three equal columns. |
-| `inline` | A row of fields that wraps as needed. |
+| `inline` | A row that wraps, with fields aligned to the bottom. |
 
-Below `48rem`, all four variants stack.
+## Slots
+
+| Slot | Required | Description |
+| --- | --- | --- |
+| Default | Yes | The fields. |
+| `legend` | No | Legend content with markup. Replaces the `legend` prop. |
+| `description` | No | Help text for the group. Replaces the `description` prop. |
+| `error` | No | Error message for the group. Replaces the `error` prop. |
+
+The legend, description, and error render only when their slot or prop has content. The
+description and error come after the legend and before the fields.
+
+<div id="fieldset-slots-preview" class="not-content mb-4 max-w-xl">
+    <Fieldset legendStyle="label" error="Choose at least one topic.">
+        <span slot="legend">Topics <small>(choose one or more)</small></span>
+        <Choice label="Design" name="topics" value="design" />
+        <Choice label="Engineering" name="topics" value="engineering" />
+    </Fieldset>
+</div>
+
+```astro
+<Fieldset legendStyle="label" error="Choose at least one topic.">
+    <span slot="legend">Topics <small>(choose one or more)</small></span>
+    <Choice label="Design" name="topics" value="design" />
+    <Choice label="Engineering" name="topics" value="engineering" />
+</Fieldset>
+```
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"stack" \| "columns" \| "thirds" \| "inline"` | `"stack"` | Layout of the fields. |
-| `legend` | `string` | Omitted | Accessible group label. |
-| `legendStyle` | `"heading" \| "label" \| "hidden"` | `"heading"` | Larger, smaller, or visually hidden legend. |
-| `class` | `string` | Omitted | Classes merged with `ui-fieldset`. |
+| `legend` | `string` | — | Group name. The `legend` slot takes precedence. |
+| `variant` | `"stack"` \| `"columns"` \| `"thirds"` \| `"inline"` | `"stack"` | How the fields are arranged. |
+| `legendStyle` | `"heading"` \| `"label"` \| `"hidden"` | `"heading"` | How the legend is presented. |
+| `description` | `string` | — | Help text for the group, linked with `aria-describedby`. |
+| `error` | `string` | — | Error message for the group, linked with `aria-describedby`. Adds `data-invalid`. |
+| `class` | `string` | — | Classes merged with `ui-fieldset`. |
 
-Native fieldset attributes such as `id`, `name`, `form`, and `disabled` are forwarded.
+### Native HTML Attributes
 
-## Styling and accessibility
+Every other attribute goes to the `<fieldset>`: `id`, `name`, `form`, `disabled`, `aria-*`,
+and `data-*`.
 
-The root exposes `data-component="fieldset"`, `data-variant`, and `data-legend-style`. Target `data-slot="legend"` or `"fields"` to style each region. Set `--spacing-fieldset` to change the gap between fields.
+- `disabled` disables every control in the group, except those in the legend.
+- With a description or error, the fieldset needs an ID. Fieldset uses your `id`, or
+  generates a stable one such as `ui-fieldset-1`. Without them, no ID is added.
+- `aria-describedby` is kept, and the description and error IDs are added after yours.
 
-Use a descriptive legend to name the group. The `hidden` style keeps the legend in the accessibility tree. Apply `disabled` to the fieldset to disable its controls together.
+## Styling
+
+Fieldset's styles are native CSS in the `components` cascade layer. The hidden legend uses
+the shared `.ui-visually-hidden` class. Tailwind utilities override both.
+
+```css
+@layer theme, base, components, utilities;
+```
+
+## Design Tokens
+
+| Token | Fallback | Description |
+| --- | --- | --- |
+| `--spacing-fieldset` | `--space-2`, then `0.625rem` | Gap between fields. |
+| `--color-field-error` | `currentColor` | Color of the error message. |
+
+Shared scale tokens (`--space-*`, `--text-*`, `--font-weight-*`) are described on the
+[design tokens](/docs/design-tokens) page.
+
+## Styling Hooks
+
+### Root Attributes
+
+| Attribute | Values |
+| --- | --- |
+| `data-component` | `fieldset` |
+| `data-variant` | Current layout. |
+| `data-legend-style` | Current legend style. |
+| `data-invalid` | Present when `error` or the `error` slot is set. |
+
+### Internal Slots
+
+| Selector | Description |
+| --- | --- |
+| `[data-slot="legend"]` | The `<legend>`. |
+| `[data-slot="description"]` | Group help text. |
+| `[data-slot="error"]` | Group error message. |
+| `[data-slot="fields"]` | The wrapper around the default slot. Layouts apply here. |
+
+## Customization
+
+### Tailwind Utilities
+
+<div id="fieldset-custom-preview" class="not-content mb-4 grid gap-6 sm:grid-cols-2">
+    <Fieldset legend="Default" legendStyle="label">
+        <Input label="Field" name="custom-default" />
+    </Fieldset>
+    <Fieldset legend="Customized" legendStyle="label" class="rounded-lg border p-4">
+        <Input label="Field" name="custom-fieldset" />
+    </Fieldset>
+</div>
+
+```astro
+<Fieldset legend="Default" legendStyle="label">…</Fieldset>
+<Fieldset legend="Customized" legendStyle="label" class="rounded-lg border p-4">…</Fieldset>
+```
+
+### Global Styling
+
+```css
+[data-component="fieldset"] + [data-component="fieldset"] {
+    margin-block-start: 2rem;
+}
+```
+
+### Variant Customization
+
+```css
+.ui-fieldset[data-variant="columns"] > [data-slot="fields"] {
+    column-gap: 2rem;
+}
+```
+
+### Slot Customization
+
+```css
+.ui-fieldset[data-legend-style="heading"] > [data-slot="legend"] {
+    text-transform: uppercase;
+}
+```
+
+## Accessibility
+
+### Semantics
+
+The root is a native `<fieldset>`, and the legend is its first child, which names the
+group. Screen readers announce the legend when focus enters the group.
+
+### Accessible Names
+
+Give every group of radio buttons or related checkboxes a legend. `legendStyle="hidden"`
+keeps it for assistive technologies when a visible heading would repeat nearby text.
+
+### Descriptions and Errors
+
+The group's description and error are linked to the fieldset with `aria-describedby`.
+Screen readers read them when focus enters the group. Use a group error for problems that
+belong to the whole group, such as "Choose at least one topic", and field errors for
+individual fields.
+
+## Behavioral Limitations
+
+- Fieldset doesn't mark its fields invalid. Set `error` or `invalid` on the fields as well
+  when each one is at fault.
+- The layouts respond to the viewport width, not the fieldset's own width.
+
+## Examples
+
+### Address
+
+```astro
+---
+import Fieldset from "../components/ui/Fieldset.astro";
+import Input from "../components/ui/Input.astro";
+import Select from "../components/ui/Select.astro";
+---
+
+<Fieldset legend="Shipping address" variant="thirds">
+    <Input label="City" name="city" autocomplete="address-level2" />
+    <Select variant="state" label="State" name="state" />
+    <Input variant="zip-code" label="ZIP code" name="zip" />
+</Fieldset>
+```
+
+### Required Radio Group
+
+```astro
+---
+import Choice from "../components/ui/Choice.astro";
+import Fieldset from "../components/ui/Fieldset.astro";
+---
+
+<Fieldset legend="Plan" legendStyle="label" error="Choose a plan to continue.">
+    <Choice type="radio" label="Basic" name="plan" value="basic" required />
+    <Choice type="radio" label="Pro" name="plan" value="pro" />
+</Fieldset>
+```
+
+## Troubleshooting
+
+### Styles Are Not Applied
+
+Check that the root layout imports the global stylesheet and that component styles are
+inside `@layer components`.
+
+### The Columns Don't Appear
+
+The viewport is narrower than `48rem`. Every layout stacks below that width.
+
+### The Fieldset Has a Border in Another Context
+
+Fieldset removes the browser's border and padding in `@layer components`. A later unlayered
+rule, such as `fieldset { border: … }`, wins over it.
+
+## Implementation
+
+| Property | Value |
+| --- | --- |
+| Component | `Fieldset.astro` |
+| Root class | `ui-fieldset` |
+| CSS layer | `components` |
+| Shared stylesheets | `visually-hidden.css` |
+| Root element | `<fieldset>` |
+| Default variant | `stack` |
+| Default legend style | `heading` |
+| Client-side JavaScript | None |
+| Additional dependencies | None |
+| Framework hydration | Not required |

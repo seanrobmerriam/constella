@@ -1,33 +1,70 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { fieldParts } from "../../utils/field";
+import { slotContent } from "../../utils/slots";
 import "../../styles/components/visually-hidden.css";
 
 type Variant = "stack" | "columns" | "thirds" | "inline";
 type LegendStyle = "heading" | "label" | "hidden";
 
 interface Props extends HTMLAttributes<"fieldset"> {
+    /** How the fields are arranged. */
     variant?: Variant;
+    /** Group name. The `legend` slot takes precedence. */
     legend?: string;
+    /** How the legend is presented. */
     legendStyle?: LegendStyle;
+    /** Help text for the whole group, linked with `aria-describedby`. */
+    description?: string;
+    /** Error message for the whole group. */
+    error?: string;
 }
 
 const {
     variant = "stack",
     legend,
     legendStyle = "heading",
+    description,
+    error,
+    id,
+    "aria-describedby": ariaDescribedBy,
     class: className,
     ...attributes
 } = Astro.props;
+
+const legendHtml = await slotContent(Astro.slots, "legend");
+const hasDetails = Boolean(description || error || Astro.slots.has("description") || Astro.slots.has("error"));
+// Only generate an ID when a description or error needs one to be referenced.
+const field = hasDetails
+    ? await fieldParts(Astro, "fieldset", { id, description, error, describedBy: ariaDescribedBy })
+    : undefined;
 ---
 
 <fieldset
     {...attributes}
+    id={field?.controlId ?? id}
+    aria-describedby={field?.describedBy ?? ariaDescribedBy}
     data-component="fieldset"
     data-variant={variant}
     data-legend-style={legendStyle}
+    data-invalid={field?.errorId ? true : undefined}
     class:list={["ui-fieldset", className]}
 >
-    {legend && <legend data-slot="legend" class:list={[legendStyle === "hidden" && "ui-visually-hidden"]}>{legend}</legend>}
+    {(legendHtml || legend) && (
+        <legend data-slot="legend" class:list={[legendStyle === "hidden" && "ui-visually-hidden"]}>
+            {legendHtml ? <Fragment set:html={legendHtml} /> : legend}
+        </legend>
+    )}
+    {field?.descriptionId && (
+        <div id={field.descriptionId} data-slot="description">
+            {field.descriptionHtml ? <Fragment set:html={field.descriptionHtml} /> : description}
+        </div>
+    )}
+    {field?.errorId && (
+        <div id={field.errorId} data-slot="error">
+            {field.errorHtml ? <Fragment set:html={field.errorHtml} /> : error}
+        </div>
+    )}
     <div data-slot="fields"><slot /></div>
 </fieldset>
 
@@ -35,6 +72,8 @@ const {
     @layer theme, base, components, utilities;
 
     @layer components {
+        /* Base */
+
         .ui-fieldset {
             min-inline-size: 0;
             margin: 0;
@@ -43,13 +82,15 @@ const {
         }
 
         .ui-fieldset > [data-slot="legend"] {
-            margin-block-end: var(--space-1, 0.5rem);
+            margin-block-end: var(--space-1, 0.375rem);
             padding: 0;
         }
 
+        /* Variants */
+
         .ui-fieldset[data-legend-style="heading"] > [data-slot="legend"] {
             font-size: var(--text-large, 1.125rem);
-            font-weight: var(--font-weight-primary-medium, 600);
+            font-weight: var(--font-weight-primary-medium, 500);
         }
 
         .ui-fieldset[data-legend-style="label"] > [data-slot="legend"] {
@@ -57,10 +98,28 @@ const {
             font-weight: var(--font-weight-primary-medium, 500);
         }
 
+        /* Internal slots */
+
+        .ui-fieldset > :is([data-slot="description"], [data-slot="error"]) {
+            margin-block-end: var(--space-1, 0.375rem);
+            font-size: var(--text-small, 0.875rem);
+        }
+
+        .ui-fieldset > [data-slot="description"] {
+            color: color-mix(in srgb, currentColor 75%, transparent);
+        }
+
+        .ui-fieldset > [data-slot="error"] {
+            color: var(--color-field-error, currentColor);
+            font-weight: var(--font-weight-primary-medium, 500);
+        }
+
         .ui-fieldset > [data-slot="fields"] {
             display: grid;
-            gap: var(--spacing-fieldset, var(--space-2, 0.75rem));
+            gap: var(--spacing-fieldset, var(--space-2, 0.625rem));
         }
+
+        /* Responsive (breakpoints mirror Tailwind's defaults) */
 
         @media (width >= 48rem) {
             .ui-fieldset[data-variant="columns"] > [data-slot="fields"] {

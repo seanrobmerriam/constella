@@ -13,7 +13,8 @@
 //      appears on the page.
 //   5. Every custom property the component reads, in its <style> blocks or in the shared
 //      stylesheets it imports from src/styles/components/, appears on the page, except shared
-//      scale tokens documented on the design-tokens page and properties the component declares itself.
+//      scale tokens documented on the design-tokens page, properties the component declares itself,
+//      and private properties whose names start with --_.
 //
 // Page-level directives, written as MDX comments:
 //   {/* docs-check: omit Sizes — the component has no size options */}
@@ -159,11 +160,12 @@ function tokens(source, shared = []) {
         ...[...source.matchAll(/["'](--[\w-]+)["']\s*:/g)].map((match) => match[1]),
         ...[...source.matchAll(/setProperty\(\s*["'](--[\w-]+)/g)].map((match) => match[1]),
     ]);
-    return [...read].filter((token) => !declared.has(token) && !sharedTokens.some((pattern) => pattern.test(token)));
+    return [...read].filter((token) =>
+        !token.startsWith("--_") && !declared.has(token) && !sharedTokens.some((pattern) => pattern.test(token)));
 }
 
 function directives(doc, kind) {
-    return [...doc.matchAll(new RegExp(`docs-check:\\s*${kind}\\s+([^—\\-*]+?)\\s+(?:—|-)\\s+\\S`, "g"))]
+    return [...doc.matchAll(new RegExp(`docs-check:\\s*${kind}\\s+([^*]+?)\\s+(?:—|-)\\s+\\S`, "g"))]
         .map((match) => normalize(match[1]));
 }
 
